@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Live Demo
+
+[here is the link](https://hive-xi-nine.vercel.app)
+
+to update live demo, run `npm run deploy` or `yarn deploy` or `pnpm deploy` or `bun deploy` in the terminal.
+
+Note: you need to set up the `vercel` cli and link your project to a vercel account before running the deploy command. Install `npm i -g vercel` to install cli but need to set up vercel account and link project to vercel account before running deploy command.
+
 ## Getting Started
 
 First, run the development server:
