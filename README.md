@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Live Demo
 
-[here is the link](https://hive-xi-nine.vercel.app)
+[here is the link](https://hive-roomies.com)
 
 to update live demo, run `npm run deploy` or `yarn deploy` or `pnpm deploy` or `bun deploy` in the terminal.
 
