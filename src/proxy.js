@@ -50,7 +50,10 @@ export async function proxy(request) {
           );
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, {
+              ...options,
+              maxAge: 60 * 60 * 24 * 30,
+            })
           );
         },
       },
@@ -63,8 +66,8 @@ export async function proxy(request) {
 
   const { pathname } = request.nextUrl;
 
-  // Redirect logged-in users away from guest-only routes (login, register)
-  if (user && isGuestOnly(pathname)) {
+  // Redirect logged-in users away from guest-only routes and root
+  if (user && (pathname === "/" || isGuestOnly(pathname))) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
