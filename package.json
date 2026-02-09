@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "deploy", "vercel --prod",
+    "deploy": "vercel --prod",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
