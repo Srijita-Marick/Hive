@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +22,14 @@ function LoginForm() {
 
   const urlError = searchParams.get("error");
   const inviteCode = searchParams.get("invite");
+
+  // Persist invite code so it survives the magic link redirect
+  useEffect(() => {
+    if (inviteCode) {
+      document.cookie = `hive_invite=${inviteCode}; path=/; max-age=3600; SameSite=Lax`;
+      localStorage.setItem("hive_invite_code", inviteCode);
+    }
+  }, [inviteCode]);
 
   async function handleSubmit(e) {
     e.preventDefault();

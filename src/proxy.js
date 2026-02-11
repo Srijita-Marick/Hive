@@ -51,7 +51,9 @@ export async function proxy(request) {
 
   if (user && (pathname === "/" || isGuestOnly(pathname))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/home";
+    const invite = request.nextUrl.searchParams.get("invite");
+    url.pathname = invite ? "/group" : "/home";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
