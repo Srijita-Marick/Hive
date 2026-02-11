@@ -4,6 +4,24 @@ import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
+function getInviteCode(searchParams) {
+  // 1. URL param (if Supabase preserved it)
+  const fromUrl = searchParams.get("invite");
+  if (fromUrl) return fromUrl;
+
+  // 2. Cookie (most reliable across page navigations)
+  const match = document.cookie.match(/(?:^|;\s*)hive_invite=([^;]+)/);
+  if (match) return match[1];
+
+  // 3. localStorage fallback
+  return localStorage.getItem("hive_invite_code");
+}
+
+function clearInviteCode() {
+  document.cookie = "hive_invite=; path=/; max-age=0";
+  localStorage.removeItem("hive_invite_code");
+}
+
 function CallbackHandler() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -11,7 +29,9 @@ function CallbackHandler() {
   useEffect(() => {
     const code = searchParams.get("code");
     const error = searchParams.get("error");
-    const inviteCode = searchParams.get("invite");
+
+    // Read invite code BEFORE any async work
+    const inviteCode = getInviteCode(searchParams);
 
     if (error) {
       router.replace(`/login?error=${encodeURIComponent(error)}`);
@@ -30,7 +50,14 @@ function CallbackHandler() {
       }
 
       if (inviteCode) {
-        await joinWithInvite(inviteCode);
+        clearInviteCode();
+        const { error: joinError } = await supabase.rpc(
+          "join_group_by_invite",
+          { invite: inviteCode }
+        );
+        if (joinError) {
+          console.error("Failed to join group:", joinError.message);
+        }
         router.replace("/group");
       } else {
         router.replace("/home");
@@ -39,28 +66,6 @@ function CallbackHandler() {
   }, [searchParams, router]);
 
   return <p className="text-sm text-hive-slate">Signing in...</p>;
-}
-
-async function joinWithInvite(inviteCode) {
-  const { data: groupId } = await supabase.rpc("lookup_group_by_invite_code", {
-    code: inviteCode,
-  });
-
-  if (!groupId) return;
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-
-  const { error: memberError } = await supabase
-    .from("group_members")
-    .insert({ group_id: groupId, user_id: user.id, role: "member" });
-
-  if (memberError) return;
-
-  await supabase
-    .from("profiles")
-    .update({ group_id: groupId })
-    .eq("id", user.id);
 }
 
 export default function AuthCallbackPage() {
