@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase/client";
 
-export default function AuthCallbackPage() {
+function CallbackHandler() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -26,14 +26,20 @@ export default function AuthCallbackPage() {
       if (error) {
         router.replace("/login?error=auth_failed");
       } else {
-        router.replace("/dashboard");
+        router.replace("/home");
       }
     });
   }, [searchParams, router]);
 
+  return <p className="text-sm text-neutral-400">Signing in...</p>;
+}
+
+export default function AuthCallbackPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-950">
-      <p className="text-sm text-neutral-400">Signing in...</p>
+      <Suspense fallback={<p className="text-sm text-neutral-400">Loading...</p>}>
+        <CallbackHandler />
+      </Suspense>
     </div>
   );
 }
