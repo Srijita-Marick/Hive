@@ -1,0 +1,61 @@
+"use client";
+
+import { useState } from "react";
+import { Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { sendInviteEmail } from "@/app/(dashboard)/group/actions";
+
+export function InviteForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus(null);
+    setIsLoading(true);
+
+    const formData = new FormData();
+    formData.set("email", email);
+
+    const result = await sendInviteEmail(formData);
+    setIsLoading(false);
+
+    if (result.error) {
+      setStatus({ type: "error", message: result.error });
+      return;
+    }
+
+    setStatus({ type: "success", message: `Invite sent to ${email}` });
+    setEmail("");
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <div className="flex gap-2">
+        <Input
+          type="email"
+          placeholder="roommate@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="flex-1"
+        />
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="bg-hive-honey text-white hover:bg-hive-amber"
+        >
+          <Send className="mr-2 h-4 w-4" />
+          {isLoading ? "Sending..." : "Send"}
+        </Button>
+      </div>
+      {status && (
+        <p className={`text-sm ${status.type === "error" ? "text-hive-danger" : "text-hive-success"}`}>
+          {status.message}
+        </p>
+      )}
+    </form>
+  );
+}

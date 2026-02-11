@@ -4,9 +4,11 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Copy, Check, UserMinus, LogOut } from "lucide-react";
 import { leaveGroup, removeMember } from "./actions";
+import { InviteForm } from "@/components/group/invite-form";
 
 export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [copied, setCopied] = useState(false);
@@ -28,35 +30,39 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-serif text-hive-navy">{group.name}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-hive-slate">Invite code:</span>
-            <code className="rounded bg-hive-comb px-2 py-1 text-sm font-mono text-hive-navy">
-              {group.invite_code}
-            </code>
-            <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
-              {copied ? (
-                <Check className="h-4 w-4 text-hive-success" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-serif text-hive-navy">{group.name}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Invite code */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-hive-slate">Invite code:</span>
+          <code className="rounded bg-hive-comb px-2 py-1 text-sm font-mono text-hive-navy">
+            {group.invite_code}
+          </code>
+          <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
+            {copied ? (
+              <Check className="h-4 w-4 text-hive-success" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-serif text-hive-navy">
+        {/* Invite via email */}
+        <div>
+          <h3 className="text-sm font-medium text-hive-slate mb-2">Invite via email</h3>
+          <InviteForm />
+        </div>
+
+        <Separator />
+
+        {/* Members */}
+        <div>
+          <h3 className="text-sm font-medium text-hive-slate mb-3">
             Members ({members.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </h3>
           <ul className="space-y-3">
             {members.map((m) => {
               const initials = (m.profiles?.full_name || m.profiles?.email || "?")
@@ -96,17 +102,20 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               );
             })}
           </ul>
-        </CardContent>
-      </Card>
+        </div>
 
-      <Button
-        variant="outline"
-        onClick={handleLeave}
-        className="border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
-      >
-        <LogOut className="mr-2 h-4 w-4" />
-        Leave group
-      </Button>
-    </div>
+        <Separator />
+
+        {/* Leave group */}
+        <Button
+          variant="outline"
+          onClick={handleLeave}
+          className="border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Leave group
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
