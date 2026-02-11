@@ -57,7 +57,10 @@ export async function proxy(request) {
 
   if (!user && isAuthRequired(pathname)) {
     const url = request.nextUrl.clone();
+    const invite = request.nextUrl.searchParams.get("invite");
     url.pathname = "/login";
+    url.search = "";
+    if (invite) url.searchParams.set("invite", invite);
     return NextResponse.redirect(url);
   }
 
