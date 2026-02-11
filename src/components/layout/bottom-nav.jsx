@@ -18,23 +18,28 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around bg-hive-navy py-2 lg:hidden">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const isActive = pathname === href;
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex flex-col items-center gap-1 px-3 py-1 text-xs transition-colors",
-              isActive ? "text-hive-honey" : "text-gray-400 hover:text-gray-200"
-            )}
-          >
-            <Icon className="h-5 w-5" />
-            {label}
-          </Link>
-        );
-      })}
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-blue-100 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="flex items-center justify-around py-2">
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const isActive = pathname === href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "relative flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium transition-all duration-200",
+                isActive ? "text-blue-600" : "text-slate-300 hover:text-blue-400"
+              )}
+            >
+              <Icon className={cn("h-5 w-5", isActive && "drop-shadow-sm")} />
+              {label}
+              {isActive && (
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-amber-400" />
+              )}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

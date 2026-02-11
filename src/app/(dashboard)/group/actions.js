@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { createGroupSchema, joinGroupSchema } from "@/lib/validators";
 import { ROLES, MAX_GROUP_SIZE } from "@/lib/constants";
+import { sendGroupInvite } from "@/lib/email";
 
 export async function createGroup(formData) {
   const supabase = await createSupabaseServer();
@@ -18,24 +19,10 @@ export async function createGroup(formData) {
     return { error: result.error.issues[0].message };
   }
 
-  const { data: group, error: groupError } = await supabase
-    .from("groups")
-    .insert({ name: result.data.name, created_by: user.id })
-    .select()
-    .single();
+  const { data: groupId, error: groupError } = await supabase
+    .rpc("create_group", { group_name: result.data.name });
 
   if (groupError) return { error: groupError.message };
-
-  const { error: memberError } = await supabase
-    .from("group_members")
-    .insert({ group_id: group.id, user_id: user.id, role: ROLES.ADMIN });
-
-  if (memberError) return { error: memberError.message };
-
-  await supabase
-    .from("profiles")
-    .update({ group_id: group.id })
-    .eq("id", user.id);
 
   revalidatePath("/group");
   revalidatePath("/home");
@@ -55,13 +42,12 @@ export async function joinGroup(formData) {
     return { error: result.error.issues[0].message };
   }
 
-  const { data: group, error: groupError } = await supabase
-    .from("groups")
-    .select("id")
-    .eq("invite_code", result.data.inviteCode)
-    .single();
+  const { data: groupId, error: lookupError } = await supabase
+    .rpc("lookup_group_by_invite_code", { code: result.data.inviteCode });
 
-  if (groupError || !group) return { error: "Invalid invite code" };
+  if (lookupError || !groupId) return { error: "Invalid invite code" };
+
+  const group = { id: groupId };
 
   const { count } = await supabase
     .from("group_members")
@@ -115,6 +101,46 @@ export async function leaveGroup() {
 
   revalidatePath("/group");
   revalidatePath("/home");
+  return { success: true };
+}
+
+export async function sendInviteEmail(formData) {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const email = formData.get("email")?.toString().trim();
+  if (!email || !/^[\w-.+]+@([\w-]+\.)+[\w-]{2,8}$/.test(email)) {
+    return { error: "Please enter a valid email" };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("group_id, full_name, email")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.group_id) return { error: "Not in a group" };
+
+  const { data: group } = await supabase
+    .from("groups")
+    .select("name, invite_code")
+    .eq("id", profile.group_id)
+    .single();
+
+  if (!group) return { error: "Group not found" };
+
+  try {
+    await sendGroupInvite({
+      to: email,
+      inviterName: profile.full_name || profile.email,
+      groupName: group.name,
+      inviteCode: group.invite_code,
+    });
+  } catch {
+    return { error: "Failed to send email. Try again later." };
+  }
+
   return { success: true };
 }
 
