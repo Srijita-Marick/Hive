@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Copy, Check, UserMinus, LogOut } from "lucide-react";
+import { Copy, Check, UserMinus, LogOut, Users } from "lucide-react";
 import { leaveGroup, removeMember } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 
@@ -30,92 +28,108 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-serif text-hive-navy">{group.name}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Invite code */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-hive-slate">Invite code:</span>
-          <code className="rounded bg-hive-comb px-2 py-1 text-sm font-mono text-hive-navy">
-            {group.invite_code}
-          </code>
-          <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
+    <div className="rounded-xl bg-card p-5 shadow-sm space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
+        <Badge variant="secondary" className="text-xs">
+          <Users className="mr-1 h-3 w-3" />
+          {members.length}
+        </Badge>
+      </div>
+
+      {/* Invite section */}
+      <section className="rounded-xl bg-hive-comb/60 p-4 space-y-4">
+        <h3 className="text-sm font-semibold text-hive-navy">Invite people</h3>
+
+        {/* Invite code row */}
+        <button
+          onClick={handleCopy}
+          className="flex w-full items-center justify-between rounded-lg bg-white px-4 h-12 border border-border transition-colors active:bg-gray-50"
+        >
+          <span className="text-sm text-hive-slate">Invite code</span>
+          <div className="flex items-center gap-2">
+            <code className="font-mono text-sm font-medium text-hive-navy">{group.invite_code}</code>
             {copied ? (
               <Check className="h-4 w-4 text-hive-success" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-hive-slate" />
             )}
-          </Button>
-        </div>
+          </div>
+        </button>
 
-        {/* Invite via email */}
+        {/* Email invite */}
         <div>
-          <h3 className="text-sm font-medium text-hive-slate mb-2">Invite via email</h3>
+          <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
           <InviteForm />
         </div>
+      </section>
 
-        <Separator />
+      {/* Members section */}
+      <section>
+        <h3 className="text-sm font-semibold text-hive-navy mb-3">
+          Members
+        </h3>
+        <ul className="space-y-1">
+          {members.map((m) => {
+            const initials = (m.profiles?.full_name || m.profiles?.email || "?")
+              .slice(0, 2)
+              .toUpperCase();
+            const isCurrentUser = m.user_id === currentUserId;
 
-        {/* Members */}
-        <div>
-          <h3 className="text-sm font-medium text-hive-slate mb-3">
-            Members ({members.length})
-          </h3>
-          <ul className="space-y-3">
-            {members.map((m) => {
-              const initials = (m.profiles?.full_name || m.profiles?.email || "?")
-                .slice(0, 2)
-                .toUpperCase();
-              const isCurrentUser = m.user_id === currentUserId;
-
-              return (
-                <li key={m.id} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-hive-wax text-hive-navy text-xs">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <span className="text-sm font-medium text-hive-navy">
+            return (
+              <li
+                key={m.id}
+                className={`flex items-center justify-between rounded-lg px-3 py-3 ${isCurrentUser ? "bg-hive-wax/40" : ""}`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar className="h-10 w-10 shrink-0">
+                    <AvatarFallback className="bg-hive-wax text-hive-navy text-sm font-medium">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-hive-navy truncate">
                         {m.profiles?.full_name || m.profiles?.email}
                         {isCurrentUser && " (you)"}
                       </span>
-                      <Badge variant="secondary" className="ml-2 text-xs">
+                      <Badge variant="secondary" className="text-xs shrink-0">
                         {m.role}
                       </Badge>
                     </div>
+                    {m.profiles?.full_name && m.profiles?.email && (
+                      <p className="text-xs text-hive-slate truncate">{m.profiles.email}</p>
+                    )}
                   </div>
-                  {isAdmin && !isCurrentUser && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemove(m.user_id)}
-                      className="h-8 w-8 text-hive-slate hover:text-hive-danger"
-                    >
-                      <UserMinus className="h-4 w-4" />
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                </div>
+                {isAdmin && !isCurrentUser && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleRemove(m.user_id)}
+                    className="h-11 w-11 shrink-0 text-hive-slate hover:text-hive-danger"
+                  >
+                    <UserMinus className="h-4 w-4" />
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-        <Separator />
-
-        {/* Leave group */}
+      {/* Danger zone */}
+      <section className="pt-2">
         <Button
           variant="outline"
           onClick={handleLeave}
-          className="border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+          className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Leave group
         </Button>
-      </CardContent>
-    </Card>
+      </section>
+    </div>
   );
 }

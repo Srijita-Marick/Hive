@@ -33,26 +33,26 @@ export function InviteForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           type="email"
           placeholder="roommate@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="flex-1"
+          className="h-12 sm:flex-1"
         />
         <Button
           type="submit"
           disabled={isLoading}
-          className="bg-hive-honey text-white hover:bg-hive-amber"
+          className="h-12 w-full sm:w-auto bg-hive-honey text-white hover:bg-hive-amber"
         >
           <Send className="mr-2 h-4 w-4" />
-          {isLoading ? "Sending..." : "Send"}
+          {isLoading ? "Sending..." : "Send invite"}
         </Button>
       </div>
       {status && (
-        <p className={`text-sm ${status.type === "error" ? "text-hive-danger" : "text-hive-success"}`}>
+        <p className={`text-sm px-1 ${status.type === "error" ? "text-hive-danger" : "text-hive-success"}`}>
           {status.message}
         </p>
       )}
