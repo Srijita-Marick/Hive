@@ -26,7 +26,7 @@ export function MobileHeader() {
 
   return (
     <div className="lg:hidden">
-      <header className="flex items-center justify-between bg-hive-navy px-5 py-3">
+      <header className="flex items-center justify-between bg-hive-navy px-5 py-3 pt-safe">
         <Link href={ROUTES.HOME} className="group flex items-center gap-2">
           <span className="text-xl font-serif font-bold tracking-tight text-amber-400 group-hover:text-amber-300 transition-colors">
             Hive
@@ -36,7 +36,7 @@ export function MobileHeader() {
 
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="text-slate-300 hover:text-white transition-colors p-1"
+          className="flex items-center justify-center h-11 w-11 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/30 transition-colors"
           aria-label={isOpen ? "Close menu" : "Open menu"}
         >
           {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
