@@ -1,8 +1,13 @@
+import Link from "next/link";
+import { CheckSquare } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { ChoreCard } from "@/components/chores/chore-card";
 import { ChoreForm } from "@/components/chores/chore-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ROUTES } from "@/lib/constants";
 
 export default async function ChoresPage() {
   const supabase = await createSupabaseServer();
@@ -17,7 +22,20 @@ export default async function ChoresPage() {
   if (!profile?.group_id) {
     return (
       <PageWrapper title="Chores">
-        <p className="text-hive-slate">Join a group to start managing chores.</p>
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+            <CheckSquare className="h-12 w-12 text-hive-slate" />
+            <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
+            <p className="text-sm text-hive-slate">
+              Join a group to start managing chores.
+            </p>
+            <Link href={ROUTES.GROUP}>
+              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                Set up your group
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
       </PageWrapper>
     );
   }
