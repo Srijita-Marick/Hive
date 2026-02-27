@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/components/providers/auth-provider";
 import { updateProfile } from "./actions";
 
@@ -38,6 +39,17 @@ export function SettingsForm({ profile }) {
           <CardTitle className="font-serif text-hive-navy">Profile</CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="flex items-center gap-4 mb-6">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="bg-hive-wax text-hive-navy text-xl font-semibold">
+                {(profile?.full_name || profile?.email || "?").slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="font-medium text-hive-navy">{profile?.full_name || "No name set"}</p>
+              <p className="text-sm text-hive-slate">{profile?.email}</p>
+            </div>
+          </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="rounded-md bg-hive-danger/10 px-3 py-2 text-sm text-hive-danger">{error}</div>
