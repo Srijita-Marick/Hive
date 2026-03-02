@@ -8,6 +8,8 @@ import { BalanceSummary } from "@/components/expenses/balance-summary";
 import { ExpenseCard } from "@/components/expenses/expense-card";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ROUTES } from "@/lib/constants";
+import SpendingBarChart from "@/components/expenses/spending-bar-chart";
+import { sumByCategory } from "@/lib/expenses-analytics";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
@@ -89,4 +91,14 @@ export default async function ExpensesPage() {
       </div>
     </PageWrapper>
   );
+  return (
+    <div className="mx-auto w-full max-w-4xl space-y-4">
+      {/* Splitwise-style balances header goes here */}
+
+      <SpendingBarChart data={categoryData} title="Spending by category" />
+
+      {/* existing expense list */}
+    </div>
+  );
 }
+

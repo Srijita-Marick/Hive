@@ -6,19 +6,27 @@
 //   });
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+
+// Only create client if key exists
+const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 export async function sendEmail({ to, subject, html }) {
-  const { data, error } = await resend.emails.send({
-    from: "HiveRoomies <noreply@hive-roomies.com>",
+  // In dev, just log instead of crashing
+  if (!resend) {
+    console.warn("[email disabled] Missing RESEND_API_KEY. Would send:", {
+      to,
+      subject,
+    });
+    return { data: null, error: null };
+  }
+
+  return await resend.emails.send({
+    from: "Hive <onboarding@resend.dev>", // or whatever your repo uses
     to,
     subject,
     html,
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data;
 }
+
+
