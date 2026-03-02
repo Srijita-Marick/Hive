@@ -28,3 +28,18 @@ export function sumByMonth(expenses) {
     .map(([name, total]) => ({ name, total: Number(total.toFixed(2)) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+export function topExpensesByTitle(expenses, limit = 5) {
+  const map = new Map();
+
+  for (const e of expenses) {
+    const key = e.title || e.name || e.description || "Untitled";
+    const amt = Number(e.amount || 0);
+    map.set(key, (map.get(key) || 0) + amt);
+  }
+
+  return Array.from(map.entries())
+    .map(([name, total]) => ({ name, total: Number(total.toFixed(2)) }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, limit);
+}
