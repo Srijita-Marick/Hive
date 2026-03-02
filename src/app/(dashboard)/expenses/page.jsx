@@ -9,7 +9,7 @@ import { ExpenseCard } from "@/components/expenses/expense-card";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ROUTES } from "@/lib/constants";
 import SpendingBarChart from "@/components/expenses/spending-bar-chart";
-import { sumByCategory } from "@/lib/expenses-analytics";
+import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
@@ -69,16 +69,22 @@ export default async function ExpensesPage() {
 
   const youAreOwed = (othersUnsettled || [])
     .reduce((sum, s) => sum + Number(s.amount), 0);
-
+const categoryData = sumByCategory(expenses || []);
+const topItemsData = topExpensesByTitle(expenses || [], 5);
   return (
     <PageWrapper title="Expenses">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
         </div>
+        <div className="grid gap-4 md:grid-cols-2">
+        <SpendingBarChart data={categoryData} title="Spending by category" />
+        <SpendingBarChart data={topItemsData} title="Top expenses" />
+</div>
         <div className="flex justify-end">
           <ExpenseForm />
         </div>
+        
         <div className="space-y-3">
           {expenses?.length ? (
             expenses.map((e) => (
@@ -90,15 +96,6 @@ export default async function ExpensesPage() {
         </div>
       </div>
     </PageWrapper>
-  );
-  return (
-    <div className="mx-auto w-full max-w-4xl space-y-4">
-      {/* Splitwise-style balances header goes here */}
-
-      <SpendingBarChart data={categoryData} title="Spending by category" />
-
-      {/* existing expense list */}
-    </div>
-  );
+  )
 }
 
