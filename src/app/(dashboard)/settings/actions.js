@@ -6,9 +6,12 @@ import { updateProfileSchema } from "@/lib/validators";
 
 export async function updateProfile(formData) {
   const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
+  // validate name (keep your current schema)
   const result = updateProfileSchema.safeParse({
     fullName: formData.get("fullName"),
   });
@@ -17,10 +20,26 @@ export async function updateProfile(formData) {
     return { error: result.error.issues[0].message };
   }
 
+  // preferences from SettingsForm
+  const currency = formData.get("currency") || "CAD";
+  const defaultSplit = formData.get("defaultSplit") || "equal";
+  const emailNotifs = String(formData.get("emailNotifs")) === "true";
+
+  const preferences = { currency, defaultSplit, emailNotifs };
+
+  // ✅ upsert so it works even if profiles row doesn't exist yet
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: result.data.fullName })
-    .eq("id", user.id);
+    .upsert(
+      {
+        id: user.id,
+        email: user.email,
+        full_name: result.data.fullName,
+        preferences,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
 
   if (error) return { error: error.message };
 
