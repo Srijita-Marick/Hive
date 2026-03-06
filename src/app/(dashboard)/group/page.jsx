@@ -3,7 +3,8 @@ import { PageWrapper } from "@/components/layout/page-wrapper";
 import { GroupNoMembership } from "./group-no-membership";
 import { GroupDetails } from "./group-details";
 
-export default async function GroupPage() {
+export default async function GroupPage({ searchParams }) {
+  const params = await searchParams;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -16,7 +17,7 @@ export default async function GroupPage() {
   if (!profile?.group_id) {
     return (
       <PageWrapper title="Group">
-        <GroupNoMembership />
+        <GroupNoMembership error={params?.error} />
       </PageWrapper>
     );
   }

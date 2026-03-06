@@ -4,17 +4,25 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Copy, Check, UserMinus, LogOut, Users } from "lucide-react";
+import { Copy, Check, UserMinus, LogOut, Users, Link } from "lucide-react";
 import { leaveGroup, removeMember } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 
 export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   function handleCopy() {
     navigator.clipboard.writeText(group.invite_code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleCopyLink() {
+    const url = `${window.location.origin}/join/${group.invite_code}`;
+    navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   }
 
   async function handleLeave() {
@@ -54,6 +62,24 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               <Check className="h-4 w-4 text-hive-success" />
             ) : (
               <Copy className="h-4 w-4 text-hive-slate" />
+            )}
+          </div>
+        </button>
+
+        {/* Share link row */}
+        <button
+          onClick={handleCopyLink}
+          className="flex w-full items-center justify-between rounded-lg bg-white px-4 h-12 border border-border transition-colors active:bg-gray-50"
+        >
+          <span className="text-sm text-hive-slate">Share link</span>
+          <div className="flex items-center gap-2">
+            {linkCopied ? (
+              <>
+                <span className="text-sm text-hive-success">Copied!</span>
+                <Check className="h-4 w-4 text-hive-success" />
+              </>
+            ) : (
+              <Link className="h-4 w-4 text-hive-slate" />
             )}
           </div>
         </button>
