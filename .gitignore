@@ -36,6 +36,9 @@ yarn-error.log*
 .env.*.local
 !.env.example
 
+# docker submission (contains secrets)
+documents/docker-submission/
+
 # vercel
 .vercel
 
