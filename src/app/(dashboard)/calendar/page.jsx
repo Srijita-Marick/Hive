@@ -27,7 +27,7 @@ export default function CalendarPage() {
     allDays.push({ day: i, isEmpty: false });
   }
   const [popupDay, setPopupDay] = useState(null); // null = no popup
-  const [showCalendar, setShowCalendar] = useState(null)
+  const [showCalendar, setShowCalendar] = useState(true)
   const handleClick = (day) => {
     setPopupDay(day); // open popup for this day
   };
@@ -39,18 +39,12 @@ export default function CalendarPage() {
     <PageWrapper className="text-purple-400" title="Calendar">
      
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <Calendar className="h-12 w-12 text-red-400 cursor-pointer"
-                  onClick={() =>setShowCalendar(prev => prev ? null : true)} />
-        <p className="text text-blue-500">Shared calendar coming soon.</p>
-        
-        <p>Below is a calendar for you to update and fill out, today is {currentDate.toDateString()}</p>
-        
         {showCalendar &&( 
           <>
             <div className="text-4xl text-amber-800 ">
               {month.toString()}
             </div>
-            <div className="grid grid-cols-7 border-2 border-hive-honey border-collapse w-full max-w-5xl mx-auto overflow-x-auto">
+            <div className="grid grid-cols-7 border-2 border-hive-honey  w-full max-w-5xl mx-auto overflow-x-auto">
             <div className="w-full h-full border-2 border-hive-honey flex justify-center items-center p-1 bg-yellow-300">
                     Sunday
             </div>
@@ -76,16 +70,16 @@ export default function CalendarPage() {
                 isEmpty ? (
                   <div
                     key={index}
-                    className="w-full h-full border-2 border-hive-honey aspect-square bg-transparent"
+                    className="w-full h-full border-2 border-hive-honey  bg-transparent"
                   />
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border-2 border-hive-honey aspect-square flex justify-center items-center p-1 bg-transparent cursor-pointer"
+                    className="w-full h-full border-2 border-hive-honey aspect-square flex justify-left items-left p-1 bg-transparent cursor-pointer"
                     onClick={() => handleClick(day)}
                   >
                     <div
-                      className={`w-6 h-6 flex justify-center items-center 
+                      className={`w-6 h-6  justify-left flex items-left 
                         ${day === currentDay ? "bg-yellow-300 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
