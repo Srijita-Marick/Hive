@@ -49,26 +49,26 @@ export default function CalendarPage() {
             <div className="text-4xl text-white w-full h-full border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber mb-[-2%]">
                   {month.toString()}
             </div>
-            <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto overflow-x-auto">
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Sunday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Monday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Tuesday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber  flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber  flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Wednesday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Thursday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Friday
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
                     Saturday
             </div>
             {allDays.map(({ day, isEmpty }, index) =>
@@ -84,8 +84,8 @@ export default function CalendarPage() {
                     onClick={() => handleClick(day)}
                   >
                     <div
-                      className={`w-6 h-6  justify-left flex items-left 
-                        ${day === currentDay ? "bg-yellow-300 text-amber-800 font-bold" : "bg-transparent"} 
+                      className={`w-6 h-6 justify-left flex items-left 
+                        ${day === currentDay ? "bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
