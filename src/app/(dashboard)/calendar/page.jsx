@@ -23,11 +23,16 @@ export default function CalendarPage() {
         allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
     }
   }
-   for (let i = 1; i <= daysInMonth; i++) {
+  for (let i = 1; i <= daysInMonth; i++) {
     allDays.push({ day: i, isEmpty: false });
   }
+  if(allDays.length % 7 != 0){
+    const remainder = allDays.length % 7
+    for (let i = 0; i <= remainder; i++) {
+        allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+    }
+  }
   const [popupDay, setPopupDay] = useState(null); // null = no popup
-  const [showCalendar, setShowCalendar] = useState(true)
   const handleClick = (day) => {
     setPopupDay(day); // open popup for this day
   };
@@ -39,43 +44,43 @@ export default function CalendarPage() {
     <PageWrapper className="text-purple-400" title="Calendar">
      
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        {showCalendar &&( 
+        {( 
           <>
-            <div className="text-4xl text-amber-800 ">
-              {month.toString()}
+            <div className="text-4xl text-white w-full h-full border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber mb-[-2%]">
+                  {month.toString()}
             </div>
-            <div className="grid grid-cols-7 border-2 border-hive-honey  w-full max-w-5xl mx-auto overflow-x-auto">
-            <div className="w-full h-full border-2 border-hive-honey flex justify-center items-center p-1 bg-yellow-300">
+            <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto overflow-x-auto">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Sunday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey  flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Monday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Tuesday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey  flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber  flex justify-center items-center p-1 bg-yellow-300">
                     Wednesday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey  flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Thursday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Friday
             </div>
-            <div className="w-full h-full border-2 border-hive-honey flex justify-center items-center p-1 bg-yellow-300">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300">
                     Saturday
             </div>
             {allDays.map(({ day, isEmpty }, index) =>
                 isEmpty ? (
                   <div
                     key={index}
-                    className="w-full h-full border-2 border-hive-honey  bg-transparent"
+                     className="w-full h-full border-2 border-hive-amber bg-transparent aspect-square flex justify-center items-center"
                   />
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border-2 border-hive-honey aspect-square flex justify-left items-left p-1 bg-transparent cursor-pointer"
+                    className="w-full h-full border-2 border-hive-amber aspect-square flex justify-left items-left p-1 bg-transparent cursor-pointer"
                     onClick={() => handleClick(day)}
                   >
                     <div
@@ -87,14 +92,14 @@ export default function CalendarPage() {
                     </div>
                   </button>
                 ))}
-          </div>
+            </div>
         </>)
       }
         
       </div>
       {popupDay && (
         <div className="fixed inset-0 flex items-center justify-center">
-          <div className="bg-white p-6 rounded shadow-lg w-full h-full text-center border-2 border-amber-600">
+          <div className="bg-white p-6 rounded shadow-lg w-full h-full text-center border-2 border-amber-700">
             <h2 className="text-lg font-bold mb-2">Day {popupDay}</h2>
             <p>This is your popup content for day {popupDay}!</p>
             <button
