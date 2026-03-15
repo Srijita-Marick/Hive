@@ -6,6 +6,7 @@ export const ROUTES = {
   CALENDAR: "/calendar",
   GROUP: "/group",
   SETTINGS: "/settings",
+  PROFILE: "/profile",
 };
 
 export const ROLES = {
