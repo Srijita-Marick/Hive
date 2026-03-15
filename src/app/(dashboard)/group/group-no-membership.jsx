@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Plus, UserPlus } from "lucide-react";
 import { createGroup, joinGroup } from "./actions";
 
-export function GroupNoMembership() {
+export function GroupNoMembership({ error: urlError }) {
   const [createError, setCreateError] = useState("");
   const [joinError, setJoinError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -36,6 +36,12 @@ export function GroupNoMembership() {
 
   return (
     <div className="space-y-8">
+      {urlError && (
+        <div className="rounded-lg bg-hive-danger/10 px-4 py-3 text-sm text-hive-danger">
+          {urlError}
+        </div>
+      )}
+
       {/* Create section */}
       <section className="rounded-xl bg-card p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-3">

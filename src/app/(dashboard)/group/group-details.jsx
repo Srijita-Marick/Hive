@@ -3,18 +3,64 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Copy, Check, UserMinus, LogOut, Users } from "lucide-react";
-import { leaveGroup, removeMember } from "./actions";
+import {
+  Copy, Check, UserMinus, LogOut, Users, Link,
+  Pencil, ShieldCheck, Trash2, X,
+} from "lucide-react";
+import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 
 export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(group.name);
+  const [renameError, setRenameError] = useState("");
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   function handleCopy() {
     navigator.clipboard.writeText(group.invite_code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleCopyLink() {
+    const url = `${window.location.origin}/join/${group.invite_code}`;
+    navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
+  }
+
+  async function handleRename(e) {
+    e.preventDefault();
+    setRenameError("");
+    setIsRenaming(true);
+    const formData = new FormData();
+    formData.set("name", editName);
+    const result = await renameGroup(formData);
+    setIsRenaming(false);
+    if (result.error) {
+      setRenameError(result.error);
+      return;
+    }
+    setIsEditing(false);
+  }
+
+  async function handleTransferAdmin(memberId, memberName) {
+    if (!confirm(`Transfer admin role to ${memberName}? You will become a regular member.`)) return;
+    const result = await transferAdmin(memberId);
+    if (result.error) alert(result.error);
+  }
+
+  async function handleDelete() {
+    if (!confirm("Delete this group? All members will be removed. This cannot be undone.")) return;
+    setIsDeleting(true);
+    const result = await deleteGroup();
+    setIsDeleting(false);
+    if (result.error) alert(result.error);
   }
 
   async function handleLeave() {
@@ -31,12 +77,50 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
     <div className="rounded-xl bg-card p-5 shadow-sm space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
-        <Badge variant="secondary" className="text-xs">
-          <Users className="mr-1 h-3 w-3" />
-          {members.length}
-        </Badge>
+        {isEditing ? (
+          <form onSubmit={handleRename} className="flex-1 flex items-center gap-2">
+            <Input
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="h-10 text-lg font-serif font-bold"
+              autoFocus
+            />
+            <Button type="submit" disabled={isRenaming} size="sm" className="h-10 bg-hive-honey text-white hover:bg-hive-amber">
+              {isRenaming ? "..." : "Save"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10"
+              onClick={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </form>
+        ) : (
+          <>
+            <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
+            <Badge variant="secondary" className="text-xs">
+              <Users className="mr-1 h-3 w-3" />
+              {members.length}
+            </Badge>
+            {isAdmin && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 text-hive-slate hover:text-hive-navy"
+                onClick={() => setIsEditing(true)}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+          </>
+        )}
       </div>
+      {renameError && (
+        <p className="text-sm text-hive-danger px-1">{renameError}</p>
+      )}
 
       {/* Invite section */}
       <section className="rounded-xl bg-hive-comb/60 p-4 space-y-4">
@@ -54,6 +138,24 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               <Check className="h-4 w-4 text-hive-success" />
             ) : (
               <Copy className="h-4 w-4 text-hive-slate" />
+            )}
+          </div>
+        </button>
+
+        {/* Share link row */}
+        <button
+          onClick={handleCopyLink}
+          className="flex w-full items-center justify-between rounded-lg bg-white px-4 h-12 border border-border transition-colors active:bg-gray-50"
+        >
+          <span className="text-sm text-hive-slate">Share link</span>
+          <div className="flex items-center gap-2">
+            {linkCopied ? (
+              <>
+                <span className="text-sm text-hive-success">Copied!</span>
+                <Check className="h-4 w-4 text-hive-success" />
+              </>
+            ) : (
+              <Link className="h-4 w-4 text-hive-slate" />
             )}
           </div>
         </button>
@@ -76,6 +178,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               .slice(0, 2)
               .toUpperCase();
             const isCurrentUser = m.user_id === currentUserId;
+            const memberName = m.profiles?.full_name || m.profiles?.email;
 
             return (
               <li
@@ -91,7 +194,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-hive-navy truncate">
-                        {m.profiles?.full_name || m.profiles?.email}
+                        {memberName}
                         {isCurrentUser && " (you)"}
                       </span>
                       <Badge variant="secondary" className="text-xs shrink-0">
@@ -104,14 +207,26 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
                   </div>
                 </div>
                 {isAdmin && !isCurrentUser && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleRemove(m.user_id)}
-                    className="h-11 w-11 shrink-0 text-hive-slate hover:text-hive-danger"
-                  >
-                    <UserMinus className="h-4 w-4" />
-                  </Button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleTransferAdmin(m.user_id, memberName)}
+                      className="h-11 w-11 text-hive-slate hover:text-hive-navy"
+                      title="Make admin"
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleRemove(m.user_id)}
+                      className="h-11 w-11 text-hive-slate hover:text-hive-danger"
+                      title="Remove member"
+                    >
+                      <UserMinus className="h-4 w-4" />
+                    </Button>
+                  </div>
                 )}
               </li>
             );
@@ -120,7 +235,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
       </section>
 
       {/* Danger zone */}
-      <section className="pt-2">
+      <section className="pt-2 space-y-3">
         <Button
           variant="outline"
           onClick={handleLeave}
@@ -129,6 +244,17 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
           <LogOut className="mr-2 h-4 w-4" />
           Leave group
         </Button>
+        {isAdmin && (
+          <Button
+            variant="outline"
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            {isDeleting ? "Deleting..." : "Delete group"}
+          </Button>
+        )}
       </section>
     </div>
   );

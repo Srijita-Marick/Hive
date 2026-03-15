@@ -1,0 +1,101 @@
+-- Makeshift local database schema for Docker demonstration
+-- In production, Supabase (hosted PostgreSQL + Auth) manages this
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Users / profiles
+CREATE TABLE profiles (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT UNIQUE NOT NULL,
+  full_name TEXT,
+  avatar_url TEXT,
+  group_id UUID,
+  preferences JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Groups
+CREATE TABLE groups (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  invite_code TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE profiles
+  ADD CONSTRAINT fk_profiles_group FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE SET NULL;
+
+-- Group members (join table with roles)
+CREATE TABLE group_members (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'member',
+  joined_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE (group_id, user_id)
+);
+
+-- Expenses
+CREATE TABLE expenses (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  paid_by UUID NOT NULL REFERENCES profiles(id),
+  description TEXT NOT NULL,
+  amount NUMERIC(10,2) NOT NULL,
+  category TEXT NOT NULL,
+  split_type TEXT NOT NULL DEFAULT 'equal',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Expense splits
+CREATE TABLE expense_splits (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  expense_id UUID NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id),
+  amount NUMERIC(10,2) NOT NULL,
+  paid BOOLEAN DEFAULT false
+);
+
+-- Chores
+CREATE TABLE chores (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  assigned_to UUID REFERENCES profiles(id),
+  status TEXT NOT NULL DEFAULT 'pending',
+  due_date DATE,
+  created_by UUID NOT NULL REFERENCES profiles(id),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Seed data
+INSERT INTO groups (id, name, invite_code) VALUES
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'Apartment 4B', 'HIVE-DEMO-01');
+
+INSERT INTO profiles (id, email, full_name, group_id) VALUES
+  ('d1e2f3a4-0000-0000-0000-000000000001', 'alice@example.com', 'Alice Johnson', 'a1b2c3d4-0000-0000-0000-000000000001'),
+  ('d1e2f3a4-0000-0000-0000-000000000002', 'bob@example.com', 'Bob Smith', 'a1b2c3d4-0000-0000-0000-000000000001'),
+  ('d1e2f3a4-0000-0000-0000-000000000003', 'carol@example.com', 'Carol Lee', 'a1b2c3d4-0000-0000-0000-000000000001');
+
+INSERT INTO group_members (group_id, user_id, role) VALUES
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'admin'),
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'member'),
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 'member');
+
+INSERT INTO expenses (id, group_id, paid_by, description, amount, category, split_type) VALUES
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Groceries', 90.00, 'Groceries', 'equal'),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Internet bill', 75.00, 'Utilities', 'equal');
+
+INSERT INTO expense_splits (expense_id, user_id, amount) VALUES
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 30.00),
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 30.00),
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 30.00),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000001', 25.00),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000002', 25.00),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000003', 25.00);
+
+INSERT INTO chores (group_id, title, description, assigned_to, status, due_date, created_by) VALUES
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'Clean kitchen', 'Wipe counters and mop floor', 'd1e2f3a4-0000-0000-0000-000000000002', 'pending', CURRENT_DATE + 2, 'd1e2f3a4-0000-0000-0000-000000000001'),
+  ('a1b2c3d4-0000-0000-0000-000000000001', 'Take out trash', NULL, 'd1e2f3a4-0000-0000-0000-000000000003', 'completed', CURRENT_DATE - 1, 'd1e2f3a4-0000-0000-0000-000000000001');

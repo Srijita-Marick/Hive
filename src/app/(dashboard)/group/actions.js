@@ -144,6 +144,134 @@ export async function sendInviteEmail(formData) {
   return { success: true };
 }
 
+export async function renameGroup(formData) {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const result = createGroupSchema.safeParse({
+    name: formData.get("name"),
+  });
+
+  if (!result.success) {
+    return { error: result.error.issues[0].message };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.group_id) return { error: "Not in a group" };
+
+  const { data: adminCheck } = await supabase
+    .from("group_members")
+    .select("role")
+    .eq("group_id", profile.group_id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
+
+  const { error } = await supabase
+    .from("groups")
+    .update({ name: result.data.name })
+    .eq("id", profile.group_id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/group");
+  revalidatePath("/home");
+  return { success: true };
+}
+
+export async function transferAdmin(memberId) {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.group_id) return { error: "Not in a group" };
+
+  const { data: adminCheck } = await supabase
+    .from("group_members")
+    .select("role")
+    .eq("group_id", profile.group_id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
+
+  const { error: promoteError } = await supabase
+    .from("group_members")
+    .update({ role: ROLES.ADMIN })
+    .eq("group_id", profile.group_id)
+    .eq("user_id", memberId);
+
+  if (promoteError) return { error: promoteError.message };
+
+  await supabase
+    .from("group_members")
+    .update({ role: ROLES.MEMBER })
+    .eq("group_id", profile.group_id)
+    .eq("user_id", user.id);
+
+  revalidatePath("/group");
+  return { success: true };
+}
+
+export async function deleteGroup() {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.group_id) return { error: "Not in a group" };
+
+  const { data: adminCheck } = await supabase
+    .from("group_members")
+    .select("role")
+    .eq("group_id", profile.group_id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
+
+  const groupId = profile.group_id;
+
+  await supabase
+    .from("profiles")
+    .update({ group_id: null })
+    .eq("group_id", groupId);
+
+  await supabase
+    .from("group_members")
+    .delete()
+    .eq("group_id", groupId);
+
+  const { error } = await supabase
+    .from("groups")
+    .delete()
+    .eq("id", groupId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/group");
+  revalidatePath("/home");
+  return { success: true };
+}
+
 export async function removeMember(memberId) {
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
