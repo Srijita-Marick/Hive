@@ -13,7 +13,18 @@ import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <PageWrapper title="Expenses">
+        <p className="text-sm text-hive-slate">You must be signed in.</p>
+      </PageWrapper>
+    );
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -55,10 +66,6 @@ export default async function ExpensesPage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
-  const youOwe = (myUnsettled || [])
-    .filter((s) => s.expenses.paid_by !== user.id)
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
     .select("amount, expenses!inner(paid_by, group_id)")
@@ -67,35 +74,59 @@ export default async function ExpensesPage() {
     .eq("expenses.group_id", profile.group_id)
     .neq("user_id", user.id);
 
-  const youAreOwed = (othersUnsettled || [])
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-const categoryData = sumByCategory(expenses || []);
-const topItemsData = topExpensesByTitle(expenses || [], 5);
+  const expensesList = expenses ?? [];
+  const myUnsettledList = myUnsettled ?? [];
+  const othersUnsettledList = othersUnsettled ?? [];
+
+  const youOwe = myUnsettledList
+    .filter((split) => split.expenses.paid_by !== user.id)
+    .reduce((sum, split) => sum + Number(split.amount), 0);
+
+  const youAreOwed = othersUnsettledList
+    .reduce((sum, split) => sum + Number(split.amount), 0);
+
+  const categoryData = sumByCategory(expensesList);
+  const topItemsData = topExpensesByTitle(expensesList, 5);
+
   return (
     <PageWrapper title="Expenses">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-        <SpendingBarChart data={categoryData} title="Spending by category" />
-        <SpendingBarChart data={topItemsData} title="Top expenses" />
-</div>
+
+        {expensesList.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <SpendingBarChart data={categoryData} title="Spending by category" />
+            <SpendingBarChart data={topItemsData} title="Top expenses" />
+          </div>
+        )}
+
         <div className="flex justify-end">
           <ExpenseForm />
         </div>
-        
+
         <div className="space-y-3">
-          {expenses?.length ? (
-            expenses.map((e) => (
-              <ExpenseCard key={e.id} expense={e} currentUserId={user.id} />
+          {expensesList.length > 0 ? (
+            expensesList.map((expense) => (
+              <ExpenseCard
+                key={expense.id}
+                expense={expense}
+                currentUserId={user.id}
+              />
             ))
           ) : (
-            <p className="text-sm text-hive-slate">No expenses yet.</p>
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+                <DollarSign className="h-10 w-10 text-hive-slate" />
+                <p className="text-sm text-hive-slate">
+                  No expenses yet. Add your first shared expense to get started.
+                </p>
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>
     </PageWrapper>
-  )
+  );
 }
-
