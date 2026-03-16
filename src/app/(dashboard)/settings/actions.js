@@ -25,7 +25,18 @@ export async function updateProfile(formData) {
   const defaultSplit = formData.get("defaultSplit") || "equal";
   const emailNotifs = String(formData.get("emailNotifs")) === "true";
 
-  const preferences = { currency, defaultSplit, emailNotifs };
+  const preferences = {
+    currency,
+    defaultSplit,
+    emailNotifs,
+    drinking: Number(formData.get("drinking") ?? 0),
+    smoking: Number(formData.get("smoking") ?? 0),
+    guests: Number(formData.get("guests") ?? 1),
+    noise: Number(formData.get("noise") ?? 1),
+    cleanliness: Number(formData.get("cleanliness") ?? 1),
+    sleepSchedule: Number(formData.get("sleepSchedule") ?? 1),
+    studyAtHome: Number(formData.get("studyAtHome") ?? 1),
+  };
 
   // ✅ upsert so it works even if profiles row doesn't exist yet
   const { error } = await supabase
