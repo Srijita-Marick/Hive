@@ -1,13 +1,116 @@
+"use client"
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { Button } from "@/components/ui/button";
 import { Calendar } from "lucide-react";
+import { useState } from "react";
 
 export default function CalendarPage() {
+  const now = new Date();
+  const year = now.getFullYear()
+  const monthNumber = now.getMonth()
+  const month = now.toLocaleDateString("en-CA", { month: "long" });
+  const daysInMonth = new Date(year, monthNumber + 1, 0).getDate();
+  const allDays = []
+  let currentDate = new Date();
+  let currentDay = currentDate.getDate();
+  let findFirst =  new Date();
+  findFirst.setDate(1);
+  findFirst.setMonth(monthNumber);
+  findFirst.setFullYear(year);
+  let firstDay = findFirst.getDay();
+  if (firstDay != 0){
+     for (let i = 0; i < firstDay; i++) {
+        allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+    }
+  }
+  for (let i = 1; i <= daysInMonth; i++) {
+    allDays.push({ day: i, isEmpty: false });
+  }
+  if(allDays.length % 7 != 0){
+    const remainder = allDays.length % 7
+    for (let i = 0; i <= remainder; i++) {
+        allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+    }
+  }
+  const [popupDay, setPopupDay] = useState(null); // null = no popup
+  const handleClick = (day) => {
+    setPopupDay(day); // open popup for this day
+  };
+
+  const closePopup = () => {
+    setPopupDay(null); // close popup
+  };
   return (
-    <PageWrapper title="Calendar">
+    <PageWrapper className="text-purple-400" title="Calendar">
+     
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <Calendar className="h-12 w-12 text-hive-slate" />
-        <p className="text-hive-slate">Shared calendar coming soon.</p>
+        {( 
+          <>
+            <div className="text-4xl text-white w-full h-full border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber mb-[-2%]">
+                  {month.toString()}
+            </div>
+            <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Sunday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Monday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Tuesday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber  flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Wednesday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Thursday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Friday
+            </div>
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
+                    Saturday
+            </div>
+            {allDays.map(({ day, isEmpty }, index) =>
+                isEmpty ? (
+                  <div
+                    key={index}
+                     className="w-full h-full border-2 border-hive-amber bg-transparent aspect-square flex justify-center items-center"
+                  />
+                ) : (
+                  <button
+                    key={index}
+                    className="w-full h-full border-2 border-hive-amber aspect-square flex justify-left items-left p-1 bg-transparent cursor-pointer"
+                    onClick={() => handleClick(day)}
+                  >
+                    <div
+                      className={`w-6 h-6 justify-left flex items-left 
+                        ${day === currentDay ? "bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
+                        rounded-full`}
+                    >
+                      {day}
+                    </div>
+                  </button>
+                ))}
+            </div>
+        </>)
+      }
+        
       </div>
+      {popupDay && (
+        <div className="fixed inset-0 flex items-center justify-center">
+          <div className="bg-white p-6 rounded shadow-lg w-full h-full text-center border-2 border-amber-700">
+            <h2 className="text-lg font-bold mb-2">Day {popupDay}</h2>
+            <p>This is your popup content for day {popupDay}!</p>
+            <button
+              className="mt-4 px-4 py-2 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
+              onClick={closePopup}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </PageWrapper>
   );
 }
