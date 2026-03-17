@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  Copy, Check, UserMinus, LogOut, Users, Link,
-  Pencil, ShieldCheck, Trash2, X, Send,
+  Copy, Check, UserMinus, LogOut, Link,
+  Pencil, ShieldCheck, Trash2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
@@ -54,10 +53,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
     formData.set("name", editName);
     const result = await renameGroup(formData);
     setIsRenaming(false);
-    if (result.error) {
-      setRenameError(result.error);
-      return;
-    }
+    if (result.error) { setRenameError(result.error); return; }
     setIsEditing(false);
   }
 
@@ -86,83 +82,87 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Centered Header */}
-      <div className="text-center space-y-2">
+    <div className="mx-auto max-w-lg space-y-5">
+      {/* Header */}
+      <div className="text-center space-y-1 pt-2">
         <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
-        <div className="flex items-center justify-center gap-3 text-sm text-hive-slate">
-          <span>{members.length} members</span>
-          <span className="h-1 w-1 rounded-full bg-hive-slate/40" />
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-green-500" />
+        <p className="text-sm text-hive-slate">
+          {members.length} members
+          <span className="mx-2">&middot;</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
             {onlineCount} online
           </span>
-        </div>
+        </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b-2 border-gray-100">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "flex-1 pb-3 text-sm font-semibold transition-colors",
-              activeTab === tab.id
-                ? "text-hive-honey border-b-2 border-hive-honey -mb-[2px]"
-                : "text-hive-slate hover:text-hive-navy"
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="rounded-xl bg-white border border-border overflow-hidden">
+        <div className="flex">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex-1 py-3 text-sm font-medium transition-colors",
+                activeTab === tab.id
+                  ? "text-hive-honey bg-hive-wax/40 border-b-2 border-hive-honey"
+                  : "text-hive-slate hover:text-hive-navy border-b-2 border-transparent"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab content inside the card */}
+        <div className="p-4 max-h-[400px] overflow-y-auto">
+          {activeTab === "members" && (
+            <MembersTab
+              members={members}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+              onlineUsers={onlineUsers}
+              onRemove={handleRemove}
+              onTransfer={handleTransferAdmin}
+            />
+          )}
+
+          {activeTab === "invite" && (
+            <InviteTab
+              inviteCode={group.invite_code}
+              copied={copied}
+              linkCopied={linkCopied}
+              onCopyCode={handleCopy}
+              onCopyLink={handleCopyLink}
+            />
+          )}
+
+          {activeTab === "settings" && (
+            <SettingsTab
+              isAdmin={isAdmin}
+              isEditing={isEditing}
+              editName={editName}
+              renameError={renameError}
+              isRenaming={isRenaming}
+              isDeleting={isDeleting}
+              onStartEdit={() => setIsEditing(true)}
+              onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
+              onEditNameChange={setEditName}
+              onRename={handleRename}
+              onLeave={handleLeave}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
       </div>
-
-      {/* Tab Content */}
-      {activeTab === "members" && (
-        <MembersTab
-          members={members}
-          currentUserId={currentUserId}
-          isAdmin={isAdmin}
-          onlineUsers={onlineUsers}
-          onRemove={handleRemove}
-          onTransfer={handleTransferAdmin}
-        />
-      )}
-
-      {activeTab === "invite" && (
-        <InviteTab
-          inviteCode={group.invite_code}
-          copied={copied}
-          linkCopied={linkCopied}
-          onCopyCode={handleCopy}
-          onCopyLink={handleCopyLink}
-        />
-      )}
-
-      {activeTab === "settings" && (
-        <SettingsTab
-          isAdmin={isAdmin}
-          isEditing={isEditing}
-          editName={editName}
-          renameError={renameError}
-          isRenaming={isRenaming}
-          isDeleting={isDeleting}
-          onStartEdit={() => setIsEditing(true)}
-          onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
-          onEditNameChange={setEditName}
-          onRename={handleRename}
-          onLeave={handleLeave}
-          onDelete={handleDelete}
-        />
-      )}
     </div>
   );
 }
 
 function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer }) {
   return (
-    <ul className="space-y-2">
+    <div className="divide-y divide-gray-100">
       {members.map((m) => {
         const initials = (m.profiles?.full_name || m.profiles?.email || "?")
           .slice(0, 2)
@@ -172,104 +172,90 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
         const isOnline = onlineUsers.has(m.user_id);
 
         return (
-          <li
+          <div
             key={m.id}
-            className={cn(
-              "flex items-center justify-between rounded-xl px-4 py-3",
-              isCurrentUser ? "bg-hive-wax/30" : "bg-white"
-            )}
+            className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0">
-                <Avatar className="h-10 w-10">
-                  <AvatarFallback className="bg-hive-wax text-hive-navy text-sm font-medium">
+                <Avatar className="h-9 w-9">
+                  <AvatarFallback className="bg-hive-wax text-hive-navy text-xs font-medium">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
                 <span
                   className={cn(
-                    "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white",
+                    "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white",
                     isOnline ? "bg-green-500" : "bg-gray-300"
                   )}
                 />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-hive-navy truncate">
-                    {memberName}
-                    {isCurrentUser && <span className="text-hive-slate font-normal"> (you)</span>}
-                  </span>
-                </div>
-                <p className="text-xs text-hive-slate">
-                  {m.role === "admin" ? (
-                    <span className="text-hive-honey font-medium">Admin</span>
-                  ) : (
-                    "Member"
-                  )}
-                </p>
+                <span className="text-sm font-medium text-hive-navy truncate block">
+                  {memberName}
+                  {isCurrentUser && <span className="text-hive-slate font-normal"> (you)</span>}
+                </span>
+                <span className={cn("text-xs", m.role === "admin" ? "text-hive-honey font-medium" : "text-hive-slate")}>
+                  {m.role === "admin" ? "Admin" : "Member"}
+                </span>
               </div>
             </div>
             {isAdmin && !isCurrentUser && (
-              <div className="flex items-center gap-1 shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
+              <div className="flex items-center shrink-0">
+                <button
                   onClick={() => onTransfer(m.user_id, memberName)}
-                  className="h-9 w-9 text-hive-slate hover:text-hive-navy hover:bg-hive-wax/50"
+                  className="p-2 text-hive-slate hover:text-hive-honey transition-colors"
                   aria-label={`Make ${memberName} admin`}
+                  title="Make admin"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                </button>
+                <button
                   onClick={() => onRemove(m.user_id)}
-                  className="h-9 w-9 text-hive-slate hover:text-red-500 hover:bg-red-50"
+                  className="p-2 text-hive-slate hover:text-red-500 transition-colors"
                   aria-label={`Remove ${memberName}`}
+                  title="Remove"
                 >
                   <UserMinus className="h-4 w-4" />
-                </Button>
+                </button>
               </div>
             )}
-          </li>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }
 
 function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
   return (
-    <div className="space-y-4">
-      {/* Invite code */}
+    <div className="space-y-3">
       <button
         onClick={onCopyCode}
-        className="flex w-full items-center justify-between rounded-xl bg-white px-4 h-14 border border-border transition-colors active:bg-gray-50"
+        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
         aria-label="Copy invite code"
       >
-        <span className="text-sm text-hive-slate">Invite code</span>
+        <span className="text-sm text-hive-slate">Code</span>
         <div className="flex items-center gap-2">
           <code className="font-mono text-sm font-semibold text-hive-navy">{inviteCode}</code>
-          {copied ? (
-            <Check className="h-4 w-4 text-hive-success" />
-          ) : (
-            <Copy className="h-4 w-4 text-hive-slate" />
-          )}
+          {copied
+            ? <Check className="h-4 w-4 text-green-500" />
+            : <Copy className="h-4 w-4 text-hive-slate" />
+          }
         </div>
       </button>
 
-      {/* Share link */}
       <button
         onClick={onCopyLink}
-        className="flex w-full items-center justify-between rounded-xl bg-white px-4 h-14 border border-border transition-colors active:bg-gray-50"
+        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
         aria-label="Copy share link"
       >
-        <span className="text-sm text-hive-slate">Share link</span>
+        <span className="text-sm text-hive-slate">Link</span>
         <div className="flex items-center gap-2">
           {linkCopied ? (
             <>
-              <span className="text-sm text-hive-success">Copied!</span>
-              <Check className="h-4 w-4 text-hive-success" />
+              <span className="text-sm text-green-500">Copied!</span>
+              <Check className="h-4 w-4 text-green-500" />
             </>
           ) : (
             <Link className="h-4 w-4 text-hive-slate" />
@@ -277,9 +263,8 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
         </div>
       </button>
 
-      {/* Email invite */}
-      <div className="rounded-xl bg-white p-4 border border-border">
-        <p className="text-sm font-medium text-hive-navy mb-3">Invite via email</p>
+      <div className="pt-2">
+        <p className="text-xs text-hive-slate mb-2">Or invite by email</p>
         <InviteForm />
       </div>
     </div>
@@ -291,60 +276,57 @@ function SettingsTab({
   onStartEdit, onCancelEdit, onEditNameChange, onRename, onLeave, onDelete,
 }) {
   return (
-    <div className="space-y-2">
-      {/* Edit group name */}
+    <div className="space-y-3">
       {isAdmin && (
-        <div className="rounded-xl bg-white border border-border overflow-hidden">
+        <div className="rounded-lg bg-gray-50 overflow-hidden">
           {isEditing ? (
             <form onSubmit={onRename} className="flex items-center gap-2 p-3">
               <Input
                 value={editName}
                 onChange={(e) => onEditNameChange(e.target.value)}
-                className="h-10 flex-1"
+                className="h-9 flex-1"
                 autoFocus
               />
-              <Button type="submit" disabled={isRenaming} size="sm" className="h-10 bg-hive-honey text-white hover:bg-hive-amber">
+              <Button type="submit" disabled={isRenaming} size="sm" className="h-9 bg-hive-honey text-white hover:bg-hive-amber">
                 {isRenaming ? "..." : "Save"}
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={onCancelEdit}>
+              <button type="button" className="p-1.5 text-hive-slate hover:text-hive-navy" onClick={onCancelEdit}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </form>
           ) : (
             <button
               onClick={onStartEdit}
-              className="flex w-full items-center justify-between px-4 py-4 text-sm text-hive-navy hover:bg-gray-50 transition-colors"
+              className="flex w-full items-center justify-between px-4 py-3 text-sm text-hive-navy hover:bg-gray-100 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <Pencil className="h-4 w-4 text-hive-slate" />
+                <Pencil className="h-3.5 w-3.5 text-hive-slate" />
                 Edit group name
               </span>
-              <span className="text-hive-slate">&rsaquo;</span>
+              <span className="text-hive-slate text-xs">&rsaquo;</span>
             </button>
           )}
           {renameError && (
-            <p className="text-sm text-hive-danger px-4 pb-3" role="alert">{renameError}</p>
+            <p className="text-xs text-red-500 px-4 pb-2" role="alert">{renameError}</p>
           )}
         </div>
       )}
 
-      {/* Leave group */}
       <button
         onClick={onLeave}
-        className="flex w-full items-center gap-2 rounded-xl bg-white border border-border px-4 py-4 text-sm text-hive-danger hover:bg-red-50 transition-colors"
+        className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-500 hover:bg-red-50 transition-colors"
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-3.5 w-3.5" />
         Leave group
       </button>
 
-      {/* Delete group (admin only) */}
       {isAdmin && (
         <button
           onClick={onDelete}
           disabled={isDeleting}
-          className="flex w-full items-center gap-2 rounded-xl bg-white border border-red-200 px-4 py-4 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+          className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="h-3.5 w-3.5" />
           {isDeleting ? "Deleting..." : "Delete group"}
         </button>
       )}
