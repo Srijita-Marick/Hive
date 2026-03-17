@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
+import { usePresence } from "@/hooks/use-presence";
 
 export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [copied, setCopied] = useState(false);
@@ -20,6 +21,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [renameError, setRenameError] = useState("");
   const [isRenaming, setIsRenaming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const onlineUsers = usePresence(`group:${group.id}`, currentUserId);
 
   function handleCopy() {
     navigator.clipboard.writeText(group.invite_code);
@@ -179,6 +181,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               .toUpperCase();
             const isCurrentUser = m.user_id === currentUserId;
             const memberName = m.profiles?.full_name || m.profiles?.email;
+            const isOnline = onlineUsers.has(m.user_id);
 
             return (
               <li
@@ -186,11 +189,17 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
                 className={`flex items-center justify-between rounded-lg px-3 py-3 ${isCurrentUser ? "bg-hive-wax/40" : ""}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="h-10 w-10 shrink-0">
-                    <AvatarFallback className="bg-hive-wax text-hive-navy text-sm font-medium">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative shrink-0">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-hive-wax text-hive-navy text-sm font-medium">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span
+                      className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${isOnline ? "bg-green-500" : "bg-gray-300"}`}
+                      title={isOnline ? "Online" : "Offline"}
+                    />
+                  </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-hive-navy truncate">
