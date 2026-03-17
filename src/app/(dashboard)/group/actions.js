@@ -1,28 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { createGroupSchema, joinGroupSchema } from "@/lib/validators";
 import { ROLES, MAX_GROUP_SIZE } from "@/lib/constants";
 import { sendGroupInvite } from "@/lib/email";
+import { getAuthenticatedUser, requireGroupMember, requireAdmin } from "@/lib/auth";
 
 export async function createGroup(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const result = createGroupSchema.safeParse({
-    name: formData.get("name"),
-  });
+  const result = createGroupSchema.safeParse({ name: formData.get("name") });
+  if (!result.success) return { error: result.error.issues[0].message };
 
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
-
-  const { data: groupId, error: groupError } = await supabase
+  const { error } = await auth.supabase
     .rpc("create_group", { group_name: result.data.name });
 
-  if (groupError) return { error: groupError.message };
+  if (error) return { error: error.message };
 
   revalidatePath("/group");
   revalidatePath("/home");
@@ -30,45 +24,37 @@ export async function createGroup(formData) {
 }
 
 export async function joinGroup(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const result = joinGroupSchema.safeParse({
-    inviteCode: formData.get("inviteCode"),
-  });
+  const result = joinGroupSchema.safeParse({ inviteCode: formData.get("inviteCode") });
+  if (!result.success) return { error: result.error.issues[0].message };
 
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
-
-  const { data: groupId, error: lookupError } = await supabase
+  const { data: groupId, error: lookupError } = await auth.supabase
     .rpc("lookup_group_by_invite_code", { code: result.data.inviteCode });
 
   if (lookupError || !groupId) return { error: "Invalid invite code" };
 
-  const group = { id: groupId };
-
-  const { count } = await supabase
+  const { count } = await auth.supabase
     .from("group_members")
     .select("*", { count: "exact", head: true })
-    .eq("group_id", group.id);
+    .eq("group_id", groupId);
 
   if (count >= MAX_GROUP_SIZE) return { error: "Group is full" };
 
-  const { error: memberError } = await supabase
+  const { error: memberError } = await auth.supabase
     .from("group_members")
-    .insert({ group_id: group.id, user_id: user.id, role: ROLES.MEMBER });
+    .insert({ group_id: groupId, user_id: auth.user.id, role: ROLES.MEMBER });
 
   if (memberError) {
     if (memberError.code === "23505") return { error: "Already a member" };
     return { error: memberError.message };
   }
 
-  await supabase
+  await auth.supabase
     .from("profiles")
-    .update({ group_id: group.id })
-    .eq("id", user.id);
+    .update({ group_id: groupId })
+    .eq("id", auth.user.id);
 
   revalidatePath("/group");
   revalidatePath("/home");
@@ -76,28 +62,19 @@ export async function joinGroup(formData) {
 }
 
 export async function leaveGroup() {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  await supabase
+  await auth.supabase
     .from("group_members")
     .delete()
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id);
+    .eq("group_id", auth.profile.group_id)
+    .eq("user_id", auth.user.id);
 
-  await supabase
+  await auth.supabase
     .from("profiles")
     .update({ group_id: null })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   revalidatePath("/group");
   revalidatePath("/home");
@@ -105,27 +82,18 @@ export async function leaveGroup() {
 }
 
 export async function sendInviteEmail(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireGroupMember("group_id, full_name, email");
+  if (auth.error) return auth;
 
   const email = formData.get("email")?.toString().trim();
   if (!email || !/^[\w-.+]+@([\w-]+\.)+[\w-]{2,8}$/.test(email)) {
     return { error: "Please enter a valid email" };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id, full_name, email")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  const { data: group } = await supabase
+  const { data: group } = await auth.supabase
     .from("groups")
     .select("name, invite_code")
-    .eq("id", profile.group_id)
+    .eq("id", auth.profile.group_id)
     .single();
 
   if (!group) return { error: "Group not found" };
@@ -133,7 +101,7 @@ export async function sendInviteEmail(formData) {
   try {
     await sendGroupInvite({
       to: email,
-      inviterName: profile.full_name || profile.email,
+      inviterName: auth.profile.full_name || auth.profile.email,
       groupName: group.name,
       inviteCode: group.invite_code,
     });
@@ -145,39 +113,16 @@ export async function sendInviteEmail(formData) {
 }
 
 export async function renameGroup(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return auth;
 
-  const result = createGroupSchema.safeParse({
-    name: formData.get("name"),
-  });
+  const result = createGroupSchema.safeParse({ name: formData.get("name") });
+  if (!result.success) return { error: result.error.issues[0].message };
 
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  const { data: adminCheck } = await supabase
-    .from("group_members")
-    .select("role")
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id)
-    .single();
-
-  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
-
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("groups")
     .update({ name: result.data.name })
-    .eq("id", profile.group_id);
+    .eq("id", auth.profile.group_id);
 
   if (error) return { error: error.message };
 
@@ -187,80 +132,44 @@ export async function renameGroup(formData) {
 }
 
 export async function transferAdmin(memberId) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return auth;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  const { data: adminCheck } = await supabase
-    .from("group_members")
-    .select("role")
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id)
-    .single();
-
-  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
-
-  const { error: promoteError } = await supabase
+  const { error: promoteError } = await auth.supabase
     .from("group_members")
     .update({ role: ROLES.ADMIN })
-    .eq("group_id", profile.group_id)
+    .eq("group_id", auth.profile.group_id)
     .eq("user_id", memberId);
 
   if (promoteError) return { error: promoteError.message };
 
-  await supabase
+  await auth.supabase
     .from("group_members")
     .update({ role: ROLES.MEMBER })
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id);
+    .eq("group_id", auth.profile.group_id)
+    .eq("user_id", auth.user.id);
 
   revalidatePath("/group");
   return { success: true };
 }
 
 export async function deleteGroup() {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return auth;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
+  const groupId = auth.profile.group_id;
 
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  const { data: adminCheck } = await supabase
-    .from("group_members")
-    .select("role")
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id)
-    .single();
-
-  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
-
-  const groupId = profile.group_id;
-
-  await supabase
+  await auth.supabase
     .from("profiles")
     .update({ group_id: null })
     .eq("group_id", groupId);
 
-  await supabase
+  await auth.supabase
     .from("group_members")
     .delete()
     .eq("group_id", groupId);
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("groups")
     .delete()
     .eq("id", groupId);
@@ -273,34 +182,16 @@ export async function deleteGroup() {
 }
 
 export async function removeMember(memberId) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return auth;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
-
-  const { data: adminCheck } = await supabase
-    .from("group_members")
-    .select("role")
-    .eq("group_id", profile.group_id)
-    .eq("user_id", user.id)
-    .single();
-
-  if (adminCheck?.role !== ROLES.ADMIN) return { error: "Not authorized" };
-
-  await supabase
+  await auth.supabase
     .from("group_members")
     .delete()
-    .eq("group_id", profile.group_id)
+    .eq("group_id", auth.profile.group_id)
     .eq("user_id", memberId);
 
-  await supabase
+  await auth.supabase
     .from("profiles")
     .update({ group_id: null })
     .eq("id", memberId);
