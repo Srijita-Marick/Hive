@@ -39,6 +39,12 @@ yarn-error.log*
 # docker submission (contains secrets)
 documents/docker-submission/
 
+# superpowers brainstorm
+.superpowers/
+
+# firebase
+firebase-debug.log
+
 # vercel
 .vercel
 
