@@ -16,7 +16,7 @@ export default async function GroupPage({ searchParams }) {
 
   if (!profile?.group_id) {
     return (
-      <PageWrapper title="Group">
+      <PageWrapper>
         <GroupNoMembership error={params?.error} />
       </PageWrapper>
     );
@@ -36,7 +36,7 @@ export default async function GroupPage({ searchParams }) {
   const currentMember = members?.find((m) => m.user_id === user.id);
 
   return (
-    <PageWrapper title="Group">
+    <PageWrapper>
       <GroupDetails
         group={group}
         members={members || []}
