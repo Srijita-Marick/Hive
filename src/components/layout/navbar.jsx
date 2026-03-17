@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { href: ROUTES.EXPENSES, label: "Expenses", icon: DollarSign },
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
+  { href: ROUTES.GROUP, label: "Group", icon: Users },
 ];
 
 export function Navbar() {
@@ -82,12 +83,6 @@ export function Navbar() {
             <Link href={ROUTES.SETTINGS} className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
               Settings
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={ROUTES.GROUP} className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Group
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
