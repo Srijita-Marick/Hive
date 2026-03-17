@@ -1,21 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { createExpenseSchema } from "@/lib/validators";
+import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 
 export async function createExpense(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
 
   const result = createExpenseSchema.safeParse({
     description: formData.get("description"),
@@ -24,18 +15,16 @@ export async function createExpense(formData) {
     splitType: formData.get("splitType") || "equal",
   });
 
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
+  if (!result.success) return { error: result.error.issues[0].message };
 
-  const { data: expense, error: expenseError } = await supabase
+  const { data: expense, error: expenseError } = await auth.supabase
     .from("expenses")
     .insert({
-      group_id: profile.group_id,
+      group_id: auth.profile.group_id,
       description: result.data.description,
       amount: result.data.amount,
       category: result.data.category,
-      paid_by: user.id,
+      paid_by: auth.user.id,
       split_type: result.data.splitType,
     })
     .select()
@@ -44,10 +33,10 @@ export async function createExpense(formData) {
   if (expenseError) return { error: expenseError.message };
 
   if (result.data.splitType === "equal") {
-    const { data: members } = await supabase
+    const { data: members } = await auth.supabase
       .from("group_members")
       .select("user_id")
-      .eq("group_id", profile.group_id);
+      .eq("group_id", auth.profile.group_id);
 
     if (members?.length) {
       const splitAmount = +(result.data.amount / members.length).toFixed(2);
@@ -55,10 +44,10 @@ export async function createExpense(formData) {
         expense_id: expense.id,
         user_id: m.user_id,
         amount: splitAmount,
-        is_settled: m.user_id === user.id,
+        is_settled: m.user_id === auth.user.id,
       }));
 
-      await supabase.from("expense_splits").insert(splits);
+      await auth.supabase.from("expense_splits").insert(splits);
     }
   }
 
@@ -68,15 +57,14 @@ export async function createExpense(formData) {
 }
 
 export async function deleteExpense(expenseId) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("expenses")
     .delete()
     .eq("id", expenseId)
-    .eq("paid_by", user.id);
+    .eq("paid_by", auth.user.id);
 
   if (error) return { error: error.message };
 
@@ -86,11 +74,10 @@ export async function deleteExpense(expenseId) {
 }
 
 export async function settleExpense(splitId) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("expense_splits")
     .update({ is_settled: true })
     .eq("id", splitId);
