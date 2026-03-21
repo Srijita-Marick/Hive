@@ -32,17 +32,21 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
 
   const onlineCount = members.filter((m) => onlineUsers.has(m.user_id)).length;
 
-  function handleCopy() {
-    navigator.clipboard.writeText(group.invite_code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(group.invite_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard not available */ }
   }
 
-  function handleCopyLink() {
-    const url = `${window.location.origin}/join/${group.invite_code}`;
-    navigator.clipboard.writeText(url);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2000);
+  async function handleCopyLink() {
+    try {
+      const url = `${window.location.origin}/join/${group.invite_code}`;
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch { /* clipboard not available */ }
   }
 
   async function handleRename(e) {
@@ -73,7 +77,8 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
 
   async function handleLeave() {
     if (!confirm("Are you sure you want to leave this group?")) return;
-    await leaveGroup();
+    const result = await leaveGroup();
+    if (result.error) alert(result.error);
   }
 
   async function handleRemove(memberId) {
@@ -98,10 +103,12 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
 
       {/* Tabs */}
       <div className="rounded-xl bg-white border border-border overflow-hidden">
-        <div className="flex">
+        <div className="flex" role="tablist">
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "flex-1 py-3 text-sm font-medium transition-colors",
@@ -116,7 +123,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
         </div>
 
         {/* Tab content inside the card */}
-        <div className="p-4 max-h-[400px] overflow-y-auto">
+        <div className="p-4 max-h-[400px] overflow-y-auto" role="tabpanel">
           {activeTab === "members" && (
             <MembersTab
               members={members}
