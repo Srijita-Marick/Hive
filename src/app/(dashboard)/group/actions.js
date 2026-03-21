@@ -65,6 +65,24 @@ export async function leaveGroup() {
   const auth = await requireGroupMember();
   if (auth.error) return auth;
 
+  const { data: adminCheck } = await auth.supabase
+    .from("group_members")
+    .select("role")
+    .eq("group_id", auth.profile.group_id)
+    .eq("user_id", auth.user.id)
+    .single();
+
+  if (adminCheck?.role === "admin") {
+    const { count } = await auth.supabase
+      .from("group_members")
+      .select("*", { count: "exact", head: true })
+      .eq("group_id", auth.profile.group_id);
+
+    if (count > 1) {
+      return { error: "Transfer admin role before leaving" };
+    }
+  }
+
   await auth.supabase
     .from("group_members")
     .delete()
@@ -184,6 +202,8 @@ export async function deleteGroup() {
 export async function removeMember(memberId) {
   const auth = await requireAdmin();
   if (auth.error) return auth;
+
+  if (memberId === auth.user.id) return { error: "Cannot remove yourself" };
 
   await auth.supabase
     .from("group_members")

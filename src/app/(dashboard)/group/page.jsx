@@ -7,6 +7,7 @@ export default async function GroupPage({ searchParams }) {
   const params = await searchParams;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return <PageWrapper><p className="text-sm text-hive-slate">Not signed in.</p></PageWrapper>;
 
   const { data: profile } = await supabase
     .from("profiles")
