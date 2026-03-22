@@ -42,39 +42,41 @@ export default function CalendarPage() {
   };
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
-     
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
+    
+ 
+  
+       <div className="flex flex-col items-center py-12 text-center">
         {( 
           <>
-            <div className="text-4xl text-white w-full h-full border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber mb-[-2%]">
+            <div className="text-4xl text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
                   {month.toString()}
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sun</span>
                 <span className="hidden sm:inline">Sunday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Mon</span>
                 <span className="hidden sm:inline">Monday</span>  
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Tues</span>
                 <span className="hidden sm:inline">Tuesday</span> 
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
                 <span className="sm:hidden">Wed</span>
                 <span className="hidden sm:inline">Wednesday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Thurs</span>
                 <span className="hidden sm:inline">Thursday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Fri</span>
                 <span className="hidden sm:inline">Friday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sat</span>
                 <span className="hidden sm:inline">Saturday</span>
             </div>
