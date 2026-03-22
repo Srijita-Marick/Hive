@@ -2,36 +2,42 @@
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function CalendarPage() {
   const now = new Date();
-  const year = now.getFullYear()
   const monthNumber = now.getMonth()
-  let month = now.toLocaleDateString("en-CA", { month: "long" });
-  const daysInMonth = new Date(year, monthNumber + 1, 0).getDate();
-  const allDays = []
+  const [currentMonth, setMonth] = useState(monthNumber);
+  const todayMonth = now.getMonth();
   let currentDate = new Date();
   let currentDay = currentDate.getDate();
   let findFirst =  new Date();
-  findFirst.setDate(1);
-  findFirst.setMonth(monthNumber);
-  findFirst.setFullYear(year);
-  let firstDay = findFirst.getDay();
-  if (firstDay != 0){
-     for (let i = 0; i < firstDay; i++) {
-        allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+  const year = now.getFullYear()
+  const allDays = (() => {
+    const year = now.getFullYear()
+    const newDays = []
+    const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+    findFirst.setDate(1);
+    findFirst.setMonth(currentMonth);
+    findFirst.setFullYear(year);
+    let firstDay = findFirst.getDay();
+    if (firstDay != 0){
+      for (let i = 0; i < firstDay; i++) {
+          newDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+      }
     }
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    allDays.push({ day: i, isEmpty: false });
-  }
-  if(allDays.length % 7 != 0){
-    const remainder = allDays.length % 7
-    for (let i = 0; i <= remainder; i++) {
-        allDays.push({ day: null, isEmpty: true }); // add empty placeholders at the start
+    for (let i = 1; i <= daysInMonth; i++) {
+      newDays.push({ day: i, isEmpty: false });
     }
-  }
+    if (newDays.length % 7 !== 0) {
+      const remainder = 7 - (newDays.length % 7); // how many cells we need to fill
+      for (let i = 0; i < remainder; i++) {
+        newDays.push({ day: null, isEmpty: true }); // fill last week
+      }
+    }
+    return newDays;
+  })();
+  
   const [popupDay, setPopupDay] = useState(null); // null = no popup
   const handleClick = (day) => {
     setPopupDay(day); // open popup for this day
@@ -39,7 +45,7 @@ export default function CalendarPage() {
   const closePopup = () => {
     setPopupDay(null); // close popup
   };
-  const [currentMonth, setMonth] = useState(monthNumber);
+  
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
     
@@ -50,11 +56,11 @@ export default function CalendarPage() {
           <>
             <div className="text-4xl gap-4 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
                   <ArrowBigLeft size={35} className="mr-2" onClick={
-                    () => setMonth(prev => (prev - 1) % 12)}
+                    () => setMonth(prev => (prev - 1 + 12) % 12)}
                    />
                   {new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })}
                   <ArrowBigRight size={35} className="ml-2" onClick={
-                    () => setMonth(prev => prev + 1)}
+                    () => setMonth(prev => (prev + 1) % 12)}
                    />
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
@@ -100,7 +106,7 @@ export default function CalendarPage() {
                   >
                     <div
                       className={`w-6 h-6 justify-left flex items-left 
-                        ${day === currentDay ? "bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
+                        ${currentMonth === todayMonth && day === currentDay ? "bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
