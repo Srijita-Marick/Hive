@@ -50,26 +50,33 @@ export default function CalendarPage() {
                   {month.toString()}
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Sunday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Sun</span>
+                <span className="hidden sm:inline">Sunday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Monday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Mon</span>
+                <span className="hidden sm:inline">Monday</span>  
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Tuesday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Tues</span>
+                <span className="hidden sm:inline">Tuesday</span> 
             </div>
-            <div className="w-full h-full border-2 border-hive-amber  flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Wednesday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
+                <span className="sm:hidden">Wed</span>
+                <span className="hidden sm:inline">Wednesday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Thursday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Thurs</span>
+                <span className="hidden sm:inline">Thursday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Friday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Fri</span>
+                <span className="hidden sm:inline">Friday</span>
             </div>
-            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-xs sm:text-sm md:text-base lg:text-xl truncate">
-                    Saturday
+            <div className="w-full h-full border-2 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+                <span className="sm:hidden">Sat</span>
+                <span className="hidden sm:inline">Saturday</span>
             </div>
             {allDays.map(({ day, isEmpty }, index) =>
                 isEmpty ? (
