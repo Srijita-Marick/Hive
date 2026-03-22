@@ -1,14 +1,14 @@
 "use client"
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "lucide-react";
+import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState } from "react";
 
 export default function CalendarPage() {
   const now = new Date();
   const year = now.getFullYear()
   const monthNumber = now.getMonth()
-  const month = now.toLocaleDateString("en-CA", { month: "long" });
+  let month = now.toLocaleDateString("en-CA", { month: "long" });
   const daysInMonth = new Date(year, monthNumber + 1, 0).getDate();
   const allDays = []
   let currentDate = new Date();
@@ -36,10 +36,10 @@ export default function CalendarPage() {
   const handleClick = (day) => {
     setPopupDay(day); // open popup for this day
   };
-
   const closePopup = () => {
     setPopupDay(null); // close popup
   };
+  const [currentMonth, setMonth] = useState(monthNumber);
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
     
@@ -48,8 +48,14 @@ export default function CalendarPage() {
        <div className="flex flex-col items-center py-12 text-center">
         {( 
           <>
-            <div className="text-4xl text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
-                  {month.toString()}
+            <div className="text-4xl gap-4 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
+                  <ArrowBigLeft size={35} className="mr-2" onClick={
+                    () => setMonth(prev => (prev - 1) % 12)}
+                   />
+                  {new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })}
+                  <ArrowBigRight size={35} className="ml-2" onClick={
+                    () => setMonth(prev => prev + 1)}
+                   />
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
             <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
