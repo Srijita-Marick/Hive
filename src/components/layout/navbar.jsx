@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, Handshake } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -82,6 +82,12 @@ export function Navbar() {
             <Link href={ROUTES.GROUP} className="flex items-center gap-2">
               <Users className="h-4 w-4" />
               Group
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={ROUTES.AGREEMENT} className="flex items-center gap-2">
+              <Handshake className="h-4 w-4" />
+              Agreement
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
