@@ -7,7 +7,10 @@
     "deploy": "vercel --prod",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cap:sync": "npx cap sync",
+    "cap:ios": "npx cap sync ios && npx cap open ios",
+    "cap:android": "npx cap sync android && npx cap open android"
   },
   "dependencies": {
     "@capacitor/cli": "^8.2.0",
