@@ -42,6 +42,11 @@ documents/docker-submission/
 # superpowers brainstorm
 .superpowers/
 
+# capacitor
+ios/
+android/
+out/
+
 # firebase
 firebase-debug.log
 
