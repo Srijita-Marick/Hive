@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Hive',
   webDir: 'out',
   server: {
-    url: 'https://hive-roomies.com',
+    url: process.env.NODE_ENV === 'production' ? 'https://hive-roomies.com' : 'http://localhost:3000',
     cleartext: true,
   },
   ios: {
