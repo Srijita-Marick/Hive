@@ -5,6 +5,7 @@ export const ROUTES = {
   CHORES: "/chores",
   CALENDAR: "/calendar",
   GROUP: "/group",
+  CHAT: "/chat",
   SETTINGS: "/settings",
   PROFILE: "/profile",
 };

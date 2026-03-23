@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User, MessageSquare } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -21,6 +21,7 @@ const NAV_LINKS = [
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.GROUP, label: "Group", icon: Users },
+  { href: ROUTES.CHAT, label: "Chat", icon: MessageSquare},
 ];
 
 export function Navbar() {
