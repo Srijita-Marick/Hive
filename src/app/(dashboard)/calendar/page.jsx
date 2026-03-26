@@ -156,9 +156,9 @@ export default function CalendarPage() {
                 {!newEvent ? (
                     <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark" onClick={() => setNewEvent(true)}>New Event</button>
                 ) : (
-                    <Card>
-                      <CardContent className="w-200">
-
+                    <Card className="bg-hive-amber w-[250%]">
+                      <CardContent className=" text-white">
+                          New Event
                       </CardContent>
                     </Card>
                 )
