@@ -148,7 +148,9 @@ export default function CalendarPage() {
                   title, colour
                 </CardContent>
               </Card>
-            </div>
+              </div>
+              <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Event</button>
+            
             
             
             <button
