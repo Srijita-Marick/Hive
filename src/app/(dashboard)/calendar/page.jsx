@@ -3,6 +3,7 @@ import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function CalendarPage() {
   const now = new Date();
@@ -45,6 +46,17 @@ export default function CalendarPage() {
   const closePopup = () => {
     setPopupDay(null); // close popup
   };
+  useEffect(() => {
+    if (popupDay) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+}, [popupDay]);
   
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
@@ -120,11 +132,27 @@ export default function CalendarPage() {
       </div>
       {popupDay && (
         <div className="fixed inset-0 flex items-center justify-center">
-          <div className="bg-white p-6 rounded shadow-lg w-full h-full text-center border-2 border-amber-700">
-            <h2 className="text-lg font-bold mb-2">Day {popupDay}</h2>
-            <p>This is your popup content for day {popupDay}!</p>
+          <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] text-center border-2 border-amber-700">
+            <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
+            <p>Create Activities and Events!</p>
+            <div className="grid grid-cols-1 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
+              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center">T</div>
+              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
+              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
+              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
+            </div>
+            <div className="flex justify-start m-t-50% w-full max-w-5xl mx-auto " >
+              <Card>
+                <CardContent>
+                  <div className="text-hive-amber text-xl font-serif">Tags</div>
+                  title, colour
+                </CardContent>
+              </Card>
+            </div>
+            
+            
             <button
-              className="mt-4 px-4 py-2 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
+              className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
               onClick={closePopup}
             >
               Close
