@@ -141,16 +141,18 @@ export default function CalendarPage() {
               <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
               <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
             </div>
-            <div className="flex justify-start m-t-50% w-full max-w-5xl mx-auto " >
-              <Card>
-                <CardContent>
-                  <div className="text-hive-amber text-xl font-serif">Tags</div>
-                  title, colour
-                </CardContent>
-              </Card>
-              </div>
-              <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Event</button>
-            
+            <div className="flex mt-4 items-start w-full max-w-5xl mx-auto gap-8">
+                <div className="flex items-start justify-start max-w-5xl" >
+                    <Card>
+                      <CardContent>
+                        <div className="text-hive-amber text-xl font-serif">Tags</div>
+                        title, colour
+                      </CardContent>
+                    </Card>
+                </div>
+                <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Event</button>
+            </div>
+           
             
             
             <button
