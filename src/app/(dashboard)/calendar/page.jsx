@@ -146,7 +146,9 @@ export default function CalendarPage() {
                     <Card>
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
-                        title, colour
+                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-slate text-white rounded "> Work</div>
+                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-sunflower text-white rounded "> Class</div>
+                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded "> Meeting</div>
                       </CardContent>
                     </Card>
                 </div>
