@@ -159,6 +159,12 @@ export default function CalendarPage() {
                     <Card className="bg-hive-amber w-[250%]">
                       <CardContent className=" text-white">
                           New Event
+                          <div className="flex items-start gap-8 p-1">Start Time 
+                           <input type="time" className="text-black bg-white rounded-xl "></input>
+                            <div className="flex items-start gap-8 p-1">End Time 
+                              <input type="time" className="text-black bg-white rounded-xl "></input> </div>
+                          </div>
+                          
                       </CardContent>
                     </Card>
                 )
