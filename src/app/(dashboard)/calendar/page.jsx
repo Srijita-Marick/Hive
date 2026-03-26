@@ -46,6 +46,7 @@ export default function CalendarPage() {
   const closePopup = () => {
     setPopupDay(null); // close popup
   };
+  const [newEvent, setNewEvent] = useState(false);
   useEffect(() => {
     if (popupDay) {
       document.body.style.overflow = "hidden";
@@ -152,11 +153,17 @@ export default function CalendarPage() {
                       </CardContent>
                     </Card>
                 </div>
-                <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Event</button>
-            </div>
-           
-            
-            
+                {!newEvent ? (
+                    <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark" onClick={() => setNewEvent(true)}>New Event</button>
+                ) : (
+                    <Card>
+                      <CardContent className="w-200">
+
+                      </CardContent>
+                    </Card>
+                )
+                }
+                </div>
             <button
               className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
               onClick={closePopup}
