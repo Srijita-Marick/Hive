@@ -96,12 +96,12 @@ export default function CalendarPage() {
                 isEmpty ? (
                   <div
                     key={index}
-                     className="w-full h-full border-2 border-hive-amber bg-transparent aspect-square flex justify-center items-center"
+                     className="w-full h-full border-2 border-hive-amber bg-white aspect-square flex justify-center items-center"
                   />
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border-2 border-hive-amber aspect-square flex justify-left items-left p-1 bg-transparent cursor-pointer"
+                    className="w-full h-full border-2 border-hive-amber aspect-square flex justify-left items-left p-1 bg-white cursor-pointer"
                     onClick={() => handleClick(day)}
                   >
                     <div
