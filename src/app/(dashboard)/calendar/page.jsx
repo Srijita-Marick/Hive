@@ -139,7 +139,7 @@ export default function CalendarPage() {
             <div className="grid grid-cols-1 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
               <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center">T</div>
               <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
-              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">E</div>
+              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
               <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
             </div>
             <div className="flex mt-4 items-start w-full max-w-5xl mx-auto gap-8">
