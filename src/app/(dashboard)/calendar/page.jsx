@@ -138,9 +138,9 @@ export default function CalendarPage() {
             <p>Create Activities and Events!</p>
             <div className="grid grid-cols-1 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
               <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center">T</div>
-              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
-              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
-              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">T</div>
+              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
+              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
+              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
             </div>
             <div className="flex mt-4 items-start w-full max-w-5xl mx-auto gap-8">
                 <div className="flex items-start justify-start max-w-5xl" >
