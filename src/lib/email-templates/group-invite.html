@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0; padding:0; background-color:#F8FAFC; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#F8FAFC; padding:40px 0;">
+    <tr>
+      <td align="center">
+        <table width="460" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#1E293B; padding:28px 32px; text-align:center;">
+              <span style="font-family:Georgia, 'Times New Roman', serif; font-size:28px; font-weight:bold; color:#FBBF24; letter-spacing:-0.5px;">Hive</span>
+              <span style="display:inline-block; width:6px; height:6px; background-color:#3B82F6; border-radius:50%; margin-left:4px; vertical-align:super; opacity:0.6;"></span>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:36px 32px 20px;">
+              <h1 style="margin:0 0 8px; font-size:20px; font-weight:600; color:#1E293B;">You're invited!</h1>
+              <p style="margin:0 0 24px; font-size:14px; color:#64748B; line-height:1.5;">
+                <strong style="color:#1E293B;">{{inviterName}}</strong> invited you to join <strong style="color:#1E293B;">{{groupName}}</strong> on Hive.
+              </p>
+
+              <!-- Invite Code -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+                <tr>
+                  <td style="background-color:#F1F5F9; border-radius:8px; padding:16px; text-align:center;">
+                    <p style="margin:0 0 4px; font-size:11px; color:#94A3B8; text-transform:uppercase; letter-spacing:1px;">Invite Code</p>
+                    <p style="margin:0; font-size:24px; font-weight:700; color:#1E293B; font-family:monospace; letter-spacing:2px;">{{inviteCode}}</p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Button -->
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="padding:0 0 28px;">
+                    <a href="{{appUrl}}/login?invite={{inviteCode}}" target="_blank" style="display:inline-block; background-color:#F59E0B; color:#ffffff; font-size:14px; font-weight:600; text-decoration:none; padding:12px 36px; border-radius:8px;">
+                      Join on Hive
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Instructions -->
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="border-top:1px solid #E2E8F0; padding:20px 0 0;">
+                    <p style="margin:0; font-size:12px; color:#94A3B8; line-height:1.6;">
+                      Click the button above to sign in and automatically join the group. If you already have an account, you can also enter the invite code manually on the Group page.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:20px 32px 28px;">
+              <p style="margin:0; font-size:11px; color:#CBD5E1; line-height:1.5; text-align:center;">
+                If you weren't expecting this invitation, you can safely ignore it.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

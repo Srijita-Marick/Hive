@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,16 +21,28 @@ function LoginForm() {
   const [error, setError] = useState("");
 
   const urlError = searchParams.get("error");
+  const inviteCode = searchParams.get("invite");
+
+  // Persist invite code so it survives the magic link redirect
+  useEffect(() => {
+    if (inviteCode) {
+      document.cookie = `hive_invite=${inviteCode}; path=/; max-age=3600; SameSite=Lax`;
+      localStorage.setItem("hive_invite_code", inviteCode);
+    }
+  }, [inviteCode]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
+    const redirectUrl = new URL("/auth/callback", window.location.origin);
+    if (inviteCode) redirectUrl.searchParams.set("invite", inviteCode);
+
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: redirectUrl.toString(),
       },
     });
 
@@ -51,6 +63,12 @@ function LoginForm() {
         <CardDescription>Enter your email to receive a magic link</CardDescription>
       </CardHeader>
       <CardContent>
+        {inviteCode && (
+          <div className="mb-4 rounded-md bg-hive-honey/10 border border-hive-honey/20 px-4 py-3 text-sm text-hive-amber">
+            Sign in or create an account to join your group.
+          </div>
+        )}
+
         {(error || urlError) && (
           <div className="mb-4 rounded-md bg-hive-danger/10 border border-hive-danger/20 px-4 py-3 text-sm text-hive-danger">
             {error || ERROR_MESSAGES[urlError] || "Something went wrong."}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const authRequiredRoutes = ["/home", "/expenses", "/chores", "/calendar", "/group", "/settings"];
+const authRequiredRoutes = ["/home", "/expenses", "/chores", "/calendar", "/group", "/settings", "/profile"];
 const guestOnlyRoutes = ["/login"];
 
 function isAuthRequired(pathname) {
@@ -51,13 +51,18 @@ export async function proxy(request) {
 
   if (user && (pathname === "/" || isGuestOnly(pathname))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/home";
+    const invite = request.nextUrl.searchParams.get("invite");
+    url.pathname = invite ? "/group" : "/home";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
   if (!user && isAuthRequired(pathname)) {
     const url = request.nextUrl.clone();
+    const invite = request.nextUrl.searchParams.get("invite");
     url.pathname = "/login";
+    url.search = "";
+    if (invite) url.searchParams.set("invite", invite);
     return NextResponse.redirect(url);
   }
 

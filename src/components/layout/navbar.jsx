@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { href: ROUTES.EXPENSES, label: "Expenses", icon: DollarSign },
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
+  { href: ROUTES.GROUP, label: "Group", icon: Users },
 ];
 
 export function Navbar() {
@@ -29,12 +30,16 @@ export function Navbar() {
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? "?";
 
   return (
-    <nav className="hidden lg:flex items-center justify-between bg-hive-navy px-6 py-3">
-      <div className="flex items-center gap-8">
-        <Link href={ROUTES.HOME} className="text-xl font-serif font-bold text-hive-honey">
-          Hive
+    <nav className="hidden lg:flex items-center justify-between bg-hive-navy px-8 py-3">
+      <div className="flex items-center gap-10">
+        <Link href={ROUTES.HOME} className="group flex items-center gap-2">
+          <span className="text-2xl font-serif font-bold tracking-tight text-amber-400 group-hover:text-amber-300 transition-colors">
+            Hive
+          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-400 opacity-60" />
         </Link>
-        <div className="flex items-center gap-1">
+
+        <div className="flex items-center gap-0.5">
           {NAV_LINKS.map(({ href, label, icon: Icon }) => {
             const isActive = pathname === href;
             return (
@@ -42,14 +47,17 @@ export function Navbar() {
                 key={href}
                 href={href}
                 className={cn(
-                  "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "relative flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200",
                   isActive
-                    ? "bg-hive-charcoal text-hive-honey"
-                    : "text-gray-300 hover:bg-hive-charcoal hover:text-white"
+                    ? "text-white"
+                    : "text-slate-400 hover:text-blue-300"
                 )}
               >
                 <Icon className="h-4 w-4" />
                 {label}
+                {isActive && (
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-amber-400" />
+                )}
               </Link>
             );
           })}
@@ -58,27 +66,27 @@ export function Navbar() {
 
       <DropdownMenu>
         <DropdownMenuTrigger className="outline-none">
-          <Avatar className="h-8 w-8 cursor-pointer">
-            <AvatarFallback className="bg-hive-honey text-hive-navy text-xs font-semibold">
+          <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-amber-400/40 hover:ring-amber-400 transition-all">
+            <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-500 text-hive-navy text-xs font-semibold">
               {initials}
             </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem asChild>
+            <Link href="/profile" className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Profile
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
             <Link href={ROUTES.SETTINGS} className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
               Settings
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={ROUTES.GROUP} className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Group
-            </Link>
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={signOut} className="flex items-center gap-2 text-hive-danger">
+          <DropdownMenuItem onClick={signOut} className="flex items-center gap-2 text-red-400">
             <LogOut className="h-4 w-4" />
             Sign out
           </DropdownMenuItem>

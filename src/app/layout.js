@@ -15,6 +15,9 @@ const playfair = Playfair_Display({
 export const metadata = {
   title: "Hive",
   description: "Roommate management platform",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({ children }) {

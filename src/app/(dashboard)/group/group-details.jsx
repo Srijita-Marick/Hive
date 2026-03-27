@@ -1,25 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Copy, Check, UserMinus, LogOut } from "lucide-react";
-import { leaveGroup, removeMember } from "./actions";
+import {
+  Copy, Check, UserMinus, LogOut, Link,
+  Pencil, ShieldCheck, Trash2, X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
+import { InviteForm } from "@/components/group/invite-form";
+import { usePresence } from "@/hooks/use-presence";
+
+const TABS = [
+  { id: "members", label: "Members" },
+  { id: "invite", label: "Invite" },
+  { id: "settings", label: "Settings" },
+];
 
 export function GroupDetails({ group, members, currentUserId, isAdmin }) {
+  const [activeTab, setActiveTab] = useState("members");
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(group.name);
+  const [renameError, setRenameError] = useState("");
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const onlineUsers = usePresence(`group:${group.id}`, currentUserId);
 
-  function handleCopy() {
-    navigator.clipboard.writeText(group.invite_code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const onlineCount = members.filter((m) => onlineUsers.has(m.user_id)).length;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(group.invite_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard not available */ }
+  }
+
+  async function handleCopyLink() {
+    try {
+      const url = `${window.location.origin}/join/${group.invite_code}`;
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch { /* clipboard not available */ }
+  }
+
+  async function handleRename(e) {
+    e.preventDefault();
+    setRenameError("");
+    setIsRenaming(true);
+    const formData = new FormData();
+    formData.set("name", editName);
+    const result = await renameGroup(formData);
+    setIsRenaming(false);
+    if (result.error) { setRenameError(result.error); return; }
+    setIsEditing(false);
+  }
+
+  async function handleTransferAdmin(memberId, memberName) {
+    if (!confirm(`Transfer admin role to ${memberName}? You will become a regular member.`)) return;
+    const result = await transferAdmin(memberId);
+    if (result.error) alert(result.error);
+  }
+
+  async function handleDelete() {
+    if (!confirm("Delete this group? All members will be removed. This cannot be undone.")) return;
+    setIsDeleting(true);
+    const result = await deleteGroup();
+    setIsDeleting(false);
+    if (result.error) alert(result.error);
   }
 
   async function handleLeave() {
     if (!confirm("Are you sure you want to leave this group?")) return;
-    await leaveGroup();
+    const result = await leaveGroup();
+    if (result.error) alert(result.error);
   }
 
   async function handleRemove(memberId) {
@@ -28,85 +87,256 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-serif text-hive-navy">{group.name}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-hive-slate">Invite code:</span>
-            <code className="rounded bg-hive-comb px-2 py-1 text-sm font-mono text-hive-navy">
-              {group.invite_code}
-            </code>
-            <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
-              {copied ? (
-                <Check className="h-4 w-4 text-hive-success" />
-              ) : (
-                <Copy className="h-4 w-4" />
+    <div className="mx-auto max-w-lg space-y-5">
+      {/* Header */}
+      <div className="text-center space-y-1 pt-2">
+        <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
+        <p className="text-sm text-hive-slate">
+          {members.length} members
+          <span className="mx-2">&middot;</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
+            {onlineCount} online
+          </span>
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="rounded-xl bg-white border border-border overflow-hidden">
+        <div className="flex" role="tablist">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex-1 py-3 text-sm font-medium transition-colors",
+                activeTab === tab.id
+                  ? "text-hive-honey bg-hive-wax/40 border-b-2 border-hive-honey"
+                  : "text-hive-slate hover:text-hive-navy border-b-2 border-transparent"
               )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-serif text-hive-navy">
-            Members ({members.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-3">
-            {members.map((m) => {
-              const initials = (m.profiles?.full_name || m.profiles?.email || "?")
-                .slice(0, 2)
-                .toUpperCase();
-              const isCurrentUser = m.user_id === currentUserId;
+        {/* Tab content inside the card */}
+        <div className="p-4 max-h-[400px] overflow-y-auto" role="tabpanel">
+          {activeTab === "members" && (
+            <MembersTab
+              members={members}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+              onlineUsers={onlineUsers}
+              onRemove={handleRemove}
+              onTransfer={handleTransferAdmin}
+            />
+          )}
 
-              return (
-                <li key={m.id} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-hive-wax text-hive-navy text-xs">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <span className="text-sm font-medium text-hive-navy">
-                        {m.profiles?.full_name || m.profiles?.email}
-                        {isCurrentUser && " (you)"}
-                      </span>
-                      <Badge variant="secondary" className="ml-2 text-xs">
-                        {m.role}
-                      </Badge>
-                    </div>
-                  </div>
-                  {isAdmin && !isCurrentUser && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemove(m.user_id)}
-                      className="h-8 w-8 text-hive-slate hover:text-hive-danger"
-                    >
-                      <UserMinus className="h-4 w-4" />
-                    </Button>
+          {activeTab === "invite" && (
+            <InviteTab
+              inviteCode={group.invite_code}
+              copied={copied}
+              linkCopied={linkCopied}
+              onCopyCode={handleCopy}
+              onCopyLink={handleCopyLink}
+            />
+          )}
+
+          {activeTab === "settings" && (
+            <SettingsTab
+              isAdmin={isAdmin}
+              isEditing={isEditing}
+              editName={editName}
+              renameError={renameError}
+              isRenaming={isRenaming}
+              isDeleting={isDeleting}
+              onStartEdit={() => setIsEditing(true)}
+              onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
+              onEditNameChange={setEditName}
+              onRename={handleRename}
+              onLeave={handleLeave}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer }) {
+  return (
+    <div className="divide-y divide-gray-100">
+      {members.map((m) => {
+        const initials = (m.profiles?.full_name || m.profiles?.email || "?")
+          .slice(0, 2)
+          .toUpperCase();
+        const isCurrentUser = m.user_id === currentUserId;
+        const memberName = m.profiles?.full_name || m.profiles?.email;
+        const isOnline = onlineUsers.has(m.user_id);
+
+        return (
+          <div
+            key={m.id}
+            className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <Avatar className="h-9 w-9">
+                  <AvatarFallback className="bg-hive-wax text-hive-navy text-xs font-medium">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span
+                  className={cn(
+                    "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white",
+                    isOnline ? "bg-green-500" : "bg-gray-300"
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </CardContent>
-      </Card>
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="text-sm font-medium text-hive-navy truncate block">
+                  {memberName}
+                  {isCurrentUser && <span className="text-hive-slate font-normal"> (you)</span>}
+                </span>
+                <span className={cn("text-xs", m.role === "admin" ? "text-hive-honey font-medium" : "text-hive-slate")}>
+                  {m.role === "admin" ? "Admin" : "Member"}
+                </span>
+              </div>
+            </div>
+            {isAdmin && !isCurrentUser && (
+              <div className="flex items-center shrink-0">
+                <button
+                  onClick={() => onTransfer(m.user_id, memberName)}
+                  className="p-2 text-hive-slate hover:text-hive-honey transition-colors"
+                  aria-label={`Make ${memberName} admin`}
+                  title="Make admin"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => onRemove(m.user_id)}
+                  className="p-2 text-hive-slate hover:text-red-500 transition-colors"
+                  aria-label={`Remove ${memberName}`}
+                  title="Remove"
+                >
+                  <UserMinus className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-      <Button
-        variant="outline"
-        onClick={handleLeave}
-        className="border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
+  return (
+    <div className="space-y-3">
+      <button
+        onClick={onCopyCode}
+        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
+        aria-label="Copy invite code"
       >
-        <LogOut className="mr-2 h-4 w-4" />
+        <span className="text-sm text-hive-slate">Code</span>
+        <div className="flex items-center gap-2">
+          <code className="font-mono text-sm font-semibold text-hive-navy">{inviteCode}</code>
+          {copied
+            ? <Check className="h-4 w-4 text-green-500" />
+            : <Copy className="h-4 w-4 text-hive-slate" />
+          }
+        </div>
+      </button>
+
+      <button
+        onClick={onCopyLink}
+        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
+        aria-label="Copy share link"
+      >
+        <span className="text-sm text-hive-slate">Link</span>
+        <div className="flex items-center gap-2">
+          {linkCopied ? (
+            <>
+              <span className="text-sm text-green-500">Copied!</span>
+              <Check className="h-4 w-4 text-green-500" />
+            </>
+          ) : (
+            <Link className="h-4 w-4 text-hive-slate" />
+          )}
+        </div>
+      </button>
+
+      <div className="pt-2">
+        <p className="text-xs text-hive-slate mb-2">Or invite by email</p>
+        <InviteForm />
+      </div>
+    </div>
+  );
+}
+
+function SettingsTab({
+  isAdmin, isEditing, editName, renameError, isRenaming, isDeleting,
+  onStartEdit, onCancelEdit, onEditNameChange, onRename, onLeave, onDelete,
+}) {
+  return (
+    <div className="space-y-3">
+      {isAdmin && (
+        <div className="rounded-lg bg-gray-50 overflow-hidden">
+          {isEditing ? (
+            <form onSubmit={onRename} className="flex items-center gap-2 p-3">
+              <Input
+                value={editName}
+                onChange={(e) => onEditNameChange(e.target.value)}
+                className="h-9 flex-1"
+                autoFocus
+              />
+              <Button type="submit" disabled={isRenaming} size="sm" className="h-9 bg-hive-honey text-white hover:bg-hive-amber">
+                {isRenaming ? "..." : "Save"}
+              </Button>
+              <button type="button" className="p-1.5 text-hive-slate hover:text-hive-navy" onClick={onCancelEdit}>
+                <X className="h-4 w-4" />
+              </button>
+            </form>
+          ) : (
+            <button
+              onClick={onStartEdit}
+              className="flex w-full items-center justify-between px-4 py-3 text-sm text-hive-navy hover:bg-gray-100 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Pencil className="h-3.5 w-3.5 text-hive-slate" />
+                Edit group name
+              </span>
+              <span className="text-hive-slate text-xs">&rsaquo;</span>
+            </button>
+          )}
+          {renameError && (
+            <p className="text-xs text-red-500 px-4 pb-2" role="alert">{renameError}</p>
+          )}
+        </div>
+      )}
+
+      <button
+        onClick={onLeave}
+        className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-500 hover:bg-red-50 transition-colors"
+      >
+        <LogOut className="h-3.5 w-3.5" />
         Leave group
-      </Button>
+      </button>
+
+      {isAdmin && (
+        <button
+          onClick={onDelete}
+          disabled={isDeleting}
+          className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          {isDeleting ? "Deleting..." : "Delete group"}
+        </button>
+      )}
     </div>
   );
 }
