@@ -8,9 +8,9 @@
 -- PROFILES
 -- Replace these 3 UUIDs with your actual Supabase auth user IDs
 INSERT INTO public.profiles (id, email, full_name) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'Alice Johnson'),
-  ('00000000-0000-0000-0000-000000000002', 'bob@example.com',   'Bob Smith'),
-  ('00000000-0000-0000-0000-000000000003', 'carol@example.com', 'Carol Lee');
+  ('c95763f6-7793-49b4-b2b5-9c7c8841a854', 'perry@example.com', 'Perry Johnson'),
+  ('f269150d-ef66-437c-96d8-052b022c2d06', 'annie@example.com',   'Annie Bell'),
+  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'carol@example.com', 'Carol Lee');
 
 
 -- GROUP
@@ -127,7 +127,7 @@ INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
   ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002'),
   ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003');
 
--- DM: Alice <-> Bob
+-- DM: Perry <-> Annie
 INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
   ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001'),
   ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002');
@@ -142,7 +142,7 @@ INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VA
   ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Who is doing dishes this week?',                  '2026-03-21 18:00:00+00'),
   ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'I got it.',                                       '2026-03-21 18:03:00+00');
 
--- DM: Alice <-> Bob
+-- DM: Perry <-> Annie
 INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Hey Bob, did you pick up the groceries?',     '2026-03-21 12:00:00+00'),
+  ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Hey, did you pick up the groceries?',     '2026-03-21 12:00:00+00'),
   ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', 'Yeah just got back, put them in the fridge.', '2026-03-21 12:10:00+00');
