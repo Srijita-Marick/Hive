@@ -1,4 +1,3 @@
--- seed.sql
 -- Run this in Supabase SQL Editor after running schema.sql
 
 -- PROFILES
@@ -48,9 +47,9 @@ INSERT INTO public.chores (group_id, title, description, assigned_to, created_by
 
 -- EXPENSES
 INSERT INTO public.expenses (id, group_id, description, amount, category, paid_by, split_type) VALUES
-  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'Food', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
-  ('7e83ea21-9313-42d4-a936-8667e050e3ea', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'Utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
-  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'Household', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'groceries', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'cleaning', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
 
 -- EXPENSE SPLITS (equal split across 3 users)
 -- Groceries ($90 / 3 = $30 each)
