@@ -1,23 +1,18 @@
 -- seed.sql
 -- Run this in Supabase SQL Editor after running schema.sql
--- TODO: Replace the 3 UUIDs below with real auth.users UUIDs
--- from your Supabase project (Authentication > Users) before running.
--- All other UUIDs (groups, events, etc.) can stay as-is.
-
 
 -- PROFILES
--- Replace these 3 UUIDs with your actual Supabase auth user IDs
 INSERT INTO public.profiles (id, email, full_name) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'Alice Johnson'),
-  ('00000000-0000-0000-0000-000000000002', 'bob@example.com',   'Bob Smith'),
-  ('00000000-0000-0000-0000-000000000003', 'carol@example.com', 'Carol Lee');
+  ('c95763f6-7793-49b4-b2b5-9c7c8841a854', 'perry@example.com', 'Perry Johnson'),
+  ('f269150d-ef66-437c-96d8-052b022c2d06', 'annie@example.com',   'Annie Bell'),
+  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'grover@example.com', 'Grover Green');
 
 
 -- GROUP
 INSERT INTO public.groups (id, name, invite_code, created_by) VALUES
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'The Loft', 'abc12345', '00000000-0000-0000-0000-000000000001');
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Cascade 513', '0f8486d9', '57623546-13b3-4da8-808d-ee2de0771f5b');
 
-UPDATE public.profiles SET group_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+UPDATE public.profiles SET group_id = '20114e61-cea1-4c62-bbce-a7de9ba18164';
 
 
 -- GROUP MEMBERS
