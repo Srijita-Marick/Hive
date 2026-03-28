@@ -7,34 +7,29 @@ INSERT INTO public.profiles (id, email, full_name) VALUES
   ('f269150d-ef66-437c-96d8-052b022c2d06', 'annie@example.com',   'Annie Bell'),
   ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'grover@example.com', 'Grover Green');
 
-
 -- GROUP
 INSERT INTO public.groups (id, name, invite_code, created_by) VALUES
   ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Cascade 513', '0f8486d9', '57623546-13b3-4da8-808d-ee2de0771f5b');
 
 UPDATE public.profiles SET group_id = '20114e61-cea1-4c62-bbce-a7de9ba18164';
 
-
 -- GROUP MEMBERS
 INSERT INTO public.group_members (group_id, user_id, role) VALUES
-  ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'admin'),
-  ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'member'),
-  ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'member');
-
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000001', 'admin'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000002', 'member'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000003', 'member');
 
 -- CALENDAR TAGS
 INSERT INTO public.calendar_tags (id, group_id, name, colour, created_by) VALUES
-  ('bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Chores',  '#F59E0B', '00000000-0000-0000-0000-000000000001'),
-  ('bbbbbbbb-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'Bills',   '#EF4444', '00000000-0000-0000-0000-000000000001'),
-  ('bbbbbbbb-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'Shared',  '#3B82F6', '00000000-0000-0000-0000-000000000002');
-
+  ('bbbbbbbb-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Chores',  '#F59E0B', '00000000-0000-0000-0000-000000000001'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Bills',   '#EF4444', '00000000-0000-0000-0000-000000000001'),
+  ('bbbbbbbb-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Shared',  '#3B82F6', '00000000-0000-0000-0000-000000000002');
 
 -- CALENDAR EVENTS
 INSERT INTO public.calendar_events (id, group_id, created_by, tag_id, name, start_date, end_date, description) VALUES
-  ('cccccccc-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Rent due',       '2026-04-01', '2026-04-01', 'Monthly rent payment'),
-  ('cccccccc-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000001', 'Deep clean day', '2026-04-05', '2026-04-05', 'Full apartment clean'),
-  ('cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000003', 'House dinner',   '2026-04-12', '2026-04-12', 'Everyone cooks together');
-
+  ('cccccccc-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Rent due',       '2026-04-01', '2026-04-01', 'Monthly rent payment'),
+  ('cccccccc-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000001', 'Deep clean day', '2026-04-05', '2026-04-05', 'Full apartment clean'),
+  ('cccccccc-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000003', 'House dinner',   '2026-04-12', '2026-04-12', 'Everyone cooks together');
 
 -- CALENDAR EVENT VISIBILITY
 INSERT INTO public.calendar_event_visibility (event_id, user_id) VALUES
@@ -45,20 +40,17 @@ INSERT INTO public.calendar_event_visibility (event_id, user_id) VALUES
   ('cccccccc-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001'),
   ('cccccccc-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003');
 
-
 -- CHORES
 INSERT INTO public.chores (group_id, title, description, assigned_to, created_by, status, due_date) VALUES
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'Vacuum living room', 'Including under the couch', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pending',     '2026-04-03'),
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'Clean bathrooms',    'Both upstairs and down',    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'in_progress', '2026-04-03'),
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'Take out trash',     'Recycling too',             '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'completed',   '2026-03-28');
-
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Vacuum living room', 'Including under the couch', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pending',     '2026-04-03'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Clean bathrooms',    'Both upstairs and down',    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'in_progress', '2026-04-03'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Take out trash',     'Recycling too',             '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'completed',   '2026-03-28');
 
 -- EXPENSES
 INSERT INTO public.expenses (id, group_id, description, amount, category, paid_by, split_type) VALUES
-  ('dddddddd-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Groceries run',     90.00, 'Food',      '00000000-0000-0000-0000-000000000001', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'Hydro bill',        75.00, 'Utilities', '00000000-0000-0000-0000-000000000002', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'Cleaning supplies', 45.00, 'Household', '00000000-0000-0000-0000-000000000003', 'equal');
-
+  ('dddddddd-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Groceries run',     90.00, 'Food',      '00000000-0000-0000-0000-000000000001', 'equal'),
+  ('dddddddd-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Hydro bill',        75.00, 'Utilities', '00000000-0000-0000-0000-000000000002', 'equal'),
+  ('dddddddd-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Cleaning supplies', 45.00, 'Household', '00000000-0000-0000-0000-000000000003', 'equal');
 
 -- EXPENSE SPLITS (equal split across 3 users)
 -- Groceries ($90 / 3 = $30 each)
@@ -79,7 +71,6 @@ INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALU
   ('dddddddd-0000-0000-0000-000000000003', 'f269150d-ef66-437c-96d8-052b022c2d06', 15.00, true),
   ('dddddddd-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', 15.00, false);
 
-
 -- LIFESTYLE ANSWERS
 INSERT INTO public.lifestyle_answers (user_id, question_id, answer) VALUES
   ('00000000-0000-0000-0000-000000000001', 'sleep_schedule', 'early_bird'),
@@ -89,14 +80,12 @@ INSERT INTO public.lifestyle_answers (user_id, question_id, answer) VALUES
   ('00000000-0000-0000-0000-000000000003', 'sleep_schedule', 'early_bird'),
   ('00000000-0000-0000-0000-000000000003', 'cleanliness',    'clean');
 
-
 -- SHOPPING ITEMS
 INSERT INTO public.shopping_items (id, group_id, created_by, name, quantity, category, is_bought, bought_by) VALUES
   ('ffffffff-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Dish soap',      2, 'Household', false, NULL),
   ('ffffffff-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Paper towels',   3, 'Household', true,  'f269150d-ef66-437c-96d8-052b022c2d06'),
   ('ffffffff-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Milk',           1, 'Food',      false, NULL),
   ('ffffffff-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Garbage bags',   1, 'Household', false, NULL);
-
 
 -- SHOPPING ITEM VISIBILITY
 INSERT INTO public.shopping_item_visibility (item_id, user_id) VALUES
@@ -108,12 +97,10 @@ INSERT INTO public.shopping_item_visibility (item_id, user_id) VALUES
   ('ffffffff-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003'),
   ('ffffffff-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001');
 
-
 -- CONVERSATIONS
 INSERT INTO public.conversations (id, type, group_id) VALUES
   ('eeeeeeee-0000-0000-0000-000000000001', 'group',  'aaaaaaaa-0000-0000-0000-000000000001'),
   ('eeeeeeee-0000-0000-0000-000000000002', 'direct', NULL);
-
 
 -- CONVERSATION PARTICIPANTS
 -- Group chat: all 3 users
@@ -126,7 +113,6 @@ INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
 INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
   ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001'),
   ('eeeeeeee-0000-0000-0000-000000000002', 'f269150d-ef66-437c-96d8-052b022c2d06');
-
 
 -- MESSAGES
 -- Group chat
