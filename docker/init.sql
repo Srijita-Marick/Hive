@@ -70,6 +70,20 @@ CREATE TABLE chores (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Sublets
+CREATE TABLE sublets (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  posted_by UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  price NUMERIC(10,2) NOT NULL,
+  available_from DATE,
+  available_to DATE,
+  image_urls TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- Seed data
 INSERT INTO groups (id, name, invite_code) VALUES
   ('a1b2c3d4-0000-0000-0000-000000000001', 'Apartment 4B', 'HIVE-DEMO-01');
@@ -99,3 +113,8 @@ INSERT INTO expense_splits (expense_id, user_id, amount) VALUES
 INSERT INTO chores (group_id, title, description, assigned_to, status, due_date, created_by) VALUES
   ('a1b2c3d4-0000-0000-0000-000000000001', 'Clean kitchen', 'Wipe counters and mop floor', 'd1e2f3a4-0000-0000-0000-000000000002', 'pending', CURRENT_DATE + 2, 'd1e2f3a4-0000-0000-0000-000000000001'),
   ('a1b2c3d4-0000-0000-0000-000000000001', 'Take out trash', NULL, 'd1e2f3a4-0000-0000-0000-000000000003', 'completed', CURRENT_DATE - 1, 'd1e2f3a4-0000-0000-0000-000000000001');
+
+INSERT INTO sublets (group_id, posted_by, title, description, price, available_from, available_to, image_urls) VALUES
+('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Room near campus', 'Furnished room with shared kitchen and laundry.', 650.00, CURRENT_DATE, CURRENT_DATE + 90, ARRAY['/placeholder1.jpg','/placeholder2.jpg']),
+('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Downtown apartment sublet', '1 bedroom apartment close to transit.', 900.00, CURRENT_DATE + 7, CURRENT_DATE + 120, ARRAY['/placeholder3.jpg']),
+('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 'Cozy basement suite', 'Private entrance, includes utilities and wifi.', 700.00, CURRENT_DATE + 3, CURRENT_DATE + 60, ARRAY['/placeholder4.jpg']);
