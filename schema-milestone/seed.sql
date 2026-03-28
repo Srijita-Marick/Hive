@@ -125,4 +125,4 @@ INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VA
 -- DM: Annie <-> Perry
 INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VALUES
   ('b95763f6-0555-49b4-96d8-339f5342095b', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Where did our fridge go???', '2026-03-21 12:00:00+00'),
-  ('b95763f6-0555-49b4-96d8-339f5342095b', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'My buddy is borrowing it for the day, sorry.', '2026-03-21 12:10:00+00'),
+  ('b95763f6-0555-49b4-96d8-339f5342095b', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'My buddy is borrowing it for the day, sorry.', '2026-03-21 12:10:00+00');

@@ -110,7 +110,7 @@ CREATE TABLE public.expenses (
   group_id uuid NOT NULL,
   description text,
   amount numeric NOT NULL CHECK (amount > 0),
-  category text NOT NULL DEFAULT 'other' CHECK (category = ANY (ARRAY['rent', "utilities', 'groceries', 'cleaning', 'appliances', 'furniture', 'kitchen', 'internet', 'entertainment', 'pets', 'kids','other'])),
+  category text NOT NULL DEFAULT 'other' CHECK (category = ANY (ARRAY['rent', 'utilities', 'groceries', 'cleaning', 'appliances', 'furniture', 'kitchen', 'internet', 'entertainment', 'pets', 'kids','other'])),
   paid_by uuid NOT NULL,
   split_type text NOT NULL DEFAULT 'equal' CHECK (split_type = ANY (ARRAY['equal', 'custom'])),
   created_at timestamp with time zone NOT NULL DEFAULT now(),
