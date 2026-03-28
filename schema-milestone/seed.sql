@@ -3,61 +3,61 @@
 
 -- PROFILES
 INSERT INTO public.profiles (id, email, full_name) VALUES
-  ('c95763f6-7793-49b4-b2b5-9c7c8841a854', 'perry@example.com', 'Perry Johnson'),
-  ('f269150d-ef66-437c-96d8-052b022c2d06', 'annie@example.com',   'Annie Bell'),
-  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'grover@example.com', 'Grover Green');
+  ('c95763f6-7793-49b4-b2b5-9c7c8841a853', 'perry@example.com', 'Perry Johnson'),
+  ('f269150d-ef66-437c-96d8-052b022c2d05', 'annie@example.com',   'Annie Bell'),
+  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'grover@example.com', 'Grover Green');
 
 -- GROUP
 INSERT INTO public.groups (id, name, invite_code, created_by) VALUES
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Cascade 513', '0f8486d9', '57623546-13b3-4da8-808d-ee2de0771f5b');
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cascade 513', '0f8486d8', 'c95763f6-7793-49b4-b2b5-9c7c8841a853');
 
 UPDATE public.profiles SET group_id = '20114e61-cea1-4c62-bbce-a7de9ba18164';
 
 -- GROUP MEMBERS
 INSERT INTO public.group_members (group_id, user_id, role) VALUES
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000001', 'admin'),
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000002', 'member'),
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000003', 'member');
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'admin'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'f269150d-ef66-437c-96d8-052b022c2d05', 'member'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'member');
 
 -- CALENDAR TAGS
 INSERT INTO public.calendar_tags (id, group_id, name, colour, created_by) VALUES
-  ('bbbbbbbb-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Chores',  '#F59E0B', '00000000-0000-0000-0000-000000000001'),
-  ('bbbbbbbb-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Bills',   '#EF4444', '00000000-0000-0000-0000-000000000001'),
-  ('bbbbbbbb-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Shared',  '#3B82F6', '00000000-0000-0000-0000-000000000002');
+  ('017c7bc8-4150-477d-9ac8-8f515375f56z', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Chores',  '#F59E0B', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('1b094616-936e-474f-835e-9aca277383eb', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Birthdays',   '#EF4444', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('3928fb65-b270-4ae3-8d34-fc04ab3c6bee', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Visitors',  '#3B82F6', 'f269150d-ef66-437c-96d8-052b022c2d05');
 
 -- CALENDAR EVENTS
 INSERT INTO public.calendar_events (id, group_id, created_by, tag_id, name, start_date, end_date, description) VALUES
-  ('cccccccc-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Rent due',       '2026-04-01', '2026-04-01', 'Monthly rent payment'),
-  ('cccccccc-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000001', 'Deep clean day', '2026-04-05', '2026-04-05', 'Full apartment clean'),
-  ('cccccccc-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', '00000000-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000003', 'House dinner',   '2026-04-12', '2026-04-12', 'Everyone cooks together');
+  ('57623546-13b3-4da8-808d-ee2de0771f5a', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', '1b094616-936e-474f-835e-9aca277383eb', 'Ben turns 21', '2026-04-01', '2026-04-01', 'We have been invited to Market Mall to celebrate with Ben and the boys.'),
+  ('5d7f502e-28fa-4636-8a66-d0019b0518f3', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'f269150d-ef66-437c-96d8-052b022c2d05', '017c7bc8-4150-477d-9ac8-8f515375f56z', 'Deep clean day', '2026-04-05', '2026-04-05', 'Full house clean before guests arrive.'),
+  ('985c0af1-2e5a-44f4-8fae-951215ba685c', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', '3928fb65-b270-4ae3-8d34-fc04ab3c6bee', 'Group dinner party',   '2026-04-12', '2026-04-12', 'Potluck dinner being hosted at our house around 5 pm.');
 
 -- CALENDAR EVENT VISIBILITY
 INSERT INTO public.calendar_event_visibility (event_id, user_id) VALUES
-  ('cccccccc-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001'),
-  ('cccccccc-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002'),
-  ('cccccccc-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002'),
-  ('cccccccc-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003'),
-  ('cccccccc-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001'),
-  ('cccccccc-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003');
+  ('57623546-13b3-4da8-808d-ee2de0771f5a', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('57623546-13b3-4da8-808d-ee2de0771f5a', 'f269150d-ef66-437c-96d8-052b022c2d05'),
+  ('5d7f502e-28fa-4636-8a66-d0019b0518f4', 'f269150d-ef66-437c-96d8-052b022c2d05'),
+  ('5d7f502e-28fa-4636-8a66-d0019b0518f4', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c'),
+  ('985c0af1-2e5a-44f4-8fae-951215ba685c', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('985c0af1-2e5a-44f4-8fae-951215ba685c', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c');
 
 -- CHORES
 INSERT INTO public.chores (group_id, title, description, assigned_to, created_by, status, due_date) VALUES
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Vacuum living room', 'Including under the couch', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pending',     '2026-04-03'),
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Clean bathrooms',    'Both upstairs and down',    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'in_progress', '2026-04-03'),
-  ('20114e61-cea1-4c62-bbce-a7de9ba18164', 'Take out trash',     'Recycling too',             '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'completed',   '2026-03-28');
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'Sweep upstairs', 'Sweep the floor including under the furniture', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'pending', '2026-04-03'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'Clean bathrooms', 'Both upstairs and downstairs need to be cleaned', 'f269150d-ef66-437c-96d8-052b022c2d05', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'in_progress', '2026-04-03'),
+  ('20114e61-cea1-4c62-bbce-a7de9ba18163', 'Take out trash', 'Recycling and trash to be taken out', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'f269150d-ef66-437c-96d8-052b022c2d05', 'completed', '2026-03-28');
 
 -- EXPENSES
 INSERT INTO public.expenses (id, group_id, description, amount, category, paid_by, split_type) VALUES
-  ('dddddddd-0000-0000-0000-000000000001', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Groceries run',     90.00, 'Food',      '00000000-0000-0000-0000-000000000001', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Hydro bill',        75.00, 'Utilities', '00000000-0000-0000-0000-000000000002', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18164', 'Cleaning supplies', 45.00, 'Household', '00000000-0000-0000-0000-000000000003', 'equal');
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'Food', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
+  ('dddddddd-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'Utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
+  ('dddddddd-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'Household', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
 
 -- EXPENSE SPLITS (equal split across 3 users)
 -- Groceries ($90 / 3 = $30 each)
 INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALUES
-  ('dddddddd-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 30.00, true),
-  ('dddddddd-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 30.00, false),
-  ('dddddddd-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 30.00, false);
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 30.00, true),
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', 'f269150d-ef66-437c-96d8-052b022c2d05', 30.00, false),
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 30.00, false);
 
 -- Hydro ($75 / 3 = $25 each)
 INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALUES
