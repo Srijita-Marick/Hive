@@ -109,7 +109,7 @@ INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
   ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'f269150d-ef66-437c-96d8-052b022c2d05'),
   ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c');
 
--- DM: Alice <-> Bob
+-- DM: Annie <-> Perry
 INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
   ('j95763f6-0555-49b4-96d8-339f5342095m', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
   ('j95763f6-0555-49b4-96d8-339f5342095m', 'f269150d-ef66-437c-96d8-052b022c2d05');
@@ -123,7 +123,7 @@ INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VA
   ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'He will be here tonight to say hi :)', '2026-03-21 18:00:00+00'),
   ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Awesome', '2026-03-21 18:03:00+00');
 
--- DM: Alice <-> Bob
+-- DM: Annie <-> Perry
 INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VALUES
   ('j95763f6-0555-49b4-96d8-339f5342095m', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Where did our fridge go???', '2026-03-21 12:00:00+00'),
   ('j95763f6-0555-49b4-96d8-339f5342095m', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'My buddy is borrowing it for the day, sorry.', '2026-03-21 12:10:00+00'),
