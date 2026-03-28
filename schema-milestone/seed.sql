@@ -49,8 +49,8 @@ INSERT INTO public.chores (group_id, title, description, assigned_to, created_by
 -- EXPENSES
 INSERT INTO public.expenses (id, group_id, description, amount, category, paid_by, split_type) VALUES
   ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'Food', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000002', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'Utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
-  ('dddddddd-0000-0000-0000-000000000003', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'Household', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'Utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'Household', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
 
 -- EXPENSE SPLITS (equal split across 3 users)
 -- Groceries ($90 / 3 = $30 each)
@@ -100,7 +100,7 @@ INSERT INTO public.shopping_item_visibility (item_id, user_id) VALUES
 -- CONVERSATIONS
 INSERT INTO public.conversations (id, type, group_id) VALUES
   ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'group',  '20114e61-cea1-4c62-bbce-a7de9ba18163'),
-  ('eeeeeeee-0000-0000-0000-000000000002', 'direct', NULL);
+  ('j95763f6-0555-49b4-96d8-339f5342095m', 'direct', NULL);
 
 -- CONVERSATION PARTICIPANTS
 -- Group chat: all 3 users
