@@ -1,0 +1,54 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireGroupMember, getAuthenticatedUser } from "@/lib/auth";
+
+export async function createSublet(formData) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const title = formData.get("title")?.toString().trim();
+  const description = formData.get("description")?.toString().trim() || null;
+  const price = Number(formData.get("price"));
+  const availableFrom = formData.get("availableFrom") || null;
+  const availableTo = formData.get("availableTo") || null;
+
+  if (!title) return { error: "Title is required" };
+  if (!price || price <= 0) return { error: "Valid price required" };
+
+  const { error } = await auth.supabase
+    .from("sublets")
+    .insert({
+      group_id: auth.profile.group_id,
+      posted_by: auth.user.id,
+      title,
+      description,
+      price,
+      available_from: availableFrom,
+      available_to: availableTo,
+      image_urls: [],
+    });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/sublet");
+  revalidatePath("/home");
+
+  return { success: true };
+}
+
+export async function deleteSublet(subletId) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("sublets")
+    .delete()
+    .eq("id", subletId)
+    .eq("posted_by", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/sublet");
+  return { success: true };
+}
