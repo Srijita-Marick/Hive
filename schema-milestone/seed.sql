@@ -1,4 +1,3 @@
--- seed.sql
 -- Run this in Supabase SQL Editor after running schema.sql
 
 -- PROFILES
@@ -48,9 +47,9 @@ INSERT INTO public.chores (group_id, title, description, assigned_to, created_by
 
 -- EXPENSES
 INSERT INTO public.expenses (id, group_id, description, amount, category, paid_by, split_type) VALUES
-  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'Food', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
-  ('7e83ea21-9313-42d4-a936-8667e050e3ea', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'Utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
-  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'Household', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
+  ('b76f9756-d1ec-46e5-85bd-6ed26526fcc2', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Grocery run', 90.00, 'groceries', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'equal'),
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Hydro bill', 75.00, 'utilities', 'f269150d-ef66-437c-96d8-052b022c2d05', 'equal'),
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'Cleaning supplies', 45.00, 'cleaning', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'equal');
 
 -- EXPENSE SPLITS (equal split across 3 users)
 -- Groceries ($90 / 3 = $30 each)
@@ -82,10 +81,10 @@ INSERT INTO public.lifestyle_answers (user_id, question_id, answer) VALUES
 
 -- SHOPPING ITEMS
 INSERT INTO public.shopping_items (id, group_id, created_by, name, quantity, category, is_bought, bought_by) VALUES
-  ('650b5595-c79a-48c0-aeed-eda7aaf0e737', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Blue soap',      2, 'Household', false, NULL),
-  ('17d24150-a054-4bae-a5a6-352e3563a14d', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Organic paper',   3, 'Household', true,  'f269150d-ef66-437c-96d8-052b022c2d06'),
-  ('1c78c93c-3c83-4154-ad0a-339f5342895c', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'Oat milk',           1, 'Food',      false, NULL),
-  ('a0c07493-72f4-474a-9ff7-d9d668d9e3da', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Compost bags',   1, 'Household', false, NULL);
+  ('650b5595-c79a-48c0-aeed-eda7aaf0e737', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Blue soap',      2, 'cleaning', false, NULL),
+  ('17d24150-a054-4bae-a5a6-352e3563a14d', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Kettle',   3, 'appliances', true,  'f269150d-ef66-437c-96d8-052b022c2d06'),
+  ('1c78c93c-3c83-4154-ad0a-339f5342895c', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'Oat milk',           1, 'groceries',      false, NULL),
+  ('a0c07493-72f4-474a-9ff7-d9d668d9e3da', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Compost bags',   1, 'kitchen', false, NULL);
 
 -- SHOPPING ITEM VISIBILITY
 INSERT INTO public.shopping_item_visibility (item_id, user_id) VALUES

@@ -1,4 +1,3 @@
--- schema.sql
 -- Run this in Supabase's SQL Editor before running seed.sql
 
 -- PROFILES (group_id added after groups are created)
