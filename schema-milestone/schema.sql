@@ -7,19 +7,6 @@ CREATE TABLE public.profiles (
   email text NOT NULL,
   full_name text,
   avatar_url text,
-  preferences jsonb DEFAULT '{}'::jsonb,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT profiles_pkey PRIMARY KEY (id),
-  CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
-);
-
--- supabase version of profiles
-CREATE TABLE public.profiles (
-  id uuid NOT NULL,
-  email text NOT NULL,
-  full_name text,
-  avatar_url text,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   group_id uuid,
@@ -28,19 +15,8 @@ CREATE TABLE public.profiles (
   CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id),
   CONSTRAINT profiles_group_id_fkey FOREIGN KEY (group_id) REFERENCES public.groups(id)
 );
--- GROUPS (references profiles.id for created_by)
-CREATE TABLE public.groups (
-  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  name text NOT NULL,
-  invite_code text NOT NULL DEFAULT substr(md5((random())::text), 1, 8),
-  created_by uuid NOT NULL,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT groups_pkey PRIMARY KEY (id),
-  CONSTRAINT groups_invite_code_key UNIQUE (invite_code),
-  CONSTRAINT groups_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id)
-);
 
--- supabase version of groups (group_id added to profiles to resolve circular FK)
+-- GROUPS (references profiles.id for created_by)
 CREATE TABLE public.groups (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   name text NOT NULL,
@@ -50,12 +26,6 @@ CREATE TABLE public.groups (
   CONSTRAINT groups_pkey PRIMARY KEY (id),
   CONSTRAINT groups_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id)
 );
-
--- ADD group_id TO PROFILES (circular FK resolved with ALTER)
--- TODO: look at this
-ALTER TABLE public.profiles
-  ADD COLUMN group_id uuid,
-  ADD CONSTRAINT profiles_group_id_fkey FOREIGN KEY (group_id) REFERENCES public.groups(id);
 
 -- GROUP MEMBERS
 CREATE TABLE public.group_members (
@@ -139,9 +109,9 @@ CREATE TABLE public.chores (
 CREATE TABLE public.expenses (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   group_id uuid NOT NULL,
-  description text NOT NULL,
+  description text,
   amount numeric NOT NULL CHECK (amount > 0),
-  category text NOT NULL,
+  category text NOT NULL DEFAULT 'other' CHECK (category = ANY (ARRAY['rent', "utilities', 'groceries', 'cleaning', 'appliances', 'furniture', 'kitchen', 'internet', 'entertainment', 'pets', 'kids','other'])),
   paid_by uuid NOT NULL,
   split_type text NOT NULL DEFAULT 'equal' CHECK (split_type = ANY (ARRAY['equal', 'custom'])),
   created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -162,7 +132,7 @@ CREATE TABLE public.expense_splits (
   CONSTRAINT expense_splits_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id)
 );
 
--- LIFESTYLE ANSWERS
+-- LIFESTYLE ANSWERS (Optional table - not fully implemented; subject to change with codebase)
 CREATE TABLE public.lifestyle_answers (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   user_id uuid,
@@ -182,7 +152,7 @@ CREATE TABLE public.shopping_items (
   name text NOT NULL,
   quantity numeric NOT NULL DEFAULT '1'::numeric,
   description text,
-  category text,
+  category text NOT NULL DEFAULT 'other' CHECK (category = ANY (ARRAY['groceries', 'cleaning', 'appliances', 'furniture', 'kitchen', 'entertainment', 'pets', 'kids','other'])),
   is_bought boolean NOT NULL DEFAULT false,
   bought_by uuid,
   CONSTRAINT shopping_items_pkey PRIMARY KEY (id),
