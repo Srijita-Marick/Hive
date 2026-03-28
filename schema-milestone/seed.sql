@@ -69,75 +69,75 @@ INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALU
 
 -- Hydro ($75 / 3 = $25 each)
 INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALUES
-  ('dddddddd-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 25.00, true),
-  ('dddddddd-0000-0000-0000-000000000002', 'f269150d-ef66-437c-96d8-052b022c2d06', 25.00, true),
-  ('dddddddd-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', 25.00, false);
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 25.00, true),
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', 'f269150d-ef66-437c-96d8-052b022c2d05', 25.00, true),
+  ('7e83ea21-9313-42d4-a936-8667e050e3ea', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 25.00, false);
 
 -- Cleaning supplies ($45 / 3 = $15 each)
 INSERT INTO public.expense_splits (expense_id, user_id, amount, is_settled) VALUES
-  ('dddddddd-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 15.00, false),
-  ('dddddddd-0000-0000-0000-000000000003', 'f269150d-ef66-437c-96d8-052b022c2d06', 15.00, true),
-  ('dddddddd-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', 15.00, false);
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 15.00, false),
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', 'f269150d-ef66-437c-96d8-052b022c2d05', 15.00, true),
+  ('efe173db-63a9-49f7-9c7a-8ef10536c3f0', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 15.00, false);
 
 
 -- LIFESTYLE ANSWERS
 INSERT INTO public.lifestyle_answers (user_id, question_id, answer) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'sleep_schedule', 'early_bird'),
-  ('00000000-0000-0000-0000-000000000001', 'cleanliness',    'very_clean'),
-  ('f269150d-ef66-437c-96d8-052b022c2d06', 'sleep_schedule', 'night_owl'),
-  ('f269150d-ef66-437c-96d8-052b022c2d06', 'cleanliness',    'moderate'),
-  ('00000000-0000-0000-0000-000000000003', 'sleep_schedule', 'early_bird'),
-  ('00000000-0000-0000-0000-000000000003', 'cleanliness',    'clean');
+  ('c95763f6-7793-49b4-b2b5-9c7c8841a853', 'sleep_schedule', 'early_bird'),
+  ('c95763f6-7793-49b4-b2b5-9c7c8841a853', 'cleanliness',    'very_clean'),
+  ('f269150d-ef66-437c-96d8-052b022c2d05', 'sleep_schedule', 'night_owl'),
+  ('f269150d-ef66-437c-96d8-052b022c2d05', 'cleanliness',    'moderate'),
+  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'sleep_schedule', 'early_bird'),
+  ('d5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'cleanliness',    'clean');
 
 
 -- SHOPPING ITEMS
 INSERT INTO public.shopping_items (id, group_id, created_by, name, quantity, category, is_bought, bought_by) VALUES
-  ('ffffffff-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Dish soap',      2, 'Household', false, NULL),
-  ('ffffffff-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Paper towels',   3, 'Household', true,  'f269150d-ef66-437c-96d8-052b022c2d06'),
-  ('ffffffff-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Milk',           1, 'Food',      false, NULL),
-  ('ffffffff-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Garbage bags',   1, 'Household', false, NULL);
+  ('650b5595-c79a-48c0-aeed-eda7aaf0e737', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Blue soap',      2, 'Household', false, NULL),
+  ('17d24150-a054-4bae-a5a6-352e3563a14d', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Organic paper',   3, 'Household', true,  'f269150d-ef66-437c-96d8-052b022c2d06'),
+  ('1c78c93c-3c83-4154-ad0a-339f5342895c', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7d', 'Oat milk',           1, 'Food',      false, NULL),
+  ('a0c07493-72f4-474a-9ff7-d9d668d9e3da', '20114e61-cea1-4c62-bbce-a7de9ba18163', 'c95763f6-7793-49b4-b2b5-9c7c8841a854', 'Compost bags',   1, 'Household', false, NULL);
 
 
 -- SHOPPING ITEM VISIBILITY
 INSERT INTO public.shopping_item_visibility (item_id, user_id) VALUES
-  ('ffffffff-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001'),
-  ('ffffffff-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06'),
-  ('ffffffff-0000-0000-0000-000000000002', 'f269150d-ef66-437c-96d8-052b022c2d06'),
-  ('ffffffff-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003'),
-  ('ffffffff-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001'),
-  ('ffffffff-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003'),
-  ('ffffffff-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001');
+  ('650b5595-c79a-48c0-aeed-eda7aaf0e737', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('650b5595-c79a-48c0-aeed-eda7aaf0e737', 'f269150d-ef66-437c-96d8-052b022c2d05'),
+  ('17d24150-a054-4bae-a5a6-352e3563a14d', 'f269150d-ef66-437c-96d8-052b022c2d05'),
+  ('17d24150-a054-4bae-a5a6-352e3563a14d', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c'),
+  ('1c78c93c-3c83-4154-ad0a-339f5342895c', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('1c78c93c-3c83-4154-ad0a-339f5342895c', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c'),
+  ('a0c07493-72f4-474a-9ff7-d9d668d9e3da', 'c95763f6-7793-49b4-b2b5-9c7c8841a853');
 
 
 -- CONVERSATIONS
 INSERT INTO public.conversations (id, type, group_id) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000001', 'group',  'aaaaaaaa-0000-0000-0000-000000000001'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'group',  '20114e61-cea1-4c62-bbce-a7de9ba18163'),
   ('eeeeeeee-0000-0000-0000-000000000002', 'direct', NULL);
 
 
 -- CONVERSATION PARTICIPANTS
 -- Group chat: all 3 users
 INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001'),
-  ('eeeeeeee-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06'),
-  ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003');
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'f269150d-ef66-437c-96d8-052b022c2d05'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c');
 
 -- DM: Alice <-> Bob
 INSERT INTO public.conversation_participants (conversation_id, user_id) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001'),
-  ('eeeeeeee-0000-0000-0000-000000000002', 'f269150d-ef66-437c-96d8-052b022c2d06');
+  ('j95763f6-0555-49b4-96d8-339f5342095m', 'c95763f6-7793-49b4-b2b5-9c7c8841a853'),
+  ('j95763f6-0555-49b4-96d8-339f5342095m', 'f269150d-ef66-437c-96d8-052b022c2d05');
 
 
 -- MESSAGES
 -- Group chat
 INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Hey everyone, rent is due next week!',            '2026-03-20 09:00:00+00'),
-  ('eeeeeeee-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Thanks for the reminder, I will e-transfer you.', '2026-03-20 09:05:00+00'),
-  ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Same, will send it by Friday.',                   '2026-03-20 09:10:00+00'),
-  ('eeeeeeee-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Who is doing dishes this week?',                  '2026-03-21 18:00:00+00'),
-  ('eeeeeeee-0000-0000-0000-000000000001', 'f269150d-ef66-437c-96d8-052b022c2d06', 'I got it.',                                       '2026-03-21 18:03:00+00');
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'My buddy is homeless, can he stay here a couple days?', '2026-03-20 09:00:00+00'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Uhhhh...', '2026-03-20 09:05:00+00'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'd5450d5c-cb49-4ecd-a18a-9bc4af1b6d7c', 'Can we meet him first??', '2026-03-20 09:10:00+00'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'He will be here tonight to say hi :)', '2026-03-21 18:00:00+00'),
+  ('ee3cab2a-0555-48a9-9e67-77a50c07f0sh', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Awesome', '2026-03-21 18:03:00+00');
 
 -- DM: Alice <-> Bob
 INSERT INTO public.messages (conversation_id, sender_id, content, created_at) VALUES
-  ('eeeeeeee-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Hey Bob, did you pick up the groceries?',     '2026-03-21 12:00:00+00'),
-  ('eeeeeeee-0000-0000-0000-000000000002', 'f269150d-ef66-437c-96d8-052b022c2d06', 'Yeah just got back, put them in the fridge.', '2026-03-21 12:10:00+00');
+  ('j95763f6-0555-49b4-96d8-339f5342095m', 'f269150d-ef66-437c-96d8-052b022c2d05', 'Where did our fridge go???', '2026-03-21 12:00:00+00'),
+  ('j95763f6-0555-49b4-96d8-339f5342095m', 'c95763f6-7793-49b4-b2b5-9c7c8841a853', 'My buddy is borrowing it for the day, sorry.', '2026-03-21 12:10:00+00'),
