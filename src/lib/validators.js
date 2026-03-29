@@ -42,6 +42,29 @@ export const createChoreSchema = z.object({
   assignedTo: z.string().uuid("Invalid user").optional(),
   dueDate: z.string().optional(),
 });
+export const createCalendarEventSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(100, "Name must be under 100 characters"),
+  description: z
+    .string()
+    .min(1, "Description is required")
+    .max(100, "Description must be under 100 characters"),
+  start_date: z
+    .date({
+      required_error: "Start date is required",
+      invalid_type_error: "Invalid date",
+    }),
+  end_date: z
+    .date({
+      required_error: "End date is required",
+      invalid_type_error: "Invalid date",
+    }),
+  start_time: z.date().optional(),
+  end_time: z.date().optional(),
+  recurrence: z.enum(["daily", "weekly", "biweekly", "monthly", "yearly"]),
+});
 
 export const updateProfileSchema = z.object({
   fullName: z

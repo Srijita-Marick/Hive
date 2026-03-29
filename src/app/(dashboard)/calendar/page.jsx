@@ -44,6 +44,7 @@ export default function CalendarPage() {
     setPopupDay(day); // open popup for this day
   };
   const closePopup = () => {
+    setNewEvent(false);
     setPopupDay(null); // close popup
   };
   const [newEvent, setNewEvent] = useState(false);
