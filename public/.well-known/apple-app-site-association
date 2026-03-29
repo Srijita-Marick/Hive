@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "5J5P965Q99.com.hive.roommates",
+        "paths": ["/auth/callback*", "/join/*"]
+      }
+    ]
+  }
+}
