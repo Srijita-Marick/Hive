@@ -8,28 +8,12 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 export default async function SubletPage() {
   const supabase = await createSupabaseServer();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: sublets, error } = await supabase
+    .from("sublets")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  let sublets = [];
-
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("group_id")
-      .eq("id", user.id)
-      .single();
-
-    if (profile?.group_id) {
-      const { data } = await supabase
-        .from("sublets")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      sublets = data || [];
-    }
-  }
+  console.log("SUBLETS PAGE DATA:", { sublets, error });
 
   return (
     <PageWrapper title="Sublet">
@@ -47,16 +31,16 @@ export default async function SubletPage() {
         </div>
 
         <div className="space-y-3">
-          {sublets.length ? (
+          {sublets?.length ? (
             sublets.map((s) => (
               <Card key={s.id}>
                 <CardContent className="p-4">
                   <h3 className="font-medium text-hive-navy">{s.title}</h3>
                   <p className="text-sm text-hive-slate">${s.price}</p>
                   {s.description && (
-                    <p className="text-sm text-hive-slate mt-1">{s.description}</p>
+                    <p className="mt-1 text-sm text-hive-slate">{s.description}</p>
                   )}
-                  <p className="text-xs text-hive-slate mt-1">
+                  <p className="mt-1 text-xs text-hive-slate">
                     {s.available_from || "N/A"} to {s.available_to || "N/A"}
                   </p>
                 </CardContent>

@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireGroupMember, getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function createSublet(formData) {
-  const auth = await requireGroupMember();
+  const auth = await getAuthenticatedUser();
   if (auth.error) {
     throw new Error(`Auth error: ${auth.error}`);
   }
@@ -24,14 +24,10 @@ export async function createSublet(formData) {
     throw new Error("Valid price required");
   }
 
-  if (!auth.profile?.group_id) {
-    throw new Error("No group_id found for this user");
-  }
-
   const { data, error } = await auth.supabase
     .from("sublets")
     .insert({
-      group_id: auth.profile.group_id,
+      group_id: auth.profile?.group_id || null,
       posted_by: auth.user.id,
       title,
       description,
