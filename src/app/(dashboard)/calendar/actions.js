@@ -106,4 +106,19 @@ export async function createTag(formData) {
     revalidatePath("/home");
     return { success: true };
 }
+export async function deleteTag(tagId) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
+  const { error } = await auth.supabase
+    .from("calendar_tags")
+    .delete()
+    .eq("id", tagId)
+    .eq("created_by", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/calendar");
+  revalidatePath("/home");
+  return { success: true };
+}
