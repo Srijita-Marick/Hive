@@ -25,7 +25,6 @@ export default async function SubletPage() {
       const { data } = await supabase
         .from("sublets")
         .select("*")
-        .eq("group_id", profile.group_id)
         .order("created_at", { ascending: false });
 
       sublets = data || [];

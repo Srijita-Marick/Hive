@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache";
 import { requireGroupMember, getAuthenticatedUser } from "@/lib/auth";
 
@@ -34,7 +35,7 @@ export async function createSublet(formData) {
   revalidatePath("/sublet");
   revalidatePath("/home");
 
-  return { success: true };
+  redirect("/sublet");
 }
 
 export async function deleteSublet(subletId) {
@@ -50,5 +51,5 @@ export async function deleteSublet(subletId) {
   if (error) return { error: error.message };
 
   revalidatePath("/sublet");
-  return { success: true };
+  redirect("/sublet");
 }
