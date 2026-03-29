@@ -36,7 +36,8 @@ function LoginForm() {
     setError("");
     setIsLoading(true);
 
-    const redirectUrl = new URL("/auth/callback", window.location.origin);
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+    const redirectUrl = new URL("/auth/callback", baseUrl);
     if (inviteCode) redirectUrl.searchParams.set("invite", inviteCode);
 
     const { error } = await supabase.auth.signInWithOtp({
