@@ -67,6 +67,15 @@ export const createCalendarEventSchema = z.object({
   sharedWith: z.array(z.string().uuid("Invalid user ID")).optional(),
   tag_id: z.string().uuid("Invalid tag ID")
 });
+export const createTagSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(50, "Name must be under 50 characters"),
+  colour: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Colour must be a valid hex code")
+});
 
 export const updateProfileSchema = z.object({
   fullName: z
