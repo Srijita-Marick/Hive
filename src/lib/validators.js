@@ -50,7 +50,7 @@ export const createCalendarEventSchema = z.object({
   description: z
     .string()
     .min(1, "Description is required")
-    .max(100, "Description must be under 100 characters"),
+    .max(300, "Description must be under 300 characters"),
   start_date: z
     .date({
       required_error: "Start date is required",
@@ -61,9 +61,11 @@ export const createCalendarEventSchema = z.object({
       required_error: "End date is required",
       invalid_type_error: "Invalid date",
     }),
-  start_time: z.date().optional(),
-  end_time: z.date().optional(),
-  recurrence: z.enum(["daily", "weekly", "biweekly", "monthly", "yearly"]),
+  start_time: z.string().optional(),
+  end_time: z.string().optional(),
+  recurrence: z.enum(["daily", "weekly", "biweekly", "monthly", "yearly"]).optional(),
+  sharedWith: z.array(z.string().uuid("Invalid user ID")).optional(),
+  tag_id: z.string().uuid("Invalid tag ID")
 });
 
 export const updateProfileSchema = z.object({
