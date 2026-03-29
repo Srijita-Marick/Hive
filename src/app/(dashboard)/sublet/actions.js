@@ -1,12 +1,14 @@
 "use server";
 
-import { redirect } from "next/navigation"
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireGroupMember, getAuthenticatedUser } from "@/lib/auth";
 
 export async function createSublet(formData) {
   const auth = await requireGroupMember();
-  if (auth.error) return auth;
+  if (auth.error) {
+    throw new Error(`Auth error: ${auth.error}`);
+  }
 
   const title = formData.get("title")?.toString().trim();
   const description = formData.get("description")?.toString().trim() || null;
@@ -14,10 +16,19 @@ export async function createSublet(formData) {
   const availableFrom = formData.get("availableFrom") || null;
   const availableTo = formData.get("availableTo") || null;
 
-  if (!title) return { error: "Title is required" };
-  if (!price || price <= 0) return { error: "Valid price required" };
+  if (!title) {
+    throw new Error("Title is required");
+  }
 
-  const { error } = await auth.supabase
+  if (!price || price <= 0) {
+    throw new Error("Valid price required");
+  }
+
+  if (!auth.profile?.group_id) {
+    throw new Error("No group_id found for this user");
+  }
+
+  const { data, error } = await auth.supabase
     .from("sublets")
     .insert({
       group_id: auth.profile.group_id,
@@ -28,19 +39,25 @@ export async function createSublet(formData) {
       available_from: availableFrom,
       available_to: availableTo,
       image_urls: [],
-    });
+    })
+    .select();
 
-  if (error) return { error: error.message };
+  console.log("INSERT RESULT:", { data, error });
+
+  if (error) {
+    throw new Error(`Insert error: ${error.message}`);
+  }
 
   revalidatePath("/sublet");
   revalidatePath("/home");
-
   redirect("/sublet");
 }
 
 export async function deleteSublet(subletId) {
   const auth = await getAuthenticatedUser();
-  if (auth.error) return auth;
+  if (auth.error) {
+    throw new Error(`Auth error: ${auth.error}`);
+  }
 
   const { error } = await auth.supabase
     .from("sublets")
@@ -48,8 +65,11 @@ export async function deleteSublet(subletId) {
     .eq("id", subletId)
     .eq("posted_by", auth.user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    throw new Error(error.message);
+  }
 
   revalidatePath("/sublet");
+  revalidatePath("/home");
   redirect("/sublet");
 }

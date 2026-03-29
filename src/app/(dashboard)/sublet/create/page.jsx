@@ -1,4 +1,4 @@
-"use client";
+
 
 import { createSublet } from "../actions";
 import { PageWrapper } from "@/components/layout/page-wrapper";
