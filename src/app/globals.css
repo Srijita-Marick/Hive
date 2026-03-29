@@ -110,6 +110,8 @@
     touch-action: manipulation;
     overscroll-behavior: none;
     -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
