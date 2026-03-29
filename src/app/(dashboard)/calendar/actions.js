@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { createCalendarEventSchema} from "@/lib/validators";
+import { createCalendarEventSchema, createTagSchema} from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 
 export async function createEvent(formData) {
@@ -80,5 +80,30 @@ export async function deleteEvent(eventId) {
   revalidatePath("/calendar");
   revalidatePath("/home");
   return { success: true };
+}
+
+export async function createTag(formData) {
+    const auth = await requireGroupMember();
+    if (auth.error) return auth;
+    const result = createTagSchema.safeParse({
+        name:formData.get("name"),
+        colour:formData.get("colour"),
+    });
+    if (!result.success) return { error: result.error.issues[0].message };
+    const { data: tag, error: tagError } = await auth.supabase
+    .from("calendar_tags")
+    .insert({
+        group_id: auth.profile.group_id,
+        created_by: auth.user.id,
+        name: result.data.name,
+        colour: result.data.colour,
+    })
+    .select()
+    .single();
+
+    if (tagError) return { error: tagError.message };
+    revalidatePath("/calendar");
+    revalidatePath("/home");
+    return { success: true };
 }
 
