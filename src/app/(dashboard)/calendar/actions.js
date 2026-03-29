@@ -61,5 +61,7 @@ if (sharedWith.includes("all")) {
     if (visibilityError) return { error: visibilityError.message };
   }
 
-  return { event };
+  revalidatePath("/calendar");
+  revalidatePath("/home");
+  return { success: true };
 }
