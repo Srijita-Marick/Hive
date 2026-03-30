@@ -155,14 +155,14 @@ export default function CalendarPage() {
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
                         {tags.length === 0 ? (
-                              <div className="text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded">
+                              <div className="text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded-4xl">
                                 No tags yet
                               </div>
                             ) : (
                               tags.map((tag) => (
                               <div
                                 key={tag.id}
-                                className="text-xs mt-4 px-6 py-1 text-white rounded"
+                                className="text-xs mt-4 px-6 py-1 text-white rounded-4xl"
                                 style={{ backgroundColor: tag.colour }}>
                                 {tag.name}
                               </div>
