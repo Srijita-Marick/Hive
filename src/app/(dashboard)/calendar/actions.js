@@ -106,6 +106,20 @@ export async function createTag(formData) {
     revalidatePath("/home");
     return { success: true };
 }
+
+export async function fetchTags() {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return { error: auth.error.message };
+
+  const { data, error } = await auth.supabase
+    .from("calendar_tags")
+    .select(`id, name, colour`)
+    .eq("group_id", auth.profile.group_id);
+
+  if (error) return { error: error.message };
+  return { data };
+}
+
 export async function deleteTag(tagId) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;
