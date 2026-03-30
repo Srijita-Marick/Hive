@@ -4,16 +4,25 @@ import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { fetchTags } from "@/app/(dashboard)/calendar/actions";
 
 export default function CalendarPage() {
   const now = new Date();
   const monthNumber = now.getMonth()
   const [currentMonth, setMonth] = useState(monthNumber);
+  const [tags, setTags] = useState([]);
   const todayMonth = now.getMonth();
   let currentDate = new Date();
   let currentDay = currentDate.getDate();
   let findFirst =  new Date();
   const year = now.getFullYear()
+  useEffect(() => {
+  async function loadData() {
+    const tagsResult = await fetchTags();
+    if (!tagsResult.error) setTags(tagsResult.data);
+  }
+  loadData();
+}, [currentMonth]);
   const allDays = (() => {
     const year = now.getFullYear()
     const newDays = []
@@ -62,9 +71,6 @@ export default function CalendarPage() {
   
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
-    
- 
-  
        <div className="flex flex-col items-center py-12 text-center">
         {( 
           <>
@@ -148,10 +154,22 @@ export default function CalendarPage() {
                     <Card>
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
-                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-slate text-white rounded "> Work</div>
-                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-sunflower text-white rounded "> Class</div>
-                        <div className=" text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded "> Meeting</div>
-                      </CardContent>
+                        {tags.length === 0 ? (
+                              <div className="text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded">
+                                No tags yet
+                              </div>
+                            ) : (
+                              tags.map((tag) => (
+                              <div
+                                key={tag.id}
+                                className="text-xs mt-4 px-6 py-1 text-white rounded"
+                                style={{ backgroundColor: tag.colour }}>
+                                {tag.name}
+                              </div>
+                            ))
+                          )}
+                          <button className="mt-3 px-2 py-1 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Tag</button>
+                        </CardContent>
                     </Card>
                 </div>
                 {!newEvent ? (
