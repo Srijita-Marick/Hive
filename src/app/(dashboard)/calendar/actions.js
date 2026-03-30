@@ -114,7 +114,7 @@ export async function fetchTags() {
 
   const { data, error } = await auth.supabase
     .from("calendar_tags")
-    .select(`id, name, colour`)
+    .select(`id, name, colour, created_by`)
     .eq("group_id", auth.profile.group_id);
 
   if (error) return { error: error.message };
