@@ -4,14 +4,16 @@ import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { fetchTags } from "@/app/(dashboard)/calendar/actions";
+import { fetchTags, getUser, deleteTag } from "@/app/(dashboard)/calendar/actions";
 import { TagForm } from "@/components/calendar/tag-form";
-
+import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
+  
   const now = new Date();
   const monthNumber = now.getMonth()
   const [currentMonth, setMonth] = useState(monthNumber);
   const [tags, setTags] = useState([]);
+  const [userId, setUserId] = useState(null);
   const todayMonth = now.getMonth();
   let currentDate = new Date();
   let currentDay = currentDate.getDate();
@@ -22,7 +24,12 @@ export default function CalendarPage() {
     if (!tagsResult.error) setTags(tagsResult.data);
   }
   useEffect(() => {
-  loadData();
+  async function getData() {
+    await loadTags();
+    const id = await getUser();   // fetch user ID from server function
+    setUserId(id);
+  }
+  getData();
 }, [currentMonth]);
   const allDays = (() => {
     const year = now.getFullYear()
@@ -163,9 +170,20 @@ export default function CalendarPage() {
                               tags.map((tag) => (
                               <div
                                 key={tag.id}
-                                className="text-xs mt-2 px-6 py-1 text-white rounded-4xl"
+                                className="text-lg mt-2 px-6 py-1 text-white rounded-4xl flex justify-between items-center"
                                 style={{ backgroundColor: tag.colour }}>
                                 {tag.name}
+                                {userId === tag.created_by && (
+                                  <button
+                                    className="ml-4 hover:text-hive-danger font-extrabold "
+                                    onClick={async () => {
+                                      await deleteTag(tag.id);
+                                      const result = await fetchTags();
+                                      if (!result.error) setTags(result.data);
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4 font-bold" />
+                                  </button>)}
                               </div>
                             ))
                           )}

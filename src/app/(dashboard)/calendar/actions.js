@@ -3,6 +3,12 @@ import { revalidatePath } from "next/cache";
 import { createCalendarEventSchema, createTagSchema} from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 
+export async function getUser(){
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+  return auth.user.id;
+}
+
 export async function createEvent(formData) {
   const auth = await requireGroupMember();
   if (auth.error) return auth;
@@ -118,7 +124,7 @@ export async function fetchTags() {
     .eq("group_id", auth.profile.group_id);
 
   if (error) return { error: error.message };
-  return { data };
+  return { data};
 }
 
 export async function deleteTag(tagId) {
@@ -137,3 +143,4 @@ export async function deleteTag(tagId) {
   revalidatePath("/home");
   return { success: true };
 }
+
