@@ -5,6 +5,7 @@ import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { fetchTags } from "@/app/(dashboard)/calendar/actions";
+import { TagForm } from "@/components/calendar/tag-form";
 
 export default function CalendarPage() {
   const now = new Date();
@@ -16,11 +17,11 @@ export default function CalendarPage() {
   let currentDay = currentDate.getDate();
   let findFirst =  new Date();
   const year = now.getFullYear()
-  useEffect(() => {
-  async function loadData() {
+  async function loadTags() {
     const tagsResult = await fetchTags();
     if (!tagsResult.error) setTags(tagsResult.data);
   }
+  useEffect(() => {
   loadData();
 }, [currentMonth]);
   const allDays = (() => {
@@ -155,21 +156,24 @@ export default function CalendarPage() {
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
                         {tags.length === 0 ? (
-                              <div className="text-xs mt-4 px-6 py-1 bg-hive-danger text-white rounded-4xl">
+                              <div className="text-xs mt-2 px-6 py-1 bg-hive-danger text-white rounded-4xl">
                                 No tags yet
                               </div>
                             ) : (
                               tags.map((tag) => (
                               <div
                                 key={tag.id}
-                                className="text-xs mt-4 px-6 py-1 text-white rounded-4xl"
+                                className="text-xs mt-2 px-6 py-1 text-white rounded-4xl"
                                 style={{ backgroundColor: tag.colour }}>
                                 {tag.name}
                               </div>
                             ))
                           )}
-                          <button className="mt-3 px-2 py-1 bg-hive-honey text-white rounded hover:bg-hive-honey-dark">New Tag</button>
-                        </CardContent>
+                          <TagForm onTagAdded={async () => {
+                                const result = await fetchTags();
+                                if (!result.error) setTags(result.data);}}
+                          />
+                      </CardContent>
                     </Card>
                 </div>
                 {!newEvent ? (

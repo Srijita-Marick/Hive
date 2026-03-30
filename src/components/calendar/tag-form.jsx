@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus } from "lucide-react";
 import { createTag } from "@/app/(dashboard)/calendar/actions";
 
-export function TagForm() {
+export function TagForm({ onTagAdded }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -27,14 +27,15 @@ export function TagForm() {
       setError(result.error);
       return;
     }
-
     setOpen(false);
+
+    if (onTagAdded) onTagAdded();
   }
 
  return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+        <Button className="bg-hive-honey text-white hover:bg-hive-amber mt-4">
           <Plus className="mr-2 h-4 w-4" />
           Add Tag
         </Button>
