@@ -77,7 +77,7 @@ export async function fetchMonthlyEvents(year, month){
   const end = new Date(year, month + 1, 0);
   const auth = await getAuthenticatedUser();
   if (auth.error) return { error: auth.error.message };
-  const { visibilityData, visibilityError } = await auth.supabase
+  const { visibilityData = [], visibilityError } = await auth.supabase
     .from("calendar_event_visibility")
     .select("id, event_id, user_id")
     .eq("group_id", auth.profile.group_id)
