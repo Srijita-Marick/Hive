@@ -72,6 +72,18 @@ if (sharedWith.includes("all")) {
   revalidatePath("/home");
   return { success: true };
 }
+export async function fetchMonthlyEvents(year, month){
+  const start = new Date(year, month, 1);
+  const end = new Date(year, month + 1, 0);
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return { error: auth.error.message };
+  const { visibilityData, visibilityError } = await auth.supabase
+    .from("calendar_event_visibility")
+    .select("id, event_id, user_id")
+    .eq("group_id", auth.profile.group_id)
+    .eq("user_id", auth.user.id);
+  if (visibilityError) return { error: visibilityError.message };
+}
 export async function deleteEvent(eventId) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;

@@ -13,6 +13,7 @@ export default function CalendarPage() {
   const monthNumber = now.getMonth()
   const [currentMonth, setMonth] = useState(monthNumber);
   const [tags, setTags] = useState([]);
+  const [events, setEvents] = useState([])
   const [userId, setUserId] = useState(null);
   const todayMonth = now.getMonth();
   let currentDate = new Date();
