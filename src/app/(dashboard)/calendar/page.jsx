@@ -30,7 +30,6 @@ export default function CalendarPage() {
     setUserId(id);
     const eventResult = await fetchMonthlyEvents(year, currentMonth);
     if (!eventResult.error) setEvents(eventResult.data);
-    console.log("events fetched:", eventResult.data);
   }
   getData();
 }, [year, currentMonth]);

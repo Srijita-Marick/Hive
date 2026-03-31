@@ -88,7 +88,6 @@ const { data: visibilityData = [], error: visibilityError } = await auth.supabas
     .select("*")
     .in("id", eventIds);
  
-  console.log("events:", events, "eventError:", eventError);
   if (eventError) return { error: eventError.message };
       const monthString = String(month + 1).padStart(2, "0"); // e.g., "03" for March
       const eventsInMonth = events.filter(e => {
