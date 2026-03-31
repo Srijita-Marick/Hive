@@ -33,6 +33,24 @@ export default function CalendarPage() {
   }
   getData();
 }, [year, currentMonth]);
+function groupEventsByDay(events) {
+  const eventsByDay = {};
+
+  events.forEach(event => {
+    const start = new Date(event.start_date);
+    const end = new Date(event.end_date);
+
+    for (let d = start.getTime(); d <= end.getTime(); d += 24 * 60 * 60 * 1000) {
+      const day = new Date(d);
+      const dayKey = day.toISOString().split("T")[0];
+      if (!eventsByDay[dayKey]) eventsByDay[dayKey] = [];
+      eventsByDay[dayKey].push(event);
+    }
+  });
+
+  return eventsByDay;
+}
+  const eventDictionary = groupEventsByDay(events);
   const allDays = (() => {
     const year = now.getFullYear()
     const newDays = []
@@ -47,7 +65,8 @@ export default function CalendarPage() {
       }
     }
     for (let i = 1; i <= daysInMonth; i++) {
-      newDays.push({ day: i, isEmpty: false});
+      const dayKey = `${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
+      newDays.push({ day: i, isEmpty: false,  events: eventDictionary[dayKey] || [] });
     }
     if (newDays.length % 7 !== 0) {
       const remainder = 7 - (newDays.length % 7); // how many cells we need to fill
@@ -121,7 +140,7 @@ export default function CalendarPage() {
                 <span className="sm:hidden">Sat</span>
                 <span className="hidden sm:inline">Saturday</span>
             </div>
-            {allDays.map(({ day, isEmpty }, index) =>
+            {allDays.map(({ day, isEmpty,  events = [] }, index) =>
                 isEmpty ? (
                   <div
                     key={index}
@@ -134,11 +153,27 @@ export default function CalendarPage() {
                     onClick={() => handleClick(day)}
                   >
                     <div
-                      className={`w-6 h-6 justify-left flex items-left 
-                        ${currentMonth === todayMonth && day === currentDay ? "bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
+                      className={`justify-left flex flex-col items-left gap-[5%] 
+                        ${currentMonth === todayMonth && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
+                      {events.length > 0 && (
+                        <div className="mt-1 flex flex-col text-[8px]">
+                            {events.map(e => {
+                              const tag = tags.find(t => t.id === e.tag_id); 
+                              return (
+                                <div
+                                  key={e.id}
+                                  className="px-5 py-1.5 rounded text-white truncate "
+                                  style={{ backgroundColor: tag ? tag.colour : "hive-honey" }} 
+                                >
+                                  {e.name}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                     </div>
                   </button>
                 ))}

@@ -152,7 +152,6 @@ export async function fetchTags() {
   if (error) return { error: error.message };
   return { data};
 }
-
 export async function deleteTag(tagId) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;
