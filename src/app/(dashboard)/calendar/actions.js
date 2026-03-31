@@ -83,6 +83,16 @@ export async function fetchMonthlyEvents(year, month){
     .eq("group_id", auth.profile.group_id)
     .eq("user_id", auth.user.id);
   if (visibilityError) return { error: visibilityError.message };
+  const eventIds = visibilityData.map(v => v.event_id);
+  const { data: events, error: eventError } = await auth.supabase
+    .from("calendar_events")
+    .select("id, created_by, name, start_date, end_date, start_time, end_time, recurrence, description")
+    .in("id", eventIds)
+    .lte("start_date", end.toISOString())  
+    .gte("end_date", start.toISOString()); 
+  if (eventError) return { error: eventError.message };
+
+  return { data: events };
 }
 export async function deleteEvent(eventId) {
   const auth = await getAuthenticatedUser();
