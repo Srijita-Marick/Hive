@@ -72,27 +72,32 @@ if (sharedWith.includes("all")) {
   revalidatePath("/home");
   return { success: true };
 }
-export async function fetchMonthlyEvents(year, month){
-  const start = new Date(year, month, 1);
-  const end = new Date(year, month + 1, 0);
+export async function fetchMonthlyEvents(year, month) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return { error: auth.error.message };
-  const { visibilityData = [], visibilityError } = await auth.supabase
+
+const { data: visibilityData = [], error: visibilityError } = await auth.supabase
     .from("calendar_event_visibility")
-    .select("id, event_id, user_id")
-    .eq("group_id", auth.profile.group_id)
+    .select("event_id, user_id")
     .eq("user_id", auth.user.id);
-  if (visibilityError) return { error: visibilityError.message };
+ if (visibilityError) return { error: visibilityError.message };
+
   const eventIds = visibilityData.map(v => v.event_id);
   const { data: events, error: eventError } = await auth.supabase
     .from("calendar_events")
-    .select("id, created_by, name, start_date, end_date, start_time, end_time, recurrence, description")
-    .in("id", eventIds)
-    .lte("start_date", end.toISOString())  
-    .gte("end_date", start.toISOString()); 
+    .select("*")
+    .in("id", eventIds);
+ 
+  console.log("events:", events, "eventError:", eventError);
   if (eventError) return { error: eventError.message };
+      const monthString = String(month + 1).padStart(2, "0"); // e.g., "03" for March
+      const eventsInMonth = events.filter(e => {
+      const start = e.start_date.split("T")[0]; // "YYYY-MM-DD"
+      const end = e.end_date.split("T")[0];
+      return start.startsWith(`${year}-${monthString}`) || end.startsWith(`${year}-${monthString}`);
+  });
 
-  return { data: events };
+  return { data: eventsInMonth };
 }
 export async function deleteEvent(eventId) {
   const auth = await getAuthenticatedUser();

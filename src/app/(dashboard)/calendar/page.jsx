@@ -4,11 +4,10 @@ import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { fetchTags, getUser, deleteTag } from "@/app/(dashboard)/calendar/actions";
+import { fetchTags, getUser, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
-  
   const now = new Date();
   const monthNumber = now.getMonth()
   const [currentMonth, setMonth] = useState(monthNumber);
@@ -29,9 +28,12 @@ export default function CalendarPage() {
     await loadTags();
     const id = await getUser();   // fetch user ID from server function
     setUserId(id);
+    const eventResult = await fetchMonthlyEvents(year, currentMonth);
+    if (!eventResult.error) setEvents(eventResult.data);
+    console.log("events fetched:", eventResult.data);
   }
   getData();
-}, [currentMonth]);
+}, [year, currentMonth]);
   const allDays = (() => {
     const year = now.getFullYear()
     const newDays = []
@@ -46,7 +48,7 @@ export default function CalendarPage() {
       }
     }
     for (let i = 1; i <= daysInMonth; i++) {
-      newDays.push({ day: i, isEmpty: false });
+      newDays.push({ day: i, isEmpty: false});
     }
     if (newDays.length % 7 !== 0) {
       const remainder = 7 - (newDays.length % 7); // how many cells we need to fill
@@ -56,7 +58,7 @@ export default function CalendarPage() {
     }
     return newDays;
   })();
-  
+ 
   const [popupDay, setPopupDay] = useState(null); // null = no popup
   const handleClick = (day) => {
     setPopupDay(day); // open popup for this day
@@ -77,7 +79,6 @@ export default function CalendarPage() {
       document.body.style.overflow = "auto";
     };
 }, [popupDay]);
-  
   return (
     <PageWrapper className="text-purple-400" title="Calendar">
        <div className="flex flex-col items-center py-12 text-center">
