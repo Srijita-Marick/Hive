@@ -1,14 +1,10 @@
 import { PageWrapper } from "@/components/layout/page-wrapper";
-import Link from "next/link";
-import { DollarSign, CheckSquare, Calendar, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { ROUTES } from "@/lib/constants";
 import { ChatForm } from "@/components/chat/chat-form";
 
 
-export default function ChatPage() {
+export default async function ChatPage() {
   return (
     <PageWrapper title="Chat">
       
