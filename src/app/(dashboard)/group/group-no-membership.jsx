@@ -7,12 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Plus, UserPlus } from "lucide-react";
 import { createGroup, joinGroup } from "./actions";
+import { useToast } from "@/hooks/use-toast";
 
 export function GroupNoMembership({ error: urlError }) {
   const [createError, setCreateError] = useState("");
   const [joinError, setJoinError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
+  const toast = useToast();
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -21,7 +23,8 @@ export function GroupNoMembership({ error: urlError }) {
     const formData = new FormData(e.target);
     const result = await createGroup(formData);
     setIsCreating(false);
-    if (result.error) setCreateError(result.error);
+    if (result.error) { setCreateError(result.error); return; }
+    toast.success("Group created", "You are now the admin");
   }
 
   async function handleJoin(e) {
@@ -31,7 +34,8 @@ export function GroupNoMembership({ error: urlError }) {
     const formData = new FormData(e.target);
     const result = await joinGroup(formData);
     setIsJoining(false);
-    if (result.error) setJoinError(result.error);
+    if (result.error) { setJoinError(result.error); return; }
+    toast.success("Joined group", "Welcome to the group");
   }
 
   return (

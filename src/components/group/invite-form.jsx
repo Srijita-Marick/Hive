@@ -5,11 +5,13 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sendInviteEmail } from "@/app/(dashboard)/group/actions";
+import { useToast } from "@/hooks/use-toast";
 
 export function InviteForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const toast = useToast();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -24,9 +26,11 @@ export function InviteForm() {
 
     if (result.error) {
       setStatus({ type: "error", message: result.error });
+      toast.error("Invite failed", result.error);
       return;
     }
 
+    toast.success("Invite sent", `Email sent to ${email}`);
     setStatus({ type: "success", message: `Invite sent to ${email}` });
     setEmail("");
   }

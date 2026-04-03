@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 import { usePresence } from "@/hooks/use-presence";
+import { useToast } from "@/hooks/use-toast";
+import { ConfirmDialog, useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const TABS = [
   { id: "members", label: "Members" },
@@ -29,6 +31,8 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const onlineUsers = usePresence(`group:${group.id}`, currentUserId);
+  const toast = useToast();
+  const { confirm: showConfirm, dialogProps } = useConfirmDialog();
 
   const onlineCount = members.filter((m) => onlineUsers.has(m.user_id)).length;
 
@@ -36,6 +40,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
     try {
       await navigator.clipboard.writeText(group.invite_code);
       setCopied(true);
+      toast.success("Copied", "Invite code copied to clipboard");
       setTimeout(() => setCopied(false), 2000);
     } catch { /* clipboard not available */ }
   }
@@ -45,6 +50,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
       const url = `${window.location.origin}/join/${group.invite_code}`;
       await navigator.clipboard.writeText(url);
       setLinkCopied(true);
+      toast.success("Copied", "Invite link copied to clipboard");
       setTimeout(() => setLinkCopied(false), 2000);
     } catch { /* clipboard not available */ }
   }
@@ -58,36 +64,63 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
     const result = await renameGroup(formData);
     setIsRenaming(false);
     if (result.error) { setRenameError(result.error); return; }
+    toast.success("Renamed", "Group name updated");
     setIsEditing(false);
   }
 
   async function handleTransferAdmin(memberId, memberName) {
-    if (!confirm(`Transfer admin role to ${memberName}? You will become a regular member.`)) return;
+    await showConfirm({
+      title: "Transfer admin role?",
+      message: `${memberName} will become admin. You will become a regular member.`,
+      confirmLabel: "Transfer",
+      variant: "warning",
+    });
     const result = await transferAdmin(memberId);
-    if (result.error) alert(result.error);
+    if (result.error) return toast.error("Failed", result.error);
+    toast.success("Transferred", `${memberName} is now admin`);
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this group? All members will be removed. This cannot be undone.")) return;
+    await showConfirm({
+      title: "Delete group?",
+      message: "All members will be removed. This cannot be undone.",
+      confirmLabel: "Delete group",
+      variant: "danger",
+    });
     setIsDeleting(true);
     const result = await deleteGroup();
     setIsDeleting(false);
-    if (result.error) alert(result.error);
+    if (result.error) return toast.error("Failed", result.error);
+    toast.success("Deleted", "Group has been deleted");
   }
 
   async function handleLeave() {
-    if (!confirm("Are you sure you want to leave this group?")) return;
+    await showConfirm({
+      title: "Leave group?",
+      message: "You will lose access to this group's expenses and chores.",
+      confirmLabel: "Leave",
+      variant: "danger",
+    });
     const result = await leaveGroup();
-    if (result.error) alert(result.error);
+    if (result.error) return toast.error("Failed", result.error);
+    toast.success("Left group", "You have left the group");
   }
 
   async function handleRemove(memberId) {
-    if (!confirm("Remove this member from the group?")) return;
-    await removeMember(memberId);
+    await showConfirm({
+      title: "Remove member?",
+      message: "This person will be removed from the group.",
+      confirmLabel: "Remove",
+      variant: "danger",
+    });
+    const result = await removeMember(memberId);
+    if (result.error) return toast.error("Failed", result.error);
+    toast.success("Removed", "Member has been removed");
   }
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
+      <ConfirmDialog {...dialogProps} />
       {/* Header */}
       <div className="text-center space-y-1 pt-2">
         <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
