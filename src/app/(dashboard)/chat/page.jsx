@@ -5,6 +5,20 @@ import { ChatForm } from "@/components/chat/chat-form";
 
 
 export default async function ChatPage() {
+  const supabase = await createSupabaseServer();
+  const { date: {user}} = await supabase.auth.getUser();
+
+  const {data: profile} = await supabase
+    .from("profilea")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
+
+    const { data: members } = await supabase
+    .from("group_members")
+    .select("user_id, profiles(full_name, email)")
+    .eq("group_id", profile.group_id);
+
   return (
     <PageWrapper title="Chat">
       
