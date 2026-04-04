@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus } from "lucide-react";
 import { createEvent } from "@/app/(dashboard)/calendar/actions";
 
-export function EventForm({ onEventAdded }) {
+export function EventForm({ onEventAdded, startDate }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -46,6 +46,15 @@ export function EventForm({ onEventAdded }) {
               {error}
             </div>
           )}
+          <div className="space-y-2">
+            <Label htmlFor="name">Name</Label>
+            <Input id="name" name="name" placeholder="Work, Birthday, Dentist Appointment, etc." required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="start-date">Start Date</Label>
+            <Input
+              id="start-date" name="start-date" value={startDate} readOnly className="bg-gray-100 cursor-not-allowed"/>
+          </div>
           <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
             {isLoading ? "Adding..." : "Add Tag"}
           </Button>
