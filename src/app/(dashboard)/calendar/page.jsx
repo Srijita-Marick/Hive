@@ -78,8 +78,8 @@ function groupEventsByDay(events) {
   })();
  
   const [popupDay, setPopupDay] = useState(null); // null = no popup
-  const handleClick = (day) => {
-    setPopupDay(day); // open popup for this day
+  const handleClick = (day, events) => {
+    setPopupDay(day, events); // open popup for this day
   };
   const closePopup = () => {
     setNewEvent(false);
@@ -149,23 +149,29 @@ function groupEventsByDay(events) {
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border-2 border-hive-amber aspect-square flex justify-left items-left p-1 bg-white cursor-pointer"
+                    className="w-full h-full border-2 border-hive-amber aspect-square flex flex-col items-left p-1 bg-white cursor-pointer"
                     onClick={() => handleClick(day)}
                   >
+                    <div>
+                      
+                    </div>
                     <div
-                      className={`justify-left flex flex-col items-left gap-[5%] 
+                      className={`self-start justify-left flex flex-col items-left gap-[5%] 
                         ${currentMonth === todayMonth && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
+                      
+                    </div>
+                    <div className=" flex flex-col justify-center items-center">
                       {events.length > 0 && (
-                        <div className="mt-1 flex flex-col text-[8px]">
+                        <div className=" flex flex-col gap-1 text-[8px] w-full">
                             {events.map(e => {
                               const tag = tags.find(t => t.id === e.tag_id); 
                               return (
                                 <div
                                   key={e.id}
-                                  className="px-5 py-1.5 rounded text-white truncate "
+                                  className="px-1 py-0.5 rounded text-white truncate "
                                   style={{ backgroundColor: tag ? tag.colour : "hive-honey" }} 
                                 >
                                   {e.name}
@@ -187,12 +193,38 @@ function groupEventsByDay(events) {
           <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] text-center border-2 border-amber-700">
             <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
             <p>Create Activities and Events!</p>
-            <div className="grid grid-cols-1 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
-              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto items-center justify-center">T</div>
-              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
-              <div className=" border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
-              <div className="border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto ">Event</div>
-            </div>
+            <div className="grid grid-cols-1  w-1/2 max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
+                {events.length > 0 && (
+                        <div className=" flex flex-col gap-1 text-lg w-full">
+                            {events.map(e => {
+                              const tag = tags.find(t => t.id === e.tag_id); 
+                              return (
+                                <div
+                                  key={e.id}
+                                  className="px-2 py-1 rounded text-white truncate "
+                                  style={{ backgroundColor: tag ? tag.colour : "hive-honey" }} 
+                                >
+                                  {e.name}
+                                  <br></br>
+                                  <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
+                                        <div>Start: {e.start_date}</div>
+                                        <div>End: {e.end_date}</div>
+
+                                        {e.start_time || e.end_time ? (
+                                          <>
+                                            {e.start_time && <div>Start Time: {e.start_time}</div>}
+                                            {e.end_time && <div>End Time: {e.end_time}</div>}
+                                          </>
+                                        ) : (
+                                          <div>Time: All Day</div>
+                                        )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+              </div>
             <div className="flex mt-4 items-start w-full max-w-5xl mx-auto gap-8">
                 <div className="flex items-start justify-start max-w-5xl" >
                     <Card>
