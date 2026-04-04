@@ -193,22 +193,23 @@ function groupEventsByDay(events) {
           <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] text-center border-2 border-amber-700">
             <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
             <p>Create Activities and Events!</p>
-            <div className="grid grid-cols-1  w-1/2 max-w-5xl mx-auto  overflow-x-auto items-center justify-center ">
+            <Card className="max-h-96 overflow-y-auto mx-auto w-full md:w-1/2 lg:w-1/3">
+              <CardContent className="flex flex-col gap-3">
                 {events.length > 0 && (
-                        <div className=" flex flex-col gap-1 text-lg w-full">
+                        <div className=" flex flex-col gap-4 text-lg w-full">
                             {events.map(e => {
                               const tag = tags.find(t => t.id === e.tag_id); 
                               return (
-                                <div
+                                <Card
                                   key={e.id}
-                                  className="px-2 py-1 rounded text-white truncate "
-                                  style={{ backgroundColor: tag ? tag.colour : "hive-honey" }} 
+                                  className="px-2 py-1 rounded text-white truncate  text-center  "
+                                  style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
                                 >
-                                  {e.name}
-                                  <br></br>
+                                <CardContent>
+                                  <div className="font-semibold text-base text-center " > {e.name}</div>
                                   <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
-                                        <div>Start: {e.start_date}</div>
-                                        <div>End: {e.end_date}</div>
+                                        <div>Start Date: {e.start_date}</div>
+                                        <div>End Date: {e.end_date}</div>
 
                                         {e.start_time || e.end_time ? (
                                           <>
@@ -219,14 +220,18 @@ function groupEventsByDay(events) {
                                           <div>Time: All Day</div>
                                         )}
                                   </div>
-                                </div>
+                                </CardContent>
+                                  
+                                </Card>
                               );
                             })}
                           </div>
                         )}
-              </div>
-            <div className="flex mt-4 items-start w-full max-w-5xl mx-auto gap-8">
-                <div className="flex items-start justify-start max-w-5xl" >
+              </CardContent>
+            </Card>
+            
+            <div className="flex mt-4 items-start justify-center w-full max-w-5xl  mx-auto gap-8 ">
+                <div className="flex items-center justify-center max-w-5xl" >
                     <Card>
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
@@ -265,20 +270,7 @@ function groupEventsByDay(events) {
                 {!newEvent ? (
                     <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark" onClick={() => setNewEvent(true)}>New Event</button>
                 ) : (
-                    <Card className="bg-hive-amber w-[250%]">
-                      <CardContent className=" text-white">
-                          New Event
-                          <div className="flex items-start gap-8 p-1"> 
-                              <div >Start Time 
-                                <input type="time" className="text-black bg-white rounded-xl "></input>
-                              </div>
-                              
-                              <div className="flex items-start gap-8 p-1">End Time 
-                                <input type="time" className="text-black bg-white rounded-xl "></input>
-                              </div>
-                          </div>
-                      </CardContent>
-                    </Card>
+                    <></>
                 )
                 }
                 </div>
