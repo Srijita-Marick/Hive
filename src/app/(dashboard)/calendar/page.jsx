@@ -194,10 +194,9 @@ function groupEventsByDay(events) {
         <div className="fixed inset-0 flex items-center justify-center ">
           <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] overflow-auto text-center border-2 border-amber-700">
             <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
-            <p>Create Activities and Events!</p>
             <Card className="max-h-96 overflow-y-auto mx-auto w-full md:w-1/2 lg:w-1/3">
               <CardContent className="flex flex-col gap-3">
-                {popupEvents.length > 0 && (
+                {popupEvents.length > 0 ? (
                         <div className=" flex flex-col gap-4 text-lg w-full">
                             {popupEvents.map(e => {
                               const tag = tags.find(t => t.id === e.tag_id); 
@@ -206,7 +205,7 @@ function groupEventsByDay(events) {
                                   key={e.id}
                                   className="px-2 py-1 rounded text-white truncate  text-center  "
                                   style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
-                                  onClick={() => {{backgroundColor: "hive-amber"}}}
+                                  onClick={() => {null}}
                                 >
                                 <CardContent>
                                   <div className="font-semibold text-base text-center " > {e.name}</div>
@@ -228,6 +227,10 @@ function groupEventsByDay(events) {
                                 </Card>
                               );
                             })}
+                          </div>
+                        ) : (
+                          <div className="text-black">
+                            No events scheduled for today.
                           </div>
                         )}
               </CardContent>
