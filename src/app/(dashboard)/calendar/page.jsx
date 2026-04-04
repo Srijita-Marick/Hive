@@ -78,8 +78,10 @@ function groupEventsByDay(events) {
   })();
  
   const [popupDay, setPopupDay] = useState(null); // null = no popup
-  const handleClick = (day, events) => {
-    setPopupDay(day, events); // open popup for this day
+  const [popupEvents, setPopupEvents] = useState([]); 
+  const handleClick = (day, dayEvents) => {
+    setPopupDay(day); // open popup for this day
+    setPopupEvents(dayEvents); // set the day events
   };
   const closePopup = () => {
     setNewEvent(false);
@@ -150,7 +152,7 @@ function groupEventsByDay(events) {
                   <button
                     key={index}
                     className="w-full h-full border-2 border-hive-amber aspect-square flex flex-col items-left p-1 bg-white cursor-pointer"
-                    onClick={() => handleClick(day)}
+                    onClick={() => handleClick(day, events)}
                   >
                     <div>
                       
@@ -189,21 +191,22 @@ function groupEventsByDay(events) {
         
       </div>
       {popupDay && (
-        <div className="fixed inset-0 flex items-center justify-center">
-          <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] text-center border-2 border-amber-700">
+        <div className="fixed inset-0 flex items-center justify-center ">
+          <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] overflow-auto text-center border-2 border-amber-700">
             <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
             <p>Create Activities and Events!</p>
             <Card className="max-h-96 overflow-y-auto mx-auto w-full md:w-1/2 lg:w-1/3">
               <CardContent className="flex flex-col gap-3">
-                {events.length > 0 && (
+                {popupEvents.length > 0 && (
                         <div className=" flex flex-col gap-4 text-lg w-full">
-                            {events.map(e => {
+                            {popupEvents.map(e => {
                               const tag = tags.find(t => t.id === e.tag_id); 
                               return (
                                 <Card
                                   key={e.id}
                                   className="px-2 py-1 rounded text-white truncate  text-center  "
                                   style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
+                                  onClick={() => {{backgroundColor: "hive-amber"}}}
                                 >
                                 <CardContent>
                                   <div className="font-semibold text-base text-center " > {e.name}</div>
@@ -230,7 +233,7 @@ function groupEventsByDay(events) {
               </CardContent>
             </Card>
             
-            <div className="flex mt-4 items-start justify-center w-full max-w-5xl  mx-auto gap-8 ">
+            <div className="flex mt-4 items-start justify-center w-full max-w-5xl mx-auto gap-8 ">
                 <div className="flex items-center justify-center max-w-5xl" >
                     <Card>
                       <CardContent>
