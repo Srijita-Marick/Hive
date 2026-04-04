@@ -28,4 +28,29 @@ export function EventForm({ onEventAdded }) {
 
         if (onEventAdded) onEventAdded();
     }
+    return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="bg-hive-honey text-white hover:bg-hive-amber mt-4">
+          <Plus className="mr-2 h-4 w-4" />
+          New Event
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="font-serif text-hive-navy">Create New Event</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="rounded-md bg-hive-danger/10 px-3 py-2 text-sm text-hive-danger">
+              {error}
+            </div>
+          )}
+          <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
+            {isLoading ? "Adding..." : "Add Tag"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
