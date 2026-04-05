@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { fetchTags, getUser, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
 import { TagForm } from "@/components/calendar/tag-form";
+import { EventForm } from "@/components/calendar/event-form";
 import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
   const now = new Date();
@@ -273,12 +274,16 @@ function groupEventsByDay(events) {
                       </CardContent>
                     </Card>
                 </div>
-                {!newEvent ? (
-                    <button className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark" onClick={() => setNewEvent(true)}>New Event</button>
-                ) : (
-                    <></>
-                )
-                }
+               {!newEvent && popupDay && (
+                  <EventForm
+                    tags={tags}
+                    onEventAdded={async () => {
+                      const result = await fetchMonthlyEvents(year, currentMonth);
+                      if (!result.error) setEvents(result.data);
+                    }}
+                    startDate={`${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
+                  />
+                )}
                 </div>
             <button
               className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
