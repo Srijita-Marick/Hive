@@ -5,8 +5,6 @@ import { ChatForm } from "@/components/chat/chat-form";
 import Link from "next/link";
 
 export default async function ChatPage({ searchParams }) {
-  const params = await searchParams;
-  const selectedId = params?.member ?? members?.[0]?.user_id;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -21,6 +19,8 @@ export default async function ChatPage({ searchParams }) {
     .select("user_id, profiles(full_name, email)")
     .eq("group_id", profile.group_id);
 
+  const params = await searchParams;
+  const selectedId = params?.member ?? members?.[0]?.user_id;
   const selectedMember = members?.find((m) => m.user_id === selectedId);
 
   return (
@@ -28,7 +28,7 @@ export default async function ChatPage({ searchParams }) {
       <div className="space-y-6">
 
         <div className="flex justify-end">
-          <ChatForm />
+          <ChatForm members={members || []} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
