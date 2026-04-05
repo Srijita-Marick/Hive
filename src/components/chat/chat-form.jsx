@@ -67,7 +67,10 @@ export function ChatForm({ members }) {
               {error}
             </div>
           )}
-          
+          <div className="space-y-2">
+            <Label htmlFor="name">Chat Name</Label>
+            <Input id="name" name="name" placeholder="e.g. Upstairs Roomies" required />
+          </div>
           <div className="space-y-2">
             <Label>Add Members</Label>
             <div className="space-y-1">
