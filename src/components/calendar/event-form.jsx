@@ -2,20 +2,28 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { createEvent } from "@/app/(dashboard)/calendar/actions";
+import { CALENDAR_RECURRENCES } from "@/lib/constants";
+import { TagForm } from "@/components/calendar/tag-form";
+import { fetchTags} from "@/app/(dashboard)/calendar/actions";
 
-export function EventForm({ onEventAdded, startDate }) {
+export function EventForm({ tags = [], onEventAdded, startDate }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showTagForm, setShowTagForm] = useState(false);
     async function handleSubmit(e) {
         e.preventDefault();
         setError("");
         setIsLoading(true);
 
         const formData = new FormData(e.target);
+        for (let [key, value] of formData.entries()) {
+  console.log(key, value);
+}
         const result = await createEvent(formData);
 
         setIsLoading(false);
@@ -51,15 +59,58 @@ export function EventForm({ onEventAdded, startDate }) {
             <Input id="name" name="name" placeholder="Work, Birthday, Dentist Appointment, etc." required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="start-date">Start Date</Label>
+            <Label htmlFor="start_date">Start Date</Label>
             <Input
-              id="start-date" name="start-date" value={startDate} readOnly className="bg-gray-100 cursor-not-allowed"/>
+              id="start_date" name="start_date" defaultValue={startDate} readOnly className="bg-gray-100 cursor-not-allowed text-black"/>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="end_date">End Date</Label>
+            <Input id="end_date" name="end_date" type="date" defaultValue={startDate} required />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="tag_id">Tag</Label>
+            <div className="flex gap-5 items-center">
+                <Select name="tag_id" required>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a tag" />
+                </SelectTrigger>
+                <SelectContent>
+                    {tags.map((tag) => (
+                    <SelectItem key={tag.id} value={tag.id}>
+                        {tag.name}
+                    </SelectItem>
+                    ))}
+                </SelectContent>
+                </Select>
+            </div>
+        </div>
+          <div className="space-y-2">
+            <Label htmlFor="start_time">Start Time</Label>
+            <Input id="start_time" name="start_time" type="time" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="end_time">End Time</Label>
+            <Input id="end_time" name="end_time" type="time"/>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="recurrence">Recurrence</Label>
+            <Select name="recurrence" optional>
+              <SelectTrigger>
+                <SelectValue placeholder="Select recurrence rule" />
+              </SelectTrigger>
+              <SelectContent>
+                {CALENDAR_RECURRENCES.map((rec) => (
+                  <SelectItem key={rec} value={rec}>{rec}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
-            {isLoading ? "Adding..." : "Add Tag"}
+            {isLoading ? "Adding..." : "Add Event"}
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  );
+    );
 }
