@@ -50,7 +50,8 @@ export const createCalendarEventSchema = z.object({
   description: z
     .string()
     .min(1, "Description is required")
-    .max(300, "Description must be under 300 characters"),
+    .max(300, "Description must be under 300 characters")
+    .optional(),
   start_date: z
     .date({
       required_error: "Start date is required",
