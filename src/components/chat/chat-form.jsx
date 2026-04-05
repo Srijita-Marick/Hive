@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,12 +9,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus } from "lucide-react";
 import { createChat } from "@/app/(dashboard)/chat/action";
 
+
 export function ChatForm({ members }) {
-  console.log("members in chatform: ", members);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState([]);
+
 
   function toggleMember(userId) {
     setSelectedMembers((prev) =>
@@ -21,25 +23,31 @@ export function ChatForm({ members }) {
     );
   }
 
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
+
     const formData = new FormData(e.target);
     formData.append("members", JSON.stringify(selectedMembers));
     const result = await createChat(formData);
 
+
     setIsLoading(false);
+
 
     if (result.error) {
       setError(result.error);
       return;
     }
 
+
     setOpen(false);
     setSelectedMembers([]);
   }
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -60,6 +68,28 @@ export function ChatForm({ members }) {
             </div>
           )}
           
+          <div className="space-y-2">
+            <Label>Add Members</Label>
+            <div className="space-y-1">
+              {members?.map((m) => {
+                const name = m.profiles?.full_name || m.profiles?.email || "Unknown";
+                const isSelected = selectedMembers.includes(m.user_id);
+                return (
+                  <div
+                    key={m.user_id}
+                    onClick={() => toggleMember(m.user_id)}
+                    className={`px-4 py-2 rounded-lg cursor-pointer text-sm font-medium transition-colors ${
+                      isSelected
+                        ? "bg-hive-honey text-white"
+                        : "bg-hive-cream text-hive-navy hover:bg-hive-honey/20"
+                    }`}
+                  >
+                    {name}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
           <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
             {isLoading ? "Creating..." : "Create Chat"}
           </Button>
