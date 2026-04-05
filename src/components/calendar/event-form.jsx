@@ -6,25 +6,38 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
-import { createEvent } from "@/app/(dashboard)/calendar/actions";
+import { createEvent} from "@/app/(dashboard)/calendar/actions";
 import { CALENDAR_RECURRENCES } from "@/lib/constants";
 import { TagForm } from "@/components/calendar/tag-form";
 import { fetchTags} from "@/app/(dashboard)/calendar/actions";
 
-export function EventForm({ tags = [], onEventAdded, startDate }) {
+export function EventForm({ tags = [], users = [], onEventAdded, startDate }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showTagForm, setShowTagForm] = useState(false);
+  const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
+  const [selectedUsers, setSelectedUsers] = useState([]);
+
+  function toggleUser(userId) {
+    setSelectedUsers((prev) =>
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId]
+    );
+  }
     async function handleSubmit(e) {
         e.preventDefault();
         setError("");
         setIsLoading(true);
 
         const formData = new FormData(e.target);
-        for (let [key, value] of formData.entries()) {
-  console.log(key, value);
-}
+        if (shareOption === "all") {
+          formData.set("sharedWith", "all");
+        } else {
+          formData.delete("sharedWith");
+          selectedUsers.forEach((id) => formData.append("sharedWith", id));
+        }
         const result = await createEvent(formData);
 
         setIsLoading(false);
@@ -116,15 +129,40 @@ export function EventForm({ tags = [], onEventAdded, startDate }) {
             <Textarea id="description" name="description" placeholder="Any details..." rows={2} />
           </div>
           <div className="space-y-2">
-              <Label htmlFor="sharedWith">Visible to</Label>
-              <div className="flex gap-5 items-center">
-                  <select name="sharedWith" multiple>
-                    <option value="user-uuid-1">Alice</option>
-                    <option value="user-uuid-2">Bob</option>
-                    <option value="user-uuid-3">Charlie</option>
-                  </select>
-              </div>
-            </div>
+  <Label>Visible to</Label>
+
+  <label className="flex items-center gap-2 cursor-pointer">
+  <input
+    type="checkbox"
+    checked={shareOption === "all"}
+    onChange={() =>
+      setShareOption(shareOption === "all" ? "specific" : "all")
+    }
+    className="form-radio h-4 w-4 text-blue-600 rounded-full"
+  />
+  Share with All Users
+</label>
+
+  {/* Show specific user selection only if "all" is not selected */}
+  {shareOption === "specific" && (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {users.map((user) => (
+        <button
+          type="button"
+          key={user.id}
+          onClick={() => toggleUser(user.id)}
+          className={`px-3 py-1 rounded-full border ${
+            selectedUsers.includes(user.id)
+              ? "bg-blue-600 text-white border-blue-600"
+              : "bg-white text-gray-700 border-gray-300"
+          }`}
+        >
+          {user.name}
+        </button>
+      ))}
+    </div>
+  )}
+</div>
           <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
             {isLoading ? "Adding..." : "Add Event"}
           </Button>
