@@ -10,7 +10,7 @@ import { Plus } from "lucide-react";
 import { createChat } from "@/app/(dashboard)/chat/action";
 
 
-export function ChatForm({ members }) {
+export function ChatForm({ members, currentUserId }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +74,7 @@ export function ChatForm({ members }) {
           <div className="space-y-2">
             <Label>Add Members</Label>
             <div className="space-y-1">
-              {members?.map((m) => {
+              {members?.filter((m) => m.user_id !== currentUserId).map((m) => {
                 const name = m.profiles?.full_name || m.profiles?.email || "Unknown";
                 const isSelected = selectedMembers.includes(m.user_id);
                 return (

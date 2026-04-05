@@ -28,7 +28,7 @@ export default async function ChatPage({ searchParams }) {
       <div className="space-y-6">
 
         <div className="flex justify-end">
-          <ChatForm members={members || []} />
+          <ChatForm members={members || []} currentUserId={user.id} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
