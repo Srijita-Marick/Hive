@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
@@ -67,33 +68,26 @@ export function EventForm({ tags = [], onEventAdded, startDate }) {
             <Label htmlFor="end_date">End Date</Label>
             <Input id="end_date" name="end_date" type="date" defaultValue={startDate} required />
           </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="tag_id">Tag</Label>
-            <div className="flex gap-5 items-center">
-                <Select name="tag_id" required>
-                <SelectTrigger>
-                    <SelectValue placeholder="Select a tag" />
-                </SelectTrigger>
-                <SelectContent>
-                    {tags.map((tag) => (
-                    <SelectItem key={tag.id} value={tag.id}>
-                        {tag.name}
-                    </SelectItem>
-                    ))}
-                </SelectContent>
-                </Select>
+          <div className="flex flex-row gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="tag_id">Tag</Label>
+              <div className="flex gap-5 items-center">
+                  <Select name="tag_id" required>
+                  <SelectTrigger>
+                      <SelectValue placeholder="Select a tag" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      {tags.map((tag) => (
+                      <SelectItem key={tag.id} value={tag.id}>
+                          {tag.name}
+                      </SelectItem>
+                      ))}
+                  </SelectContent>
+                  </Select>
+              </div>
             </div>
-        </div>
-          <div className="space-y-2">
-            <Label htmlFor="start_time">Start Time</Label>
-            <Input id="start_time" name="start_time" type="time" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="end_time">End Time</Label>
-            <Input id="end_time" name="end_time" type="time"/>
-          </div>
-          <div className="space-y-2">
+
+        <div className="space-y-2">
             <Label htmlFor="recurrence">Recurrence</Label>
             <Select name="recurrence" optional>
               <SelectTrigger>
@@ -106,6 +100,31 @@ export function EventForm({ tags = [], onEventAdded, startDate }) {
               </SelectContent>
             </Select>
           </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="start_time">Start Time</Label>
+            <Input id="start_time" name="start_time" type="time" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="end_time">End Time</Label>
+            <Input id="end_time" name="end_time" type="time"/>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="description">Description (optional)</Label>
+            <Textarea id="description" name="description" placeholder="Any details..." rows={2} />
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="sharedWith">Visible to</Label>
+              <div className="flex gap-5 items-center">
+                  <select name="sharedWith" multiple>
+                    <option value="user-uuid-1">Alice</option>
+                    <option value="user-uuid-2">Bob</option>
+                    <option value="user-uuid-3">Charlie</option>
+                  </select>
+              </div>
+            </div>
           <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
             {isLoading ? "Adding..." : "Add Event"}
           </Button>
