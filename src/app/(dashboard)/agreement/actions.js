@@ -48,3 +48,64 @@ export async function getAgreementData() {
   };
 }
 
+// Rules
+
+export async function addRule(groupId, section, content) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  if (!content?.trim()) return { error: "Rule cannot be empty" };
+
+  const { error } = await supabase.from("agreement_rules").insert({
+    group_id: groupId,
+    section,
+    content: content.trim(),
+    created_by: user.id,
+  });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/roommate-agreement");
+  return { success: true };
+}
+
+export async function updateRule(ruleId, content) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  if (!content?.trim()) return { error: "Rule cannot be empty" };
+
+  const { error } = await supabase
+    .from("agreement_rules")
+    .update({ content: content.trim() })
+    .eq("id", ruleId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/roommate-agreement");
+  return { success: true };
+}
+
+export async function deleteRule(ruleId) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("agreement_rules")
+    .delete()
+    .eq("id", ruleId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/roommate-agreement");
+  return { success: true };
+}
