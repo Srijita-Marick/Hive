@@ -25,9 +25,9 @@ export default async function ChatPage({ searchParams }) {
     .eq("group_id", profile.group_id);
 
   const params = await searchParams;
-  const selectedId = params?.member ?? members?.[0]?.user_id;
-  const selectedMember = members?.find((m) => m.user_id === selectedId);
-
+  const selectedConversationId = params?.conversation ?? conversations?.[0]?.id;
+  const selectedConversation = conversations?.find((c) => c.id === selectedConversationId);
+  
   return (
     <PageWrapper title="Chat">
       <div className="space-y-6">
@@ -41,32 +41,32 @@ export default async function ChatPage({ searchParams }) {
           <Card>
             <CardContent className="p-4 space-y-1">
               {conversations?.map((c) => (
-          <Link
-            key={c.id}
-            href={`/chat?conversation=${c.id}`}
-            className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-              params?.conversation === c.id
-                ? "bg-hive-honey text-white"
-                : "text-hive-navy hover:bg-hive-honey/20"
-            }`}
-          >
-            {c.name}
-          </Link>
-        ))}
+              <Link
+                key={c.id}
+                href={`/chat?conversation=${c.id}`}
+                className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                  params?.conversation === c.id
+                    ? "bg-hive-honey text-white"
+                    : "text-hive-navy hover:bg-hive-honey/20"
+                }`}
+              >
+                {c.name}
+              </Link>
+            ))}
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="p-4">
-              {selectedMember ? (
+              {selectedConversation ? (
                 <>
                   <p className="text-sm font-medium text-hive-navy">
-                    {selectedMember.profiles?.full_name || selectedMember.profiles?.email || "Unknown"}
+                    {selectedConversation.name}
                   </p>
                   <p className="text-sm text-hive-slate mt-2">Messages will appear here.</p>
                 </>
               ) : (
-                <p className="text-sm text-hive-slate">Select a contact to view messages</p>
+                <p className="text-sm text-hive-slate">Select a chat to view messages</p>
               )}
             </CardContent>
           </Card>
