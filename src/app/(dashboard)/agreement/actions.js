@@ -109,3 +109,49 @@ export async function deleteRule(ruleId) {
   revalidatePath("/roommate-agreement");
   return { success: true };
 }
+
+// Signatures
+
+export async function signAgreement(groupId, legalName) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  if (!legalName?.trim()) return { error: "Please enter your full legal name" };
+
+  const { error } = await supabase.from("agreement_signatures").upsert(
+    {
+      group_id: groupId,
+      user_id: user.id,
+      legal_name: legalName.trim(),
+      signed_at: new Date().toISOString(),
+    },
+    { onConflict: "group_id,user_id" }
+  );
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/roommate-agreement");
+  return { success: true };
+}
+
+export async function removeSignature(groupId) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("agreement_signatures")
+    .delete()
+    .eq("group_id", groupId)
+    .eq("user_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/roommate-agreement");
+  return { success: true };
+}
