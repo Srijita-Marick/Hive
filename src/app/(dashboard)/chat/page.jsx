@@ -19,6 +19,11 @@ export default async function ChatPage({ searchParams }) {
     .select("user_id, profiles(full_name, email)")
     .eq("group_id", profile.group_id);
 
+  const { data: conversations } = await supabase
+    .from("conversations")
+    .select("*")
+    .eq("group_id", profile.group_id);
+
   const params = await searchParams;
   const selectedId = params?.member ?? members?.[0]?.user_id;
   const selectedMember = members?.find((m) => m.user_id === selectedId);
@@ -35,23 +40,19 @@ export default async function ChatPage({ searchParams }) {
 
           <Card>
             <CardContent className="p-4 space-y-1">
-              {members?.map((m) => {
-                const name = m.profiles?.full_name || m.profiles?.email || "Unknown";
-                const isSelected = m.user_id === selectedId;
-                return (
-                  <Link
-                    key={m.user_id}
-                    href={`/chat?member=${m.user_id}`}
-                    className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                      isSelected
-                        ? "bg-hive-honey text-white"
-                        : "text-hive-navy hover:bg-hive-honey/20"
-                    }`}
-                  >
-                    {name}
-                  </Link>
-                );
-              })}
+              {conversations?.map((c) => (
+          <Link
+            key={c.id}
+            href={`/chat?conversation=${c.id}`}
+            className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+              params?.conversation === c.id
+                ? "bg-hive-honey text-white"
+                : "text-hive-navy hover:bg-hive-honey/20"
+            }`}
+          >
+            {c.name}
+          </Link>
+        ))}
             </CardContent>
           </Card>
 
