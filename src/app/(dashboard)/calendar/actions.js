@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createCalendarEventSchema, createTagSchema} from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
+import { eventOccurrences,} from "./util_functions";
 
 export async function getUser(){
   const auth = await getAuthenticatedUser();
@@ -15,9 +16,9 @@ export async function createEvent(formData) {
 const recurrenceValue = formData.get("recurrence");
 const recurrence = recurrenceValue === "" ? null : recurrenceValue;
 const start_timeValue = formData.get("start_time");
-const start_time = recurrenceValue === "" ? null : start_timeValue;
+const start_time = start_timeValue === "" ? null : start_timeValue;
 const end_timeValue = formData.get("end_time");
-const end_time = recurrenceValue === "" ? null : end_timeValue;
+const end_time = end_timeValue === "" ? null : end_timeValue;
   const result = createCalendarEventSchema.safeParse({
     name:formData.get("name"),
     description: formData.get("description") ?? null,
@@ -75,6 +76,7 @@ if (sharedWith.includes("all")) {
   revalidatePath("/home");
   return { success: true };
 }
+
 export async function fetchMonthlyEvents(year, month) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return { error: auth.error.message };
@@ -92,13 +94,11 @@ const { data: visibilityData = [], error: visibilityError } = await auth.supabas
     .in("id", eventIds);
  
   if (eventError) return { error: eventError.message };
-      const monthString = String(month + 1).padStart(2, "0"); // e.g., "03" for March
-      const eventsInMonth = events.filter(e => {
-      const start = e.start_date.split("T")[0]; // "YYYY-MM-DD"
-      const end = e.end_date.split("T")[0];
-      return start.startsWith(`${year}-${monthString}`) || end.startsWith(`${year}-${monthString}`);
+  const eventsInMonth = events.filter(event => {
+    const occurrences = eventOccurrences(event, month, year); // returns array of Dates
+    return occurrences.some(date => date.getMonth() === month && date.getFullYear() === year);
   });
-
+  console.log(eventsInMonth);
   return { data: eventsInMonth };
 }
 export async function deleteEvent(eventId) {
