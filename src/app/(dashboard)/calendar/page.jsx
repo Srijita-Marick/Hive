@@ -5,6 +5,7 @@ import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { fetchTags, getUser, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
+import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { EventForm } from "@/components/calendar/event-form";
 import { Trash2 } from "lucide-react";
@@ -34,24 +35,9 @@ export default function CalendarPage() {
   }
   getData();
 }, [year, currentMonth]);
-function groupEventsByDay(events) {
-  const eventsByDay = {};
 
-  events.forEach(event => {
-    const start = new Date(event.start_date);
-    const end = new Date(event.end_date);
 
-    for (let d = start.getTime(); d <= end.getTime(); d += 24 * 60 * 60 * 1000) {
-      const day = new Date(d);
-      const dayKey = day.toISOString().split("T")[0];
-      if (!eventsByDay[dayKey]) eventsByDay[dayKey] = [];
-      eventsByDay[dayKey].push(event);
-    }
-  });
-
-  return eventsByDay;
-}
-  const eventDictionary = groupEventsByDay(events);
+  const eventDictionary = groupEventsByDay(events, currentMonth, year);
   const allDays = (() => {
     const year = now.getFullYear()
     const newDays = []
@@ -204,7 +190,7 @@ function groupEventsByDay(events) {
                               return (
                                 <Card
                                   key={e.id}
-                                  className="px-2 py-1 rounded text-white truncate  text-center  "
+                                  className="px-2 py-1 rounded-2xl text-white truncate  text-center  "
                                   style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
                                   onClick={() => {null}}
                                 >
@@ -214,14 +200,13 @@ function groupEventsByDay(events) {
                                         <div>Start Date: {e.start_date}</div>
                                         <div>End Date: {e.end_date}</div>
 
-                                        {e.start_time || e.end_time ? (
-                                          <>
-                                            {e.start_time && <div>Start Time: {e.start_time}</div>}
-                                            {e.end_time && <div>End Time: {e.end_time}</div>}
-                                          </>
-                                        ) : (
-                                          <div>Time: All Day</div>
-                                        )}
+                                        {(e.start_time || e.end_time) && (
+  <>
+    {e.start_time && <div>Start Time: {e.start_time}</div>}
+    {e.end_time && <div>End Time: {e.end_time}</div>}
+  </>
+)}
+{!e.start_time && !e.end_time && <div>Time: All Day</div>}
                                   </div>
                                 </CardContent>
                                   
@@ -237,9 +222,9 @@ function groupEventsByDay(events) {
               </CardContent>
             </Card>
             
-            <div className="flex mt-4 items-start justify-center w-full max-w-5xl mx-auto gap-8 ">
-                <div className="flex items-center justify-center max-w-5xl" >
-                    <Card>
+            <div className="flex items-center justify-center w-full max-w-5xl mx-auto">
+                <div className="flex mt-4 items-center justify-center w-full" >
+                    <Card className="w-full max-w-lg mx-auto">
                       <CardContent>
                         <div className="text-hive-amber text-xl font-serif">Tags</div>
                         {tags.length === 0 ? (
@@ -274,23 +259,27 @@ function groupEventsByDay(events) {
                       </CardContent>
                     </Card>
                 </div>
-               {!newEvent && popupDay && (
-                  <EventForm
-                    tags={tags}
-                    onEventAdded={async () => {
-                      const result = await fetchMonthlyEvents(year, currentMonth);
-                      if (!result.error) setEvents(result.data);
-                    }}
-                    startDate={`${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
-                  />
-                )}
-                </div>
-            <button
-              className="mt-4 px-4 py-3 bg-hive-honey text-white rounded hover:bg-hive-honey-dark"
-              onClick={closePopup}
-            >
-              Close
-            </button>
+              
+              </div>
+              <div className="flex flex-row gap-7 items-center justify-center">
+                <button
+                  className="mt-4 px-3 py-1.5 bg-hive-honey text-white rounded hover:bg-hive-amber"
+                  onClick={closePopup}
+                >
+                  Close
+                </button>
+
+                {!newEvent && popupDay && (
+                      <EventForm
+                        tags={tags}
+                        onEventAdded={async () => {
+                          const result = await fetchMonthlyEvents(year, currentMonth);
+                          if (!result.error) setEvents(result.data);
+                        }}
+                        startDate={`${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
+                      />
+                    )}
+              </div>
           </div>
         </div>
       )}
