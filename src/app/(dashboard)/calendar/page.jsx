@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { fetchTags, getUser, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
+import { fetchTags, getUser, fetchUsers, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
 import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { EventForm } from "@/components/calendar/event-form";
@@ -15,6 +15,7 @@ export default function CalendarPage() {
   const [currentMonth, setMonth] = useState(monthNumber);
   const [tags, setTags] = useState([]);
   const [events, setEvents] = useState([])
+  const [users, setUsers] = useState([]);
   const [userId, setUserId] = useState(null);
   const todayMonth = now.getMonth();
   let currentDate = new Date();
@@ -30,13 +31,13 @@ export default function CalendarPage() {
     await loadTags();
     const id = await getUser();   // fetch user ID from server function
     setUserId(id);
+    const usersResult = await fetchUsers();
+    if (!usersResult.error) setUsers(usersResult.data);
     const eventResult = await fetchMonthlyEvents(year, currentMonth);
     if (!eventResult.error) setEvents(eventResult.data);
   }
   getData();
 }, [year, currentMonth]);
-
-
   const eventDictionary = groupEventsByDay(events, currentMonth, year);
   const allDays = (() => {
     const year = now.getFullYear()
@@ -201,15 +202,14 @@ export default function CalendarPage() {
                                         <div>End Date: {e.end_date}</div>
 
                                         {(e.start_time || e.end_time) && (
-  <>
-    {e.start_time && <div>Start Time: {e.start_time}</div>}
-    {e.end_time && <div>End Time: {e.end_time}</div>}
-  </>
-)}
-{!e.start_time && !e.end_time && <div>Time: All Day</div>}
+                                          <>
+                                            {e.start_time && <div>Start Time: {e.start_time}</div>}
+                                            {e.end_time && <div>End Time: {e.end_time}</div>}
+                                          </>
+                                        )}
+                                        {!e.start_time && !e.end_time && <div>Time: All Day</div>}
                                   </div>
                                 </CardContent>
-                                  
                                 </Card>
                               );
                             })}
@@ -272,6 +272,7 @@ export default function CalendarPage() {
                 {!newEvent && popupDay && (
                       <EventForm
                         tags={tags}
+                        users={users}
                         onEventAdded={async () => {
                           const result = await fetchMonthlyEvents(year, currentMonth);
                           if (!result.error) setEvents(result.data);

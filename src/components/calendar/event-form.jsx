@@ -31,15 +31,19 @@ export function EventForm({ tags = [], users = [], onEventAdded, startDate }) {
         setError("");
         setIsLoading(true);
 
-        const formData = new FormData(e.target);
-        if (shareOption === "all") {
-          formData.set("sharedWith", "all");
-        } else {
-          formData.delete("sharedWith");
-          selectedUsers.forEach((id) => formData.append("sharedWith", id));
-        }
-        const result = await createEvent(formData);
+const formData = new FormData(e.target);
 
+  let sharedWithArray = [];
+  if (shareOption === "all") {
+    sharedWithArray = ["all"];
+  } else {
+    sharedWithArray = selectedUsers;
+  }
+
+  formData.delete("sharedWith");
+  sharedWithArray.forEach(id => formData.append("sharedWith", id));
+
+  const result = await createEvent(formData);
         setIsLoading(false);
 
         if (result.error) {
@@ -145,15 +149,15 @@ export function EventForm({ tags = [], users = [], onEventAdded, startDate }) {
                 {users.map((user) => (
                   <button
                     type="button"
-                    key={user.id}
-                    onClick={() => toggleUser(user.id)}
+                    key={user.user_id}
+                    onClick={() => toggleUser(user.user_id)}
                     className={`px-3 py-1 rounded-full border ${
-                      selectedUsers.includes(user.id)
+                      selectedUsers.includes(user.user_id)
                         ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-white text-gray-700 border-gray-300"
+                        : "bg-yellow-500 text-gray-700 border-gray-300"
                     }`}
                   >
-                    {user.name}
+                    {user.profiles?.full_name}
                   </button>
                 ))}
               </div>

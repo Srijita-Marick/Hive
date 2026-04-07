@@ -10,15 +10,34 @@ export async function getUser(){
   return auth.user.id;
 }
 
+export async function fetchUsers(){
+    const auth = await getAuthenticatedUser();
+  
+    const { data: profile, error: profileError } = await auth.supabase
+      .from("profiles")
+      .select("group_id")
+      .eq("id", auth.user.id)
+      .single();
+    if (profileError) throw profileError;
+  // get members of the group
+  const { data: members, error: membersError } = await auth.supabase
+    .from("group_members")
+    .select("user_id, profiles(full_name, email)") // assumes FK called 'profiles'
+    .eq("group_id", profile.group_id);
+  if (membersError) throw membersError;
+  console.log(members)
+  return {data: members};
+}
+
 export async function createEvent(formData) {
   const auth = await requireGroupMember();
   if (auth.error) return auth;
-const recurrenceValue = formData.get("recurrence");
-const recurrence = recurrenceValue === "" ? null : recurrenceValue;
-const start_timeValue = formData.get("start_time");
-const start_time = start_timeValue === "" ? null : start_timeValue;
-const end_timeValue = formData.get("end_time");
-const end_time = end_timeValue === "" ? null : end_timeValue;
+  const recurrenceValue = formData.get("recurrence");
+  const recurrence = recurrenceValue === "" ? null : recurrenceValue;
+  const start_timeValue = formData.get("start_time");
+  const start_time = start_timeValue === "" ? null : start_timeValue;
+  const end_timeValue = formData.get("end_time");
+  const end_time = end_timeValue === "" ? null : end_timeValue;
   const result = createCalendarEventSchema.safeParse({
     name:formData.get("name"),
     description: formData.get("description") ?? null,
@@ -59,7 +78,7 @@ if (sharedWith.includes("all")) {
       .eq("group_id", auth.profile.group_id);
 
     if (membersError) return { error: membersError.message };
-    userIds = members.map((m) => m.user_id);
+    userIds = members.map((m) => Number(m.user_id));
   } else {
     userIds = sharedWith;
   }
