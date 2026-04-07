@@ -65,7 +65,10 @@ export const createCalendarEventSchema = z.object({
   start_time: z.string().optional().nullable(),
   end_time: z.string().optional() .nullable(),
   recurrence: z.enum(["Daily", "Weekly", "Biweekly", "Monthly", "Yearly"]).optional() .nullable(),
-  sharedWith: z.array(z.string().uuid("Invalid user ID")).optional() .nullable(),
+  sharedWith: z.array((z.union([
+    z.string().uuid("Invalid user ID"),
+    z.literal("all")
+  ]))).optional() .nullable(),
   tag_id: z.string().uuid("Invalid tag ID")
 });
 export const createTagSchema = z.object({

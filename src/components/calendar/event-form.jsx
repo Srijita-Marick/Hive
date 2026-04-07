@@ -11,7 +11,7 @@ import { CALENDAR_RECURRENCES } from "@/lib/constants";
 import { TagForm } from "@/components/calendar/tag-form";
 import { fetchTags} from "@/app/(dashboard)/calendar/actions";
 
-export function EventForm({ tags = [], users = [], onEventAdded, startDate }) {
+export function EventForm({ tags = [], users = [], userId, onEventAdded, startDate }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -37,12 +37,11 @@ const formData = new FormData(e.target);
   if (shareOption === "all") {
     sharedWithArray = ["all"];
   } else {
-    sharedWithArray = selectedUsers;
+    sharedWithArray = [...selectedUsers, userId];;
   }
 
   formData.delete("sharedWith");
   sharedWithArray.forEach(id => formData.append("sharedWith", id));
-
   const result = await createEvent(formData);
         setIsLoading(false);
 
@@ -146,7 +145,9 @@ const formData = new FormData(e.target);
           </label>
             {shareOption === "specific" && (
               <div className="mt-2 flex flex-wrap gap-2">
-                {users.map((user) => (
+                {users
+                  .filter(user => user.user_id !== userId)
+                  .map((user) => (
                   <button
                     type="button"
                     key={user.user_id}

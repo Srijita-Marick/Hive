@@ -25,7 +25,6 @@ export async function fetchUsers(){
     .select("user_id, profiles(full_name, email)") // assumes FK called 'profiles'
     .eq("group_id", profile.group_id);
   if (membersError) throw membersError;
-  console.log(members)
   return {data: members};
 }
 
@@ -70,7 +69,7 @@ const { data: event, error: eventError } = await auth.supabase
 if (eventError) return { error: eventError.message };
 let userIds = [];
 const sharedWith = result.data.sharedWith;
-
+// Look for "all" anywhere in the array
 if (sharedWith.includes("all")) {
     const { data: members, error: membersError } = await auth.supabase
       .from("group_members")
@@ -78,10 +77,11 @@ if (sharedWith.includes("all")) {
       .eq("group_id", auth.profile.group_id);
 
     if (membersError) return { error: membersError.message };
-    userIds = members.map((m) => Number(m.user_id));
-  } else {
+    userIds = members.map(m => m.user_id); // keep as string
+    console.log("userIds for all:", userIds);
+} else {
     userIds = sharedWith;
-  }
+}
 
   if (userIds.length > 0) {
     const { error: visibilityError } = await auth.supabase

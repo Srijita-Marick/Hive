@@ -273,6 +273,7 @@ export default function CalendarPage() {
                       <EventForm
                         tags={tags}
                         users={users}
+                        userId={userId}
                         onEventAdded={async () => {
                           const result = await fetchMonthlyEvents(year, currentMonth);
                           if (!result.error) setEvents(result.data);
