@@ -139,37 +139,41 @@ export default function CalendarPage() {
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border-2 border-hive-amber aspect-square flex flex-col items-left p-1 bg-white cursor-pointer"
+                    className="w-full h-full border-2 border-hive-amber aspect-square flex flex-col items-left p-1 bg-white cursor-pointer overflow-hidden"
                     onClick={() => handleClick(day, events)}
                   >
-                    <div>
-                      
-                    </div>
                     <div
-                      className={`self-start justify-left flex flex-col items-left gap-[5%] 
+                      className={`self-start justify-left flex flex-col items-left gap-[5%] text-[10px] sm:text-[10px] md:text-[16px]
                         ${currentMonth === todayMonth && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
-                      
                     </div>
-                    <div className=" flex flex-col justify-center items-center">
+                    <div className="mt-1 flex flex-col justify-center items-center w-full">
                       {events.length > 0 && (
-                        <div className=" flex flex-col gap-1 text-[8px] w-full">
-                            {events.map(e => {
-                              const tag = tags.find(t => t.id === e.tag_id); 
-                              return (
-                                <div
-                                  key={e.id}
-                                  className="px-1 py-0.5 rounded text-white truncate "
-                                  style={{ backgroundColor: tag ? tag.colour : "hive-honey" }} 
-                                >
-                                  {e.name}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                        <div className="flex flex-col gap-1 w-full text-[8px]">
+                          {events.map((e, index) => {
+                            const tag = tags.find(t => t.id === e.tag_id);
+                            const hiddenClass =
+                              index === 0 ? "" : 
+                              index === 1 ? "hidden sm:flex" : "hidden";
+                            return (
+                              <div
+                                key={e.id}
+                                className={`px-1 py-0.5 rounded text-white truncate ${hiddenClass} sm:text-[7px] md:text-[14px]`}
+                                style={{ backgroundColor: tag ? tag.colour : "hive-honey" }}
+                              >
+                                {e.name}
+                              </div>
+                            );
+                          })}
+                          {events.length > 2 && (
+                            <div className="text-black text-[7px] sm:text-[8px] md:text-[14px]">
+                              ...
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </button>
                 ))}
