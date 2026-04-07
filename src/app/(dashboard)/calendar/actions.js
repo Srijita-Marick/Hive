@@ -98,7 +98,6 @@ const { data: visibilityData = [], error: visibilityError } = await auth.supabas
     const occurrences = eventOccurrences(event, month, year); // returns array of Dates
     return occurrences.some(date => date.getMonth() === month && date.getFullYear() === year);
   });
-  console.log(eventsInMonth);
   return { data: eventsInMonth };
 }
 export async function deleteEvent(eventId) {
