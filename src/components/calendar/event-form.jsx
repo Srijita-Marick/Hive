@@ -152,10 +152,10 @@ const formData = new FormData(e.target);
                     type="button"
                     key={user.user_id}
                     onClick={() => toggleUser(user.user_id)}
-                    className={`px-3 py-1 rounded-full border ${
+                    className={`px-3 py-1 hover:bg-hive-amber rounded-full border ${
                       selectedUsers.includes(user.user_id)
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-yellow-500 text-gray-700 border-gray-300"
+                        ? "bg-hive-success text-white hive-success"
+                        : "bg-hive-honey text-white border-hive-honey"
                     }`}
                   >
                     {user.profiles?.full_name}
