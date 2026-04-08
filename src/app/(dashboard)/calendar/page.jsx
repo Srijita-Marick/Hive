@@ -182,7 +182,6 @@ export default function CalendarPage() {
             </div>
         </>)
       }
-        
       </div>
       {popupDay && (
         <div className="fixed inset-0 flex items-center justify-center ">

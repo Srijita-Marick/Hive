@@ -85,40 +85,41 @@ export function EventDetails({ tags = [], event, onDelete, onClose  }) {
               <Textarea id="description" name="description" defaultValue={event?.description || ""} readOnly rows={2} />
             </div>
           <div className="space-y-2">
-  <Label>Visible to</Label>
-
-  {shareOption === "all" ? (
-    <button
-      type="button"
-      className="px-3 py-1 rounded-full bg-hive-honey text-white inline-block"
-    >
-      All Users
-    </button>
-  ) : (
-    <div className="mt-2 flex flex-wrap gap-2">
-      {selectedUsers.map((user) => (
-        <button
-          key={user.user_id}
-          type="button"
-          className="px-3 py-1 rounded-full bg-hive-success text-white border border-hive-success"
-        >
-          {user.full_name}
-        </button>
-      ))}
-    </div>
-  )}
-    <button
-        className="absolute right-2 bottom-0.5 transform -translate-y-1/2 hover:text-hive-danger font-extrabold"
-        onClick={async (clickEvent) => {
-        clickEvent.stopPropagation();
-        await deleteEvent(event.id);
-        onDelete(event.id);
-         onClose(); 
-        }}
-    >
-        <Trash2 className="h-4 w-4" />
-    </button>
-  </div>
+          <Label>Visible to</Label>
+          {shareOption === "all" ? (
+            <button
+              type="button"
+              className="px-3 py-1 rounded-full bg-hive-honey text-white inline-block"
+            >
+              All Users
+            </button>
+          ) : (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {selectedUsers.map((user) => (
+                <button
+                  key={user.user_id}
+                  type="button"
+                  className="px-3 py-1 rounded-full bg-hive-success text-white border border-hive-success"
+                >
+                  {user.full_name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="flex justify-end">
+          <button
+            className="hover:text-hive-danger font-extrabold"
+            onClick={async (clickEvent) => {
+              clickEvent.stopPropagation();
+              await deleteEvent(event.id);
+              onDelete(event.id);
+              onClose(); 
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
       </DialogContent>
     </Dialog>
     );
