@@ -1,11 +1,19 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { deleteSublet } from "../actions";
+import DeleteButton from "./delete-button";
 
 export default async function SubletDetailsPage({ params }) {
   const { id } = await params;
   const supabase = await createSupabaseServer();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   const { data: sublet, error } = await supabase
     .from("sublets")
@@ -16,6 +24,14 @@ export default async function SubletDetailsPage({ params }) {
   if (error || !sublet) {
     notFound();
   }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", sublet.posted_by)
+    .single();
+
+  const isOwner = user?.id === sublet.posted_by;
 
   return (
     <PageWrapper title="Sublet Details">
@@ -69,9 +85,21 @@ export default async function SubletDetailsPage({ params }) {
                 Posted by
               </h2>
               <p className="mt-1 text-sm text-hive-slate">
-                {sublet.profiles?.full_name || sublet.profiles?.email || "Unknown user"}
+                {profile?.full_name || profile?.email || "Unknown user"}
               </p>
             </div>
+
+            {isOwner && (
+              <div className="flex gap-3 pt-2">
+                <Link href={`/sublet/${sublet.id}/edit`}>
+                  <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                    Edit
+                  </Button>
+                </Link>
+
+                <DeleteButton deleteAction={deleteSublet} subletId={sublet.id} />
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
