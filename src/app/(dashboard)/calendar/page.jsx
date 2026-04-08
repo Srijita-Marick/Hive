@@ -250,6 +250,10 @@ export default function CalendarPage() {
                             tags={tags}
                             event={selectedEvent}
                             onClose={() => setSelectedEvent(null)}
+                            onDelete={(deletedId) => {
+                              setEvents(prev => prev.filter(e => e.id !== deletedId));
+                              setPopupEvents(prev => prev.filter(e => e.id !== deletedId));
+                            }}
                           />
                         )}
               </CardContent>
@@ -276,8 +280,10 @@ export default function CalendarPage() {
                                     className="ml-4 hover:text-hive-danger font-extrabold "
                                     onClick={async () => {
                                       await deleteTag(tag.id);
-                                      const result = await fetchTags();
-                                      if (!result.error) setTags(result.data);
+                                      const tagResult = await fetchTags();
+                                      if (!tagResult.error) setTags(tagResult.data);
+                                      const eventResult = await fetchMonthlyEvents(year, currentMonth);
+                                        if (!eventResult.error) setEvents(eventResult.data);
                                     }}
                                   >
                                     <Trash2 className="h-4 w-4 font-bold" />

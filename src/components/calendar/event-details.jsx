@@ -6,12 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
-import { createEvent} from "@/app/(dashboard)/calendar/actions";
+import { deleteEvent} from "@/app/(dashboard)/calendar/actions";
 import { CALENDAR_RECURRENCES } from "@/lib/constants";
 import { TagForm } from "@/components/calendar/tag-form";
 import { fetchVisibleTo} from "@/app/(dashboard)/calendar/actions";
-
-export function EventDetails({ tags = [], event, onClose }) {
+import { Trash2 } from "lucide-react";
+export function EventDetails({ tags = [], event, onDelete, onClose  }) {
   const [error, setError] = useState("");
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -107,6 +107,17 @@ export function EventDetails({ tags = [], event, onClose }) {
       ))}
     </div>
   )}
+    <button
+        className="absolute right-2 bottom-0.5 transform -translate-y-1/2 hover:text-hive-danger font-extrabold"
+        onClick={async (clickEvent) => {
+        clickEvent.stopPropagation();
+        await deleteEvent(event.id);
+        onDelete(event.id);
+         onClose(); 
+        }}
+    >
+        <Trash2 className="h-4 w-4" />
+    </button>
   </div>
       </DialogContent>
     </Dialog>
