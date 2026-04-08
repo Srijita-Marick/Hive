@@ -8,14 +8,70 @@ export async function createChat(formData) {
   if (auth.error) return { error: auth.error };
 
   const name = formData.get("name");
+  const type = formData.get("type");
+  const members = JSON.parse(formData.get("members") || "[]");
+
+  const { data: { user } } = await auth.supabase.auth.getUser();
+  if (!user) return { error: "User not authenticated" };
+
+  if (type === "direct" && members.length === 1) {
+    const otherUserId = members[0];
+
+    const { data: profile } = await auth.supabase
+      .from("profiles")
+      .select("group_id")
+      .eq("id", user.id)
+      .single();
+
+    const { data: directConvos } = await auth.supabase
+      .from("conversations")
+      .select("id")
+      .eq("type", "direct")
+      .eq("group_id", profile.group_id);
+
+    if (directConvos && directConvos.length > 0) {
+      for (const convo of directConvos) {
+        const { data: participants } = await auth.supabase
+          .from("conversation_participants")
+          .select("user_id")
+          .eq("conversation_id", convo.id);
+
+        if (participants && participants.length === 2) {
+          const userIds = participants.map(p => p.user_id);
+          // Check if this conversation contains both users
+          if (userIds.includes(user.id) && userIds.includes(otherUserId)) {
+            revalidatePath("/chat");
+            return { success: true, conversationId: convo.id };
+          }
+        }
+      }
+    }
+  }
+
+  const { data: profile } = await auth.supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
 
   const { data: conversation, error: convError } = await auth.supabase
     .from("conversations")
-    .insert({ name, type: "group", group_id: auth.profile.group_id })
+    .insert({ name, type, group_id: profile.group_id })
     .select()
     .single();
 
   if (convError) return { error: convError.message };
+
+  const participantRecords = [
+    { conversation_id: conversation.id, user_id: user.id },
+    ...members.map(userId => ({ conversation_id: conversation.id, user_id: userId }))
+  ];
+
+  const { error: participantError } = await auth.supabase
+    .from("conversation_participants")
+    .insert(participantRecords);
+
+  if (participantError) return { error: participantError.message };
 
   revalidatePath("/chat");
   return { success: true };
