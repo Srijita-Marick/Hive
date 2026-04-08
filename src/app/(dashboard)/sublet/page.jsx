@@ -35,11 +35,21 @@ export default async function SubletPage() {
             sublets.map((s) => (
               <Card key={s.id}>
                 <CardContent className="p-4">
+                  {s.image_urls?.length > 0 && (
+                    <img
+                      src={s.image_urls[0]}
+                      alt={s.title}
+                      className="mb-3 h-48 w-full rounded-md object-cover"
+                    />
+                  )}
+
                   <h3 className="font-medium text-hive-navy">{s.title}</h3>
                   <p className="text-sm text-hive-slate">${s.price}</p>
+
                   {s.description && (
                     <p className="mt-1 text-sm text-hive-slate">{s.description}</p>
                   )}
+
                   <p className="mt-1 text-xs text-hive-slate">
                     {s.available_from || "N/A"} to {s.available_to || "N/A"}
                   </p>
