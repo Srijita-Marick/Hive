@@ -27,13 +27,13 @@ export function PrintButton({ members, sections, rules, signatures }) {
       }
     }
 
-    // ── Title ─────────────────────────────────────────────────────────────────
+    // Title
     doc.setFont("times", "bold");
     doc.setFontSize(24);
     doc.text("Roommate Agreement", pageWidth / 2, y, { align: "center" });
     y += 16;
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("times", "normal");
     doc.setFontSize(10);
     doc.setTextColor(100);
     doc.text(
@@ -49,13 +49,13 @@ export function PrintButton({ members, sections, rules, signatures }) {
     doc.setTextColor(0);
     y += 32;
 
-    // ── Divider ───────────────────────────────────────────────────────────────
+    // Divider
     doc.setDrawColor(245, 158, 11);
     doc.setLineWidth(1.5);
     doc.line(marginLeft, y, pageWidth - marginRight, y);
     y += 24;
 
-    // ── Tenants ───────────────────────────────────────────────────────────────
+    // Tenants
     doc.setFont("times", "bold");
     doc.setFontSize(14);
     doc.setTextColor(30, 41, 59);
@@ -67,7 +67,7 @@ export function PrintButton({ members, sections, rules, signatures }) {
     doc.line(marginLeft, y, pageWidth - marginRight, y);
     y += 14;
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("times", "normal");
     doc.setFontSize(11);
     doc.setTextColor(51, 65, 85);
 
@@ -79,7 +79,7 @@ export function PrintButton({ members, sections, rules, signatures }) {
 
     y += 16;
 
-    // ── Rule sections ─────────────────────────────────────────────────────────
+    // Rule sections
     sections.forEach((section) => {
       const sectionRules = rules.filter((r) => r.section === section.id);
 
@@ -96,7 +96,7 @@ export function PrintButton({ members, sections, rules, signatures }) {
       doc.line(marginLeft, y, pageWidth - marginRight, y);
       y += 14;
 
-      doc.setFont("helvetica", "normal");
+      doc.setFont("times", "normal");
       doc.setFontSize(11);
       doc.setTextColor(51, 65, 85);
 
@@ -118,8 +118,8 @@ export function PrintButton({ members, sections, rules, signatures }) {
       y += 16;
     });
 
-    // ── Digital Signatures ────────────────────────────────────────────────────
-    checkPageBreak(60);
+    // Digital Signatures
+    checkPageBreak(80);
 
     doc.setFont("times", "bold");
     doc.setFontSize(14);
@@ -132,7 +132,8 @@ export function PrintButton({ members, sections, rules, signatures }) {
     doc.line(marginLeft, y, pageWidth - marginRight, y);
     y += 20;
 
-    doc.setFont("helvetica", "normal");
+    // Description
+    doc.setFont("times", "normal");
     doc.setFontSize(10);
     doc.setTextColor(100);
     doc.text(
@@ -140,62 +141,81 @@ export function PrintButton({ members, sections, rules, signatures }) {
       marginLeft,
       y
     );
-    y += 24;
+    y += 32;
 
     const sigMap = Object.fromEntries(signatures.map((s) => [s.user_id, s]));
 
     members.forEach((m) => {
-      checkPageBreak(48);
+      checkPageBreak(70);
 
       const sig = sigMap[m.id];
 
-      doc.setFont("helvetica", "bold");
+      // Name label
+      doc.setFont("times", "bold");
       doc.setFontSize(11);
       doc.setTextColor(30, 41, 59);
-      doc.text(`${m.full_name || m.email}:`, marginLeft, y);
-      y += 14;
+      doc.text(m.full_name || m.email, marginLeft, y);
+
+      y += 18;
+
+      // Signature line (always visible)
+      const lineY = y + 10;
+      doc.setDrawColor(160);
+      doc.setLineWidth(0.75);
+      doc.line(marginLeft, lineY, marginLeft + 260, lineY);
 
       if (sig) {
-        doc.setFont("times", "italic");
-        doc.setFontSize(13);
-        doc.setTextColor(34, 197, 94);
-        doc.text(sig.legal_name, marginLeft + 8, y);
+        // Signature (ink style)
+        doc.setFont("times", "italic"); // replace later with script font if added
+        doc.setFontSize(15);
+        doc.setTextColor(40, 40, 40); // neutral ink color
 
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9);
-        doc.setTextColor(100);
+        // Slightly above the line
+        doc.text(sig.legal_name, marginLeft + 6, y + 6);
+
+        // Date (right aligned, subtle)
         const signedDate = new Date(sig.signed_at).toLocaleDateString("en-CA", {
           year: "numeric",
-          month: "long",
+          month: "short",
           day: "numeric",
         });
-        doc.text(`Signed on ${signedDate}`, marginLeft + 8, y + 12);
-        y += 28;
+
+        doc.setFont("times", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(120);
+
+        doc.text(
+          `Signed ${signedDate}`,
+          marginLeft + 270,
+          lineY,
+          { align: "left" }
+        );
       } else {
-        doc.setDrawColor(180);
-        doc.setLineWidth(0.5);
-        doc.line(marginLeft + 8, y + 4, marginLeft + 200, y + 4);
-        doc.setFont("helvetica", "normal");
+        // Placeholder state
+        doc.setFont("times", "normal");
         doc.setFontSize(9);
         doc.setTextColor(150);
-        doc.text("Not yet signed", marginLeft + 8, y + 16);
-        y += 28;
+
+        doc.text("Signature pending", marginLeft + 6, lineY + 14);
       }
 
-      y += 8;
+      y += 44; // spacing before next signer
     });
 
-    // ── Page numbers ──────────────────────────────────────────────────────────
+    // Page numbers
     const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("times", "normal");
       doc.setFontSize(9);
       doc.setTextColor(150);
-      doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 30, {
-        align: "center",
-      });
+      // Left side
       doc.text("Generated by Hive", marginLeft, pageHeight - 30);
+
+      // Right side
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginRight, pageHeight - 30, {
+        align: "right",
+  });
     }
 
     doc.save("roommate-agreement.pdf");
