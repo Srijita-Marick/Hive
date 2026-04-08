@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export default function SubletCreateForm({ createSubletAction }) {
+  const formRef = useRef(null);
   const [files, setFiles] = useState([]);
   const [previewUrls, setPreviewUrls] = useState([]);
   const [uploadedUrls, setUploadedUrls] = useState([]);
@@ -59,13 +60,15 @@ export default function SubletCreateForm({ createSubletAction }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (!formRef.current) return;
+
     let finalUrls = uploadedUrls;
 
     if (files.length && uploadedUrls.length === 0) {
       finalUrls = await handleUploadImages();
     }
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(formRef.current);
     formData.set("imageUrls", JSON.stringify(finalUrls));
 
     await createSubletAction(formData);
@@ -84,7 +87,7 @@ export default function SubletCreateForm({ createSubletAction }) {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-hive-navy">
                 Title
@@ -176,7 +179,11 @@ export default function SubletCreateForm({ createSubletAction }) {
               )}
             </div>
 
-            <input type="hidden" name="imageUrls" value={JSON.stringify(uploadedUrls)} />
+            <input
+              type="hidden"
+              name="imageUrls"
+              value={JSON.stringify(uploadedUrls)}
+            />
 
             <div className="flex justify-end">
               <Button
