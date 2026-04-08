@@ -78,7 +78,7 @@ if (sharedWith.includes("all")) {
 
     if (membersError) return { error: membersError.message };
     userIds = members.map(m => m.user_id); // keep as string
-    console.log("userIds for all:", userIds);
+    
 } else {
     userIds = sharedWith;
 }
@@ -104,8 +104,6 @@ export async function fetchVisibleTo(event_id){
     .eq("event_id", event_id);
   if (visibilityError) return { error: visibilityError.message };
   let all_members = (await fetchUsers()).data;
-  console.log("all_members:", all_members);
-  console.log("visibilityData:", visibilityData);
   if(all_members.length === visibilityData.length) return "all"
    const visibleUsers = all_members
     .filter((member) => visibilityData.some(v => v.user_id === member.user_id))
@@ -113,7 +111,6 @@ export async function fetchVisibleTo(event_id){
       user_id: member.user_id,
       full_name: member.profiles?.full_name
     }));
-    console.log(visibleUsers);
     return visibleUsers;
 }
 
@@ -125,7 +122,6 @@ const { data: visibilityData = [], error: visibilityError } = await auth.supabas
     .from("calendar_event_visibility")
     .select("event_id, user_id")
     .eq("user_id", auth.user.id);
-     console.log(visibilityError)
  if (visibilityError) return { error: visibilityError.message };
   const eventIds = visibilityData.map(v => v.event_id);
   const { data: events, error: eventError } = await auth.supabase
