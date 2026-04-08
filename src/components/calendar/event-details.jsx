@@ -63,33 +63,13 @@ export function EventDetails({ tags = [], event, onClose }) {
           <div className="flex flex-wrap gap-6 mt-4 w-full">
             <div className="flex-1 space-y-2">
               <Label htmlFor="tag_id">Tag</Label>
-              <Select name="tag_id" required className="w-full" disabled>
-                <SelectTrigger>
-                  <SelectValue placeholder={eventTag.name}/>
-                </SelectTrigger>
-                <SelectContent>
-                  {tags.map((tag) => (
-                    <SelectItem key={tag.id} value={tag.id}>
-                      {tag.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input name="tag_id" required className="w-full" readOnly defaultValue={eventTag.name}>
+              </Input>
             </div>
             <div className="flex-0.5 space-y-2">
               <Label htmlFor="recurrence">Recurrence</Label>
-              <Select name="recurrence" optional className="w-full" disabled>
-                <SelectTrigger>
-                  <SelectValue placeholder={event?.recurrence || "One time event"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {CALENDAR_RECURRENCES.map((rec) => (
-                    <SelectItem key={rec} value={rec}>
-                      {rec}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input name="recurrence" className="w-full" readOnly defaultValue={event?.recurrence || "One time event"}>
+              </Input>
             </div>
           </div>
           <div className="space-y-2">
