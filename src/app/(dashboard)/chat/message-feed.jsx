@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { sendMessage } from "@/app/(dashboard)/chat/action";
 
-export function MessageFeed({ initialMessages, conversationId, conversationName, currentUserId }) {
-  const [messages, setMessages] = useState(initialMessages || []); // Note: useState now uses setMessages
+export function MessageFeed({ initialMessages, conversationId, conversationName, currentUserId, isGroup, participants }) {
+  const [messages, setMessages] = useState(initialMessages || []);
   const bottomRef = useRef(null);
 
   const supabase = createBrowserClient(
@@ -35,18 +35,38 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
       .subscribe();
 
     return () => supabase.removeChannel(channel);
-  }, [conversationId, supabase]);
+  }, [conversationId]);
 
   return (
-    <div className="flex flex-col h-full bg-white p-4">
+    <>
+      {isGroup && (
+        <p className="text-xs text-hive-slate mb-3">
+          {participants?.map((p) => p.profiles?.full_name || p.profiles?.email).join(", ")}
+        </p>
+      )}
+
       <div className="flex-1 overflow-y-auto mb-3 space-y-3">
-        {messages.map((m) => (
-           <div key={m.id}>{/* ... UI from Part 2 ... */}</div>
-        ))}
+        {messages?.length ? (
+          messages.map((m) => {
+            const isMe = m.sender_id === currentUserId;
+            const senderName = m.profiles?.full_name || m.profiles?.email || "Unknown";
+            return (
+              <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
+                {!isMe && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
+                <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
+                  isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
+                }`}>
+                  {m.content}
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted. Do not share sensitive data.</p>
+        )}
         <div ref={bottomRef} />
       </div>
 
-      {/* Adding the form logic */}
       <form action={sendMessage} className="flex gap-2 mt-auto">
         <input type="hidden" name="conversationId" value={conversationId} />
         <input
@@ -54,10 +74,13 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
           placeholder={`Message ${conversationName}...`}
           className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-hive-honey"
         />
-        <button type="submit" className="bg-hive-honey text-white px-4 py-2 rounded-lg text-sm">
+        <button
+          type="submit"
+          className="bg-hive-honey text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-hive-amber transition-colors"
+        >
           Send
         </button>
       </form>
-    </div>
+    </>
   );
 }
