@@ -76,3 +76,27 @@ export async function createChat(formData) {
   revalidatePath("/chat");
   return { success: true };
 }
+
+export async function sendMessage(formData) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return { error: auth.error };
+
+  const content = formData.get("message");
+  const conversationId = formData.get("conversationId");
+
+  if (!content?.trim()) return { error: "Message cannot be empty" };
+  if (!conversationId) return { error: "No conversation selected" };
+
+  const { error } = await auth.supabase
+    .from("messages")
+    .insert({
+      conversation_id: conversationId,
+      sender_id: auth.user.id,
+      content: content.trim(),
+    });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/chat");
+  return { success: true };
+}
