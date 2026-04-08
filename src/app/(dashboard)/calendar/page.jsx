@@ -12,18 +12,15 @@ import { EventDetails } from "@/components/calendar/event-details";
 import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
   const now = new Date();
-  const monthNumber = now.getMonth()
-  const [currentMonth, setMonth] = useState(monthNumber);
   const [tags, setTags] = useState([]);
   const [events, setEvents] = useState([])
   const [users, setUsers] = useState([]);
   const [userId, setUserId] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const todayMonth = now.getMonth();
-  let currentDate = new Date();
+  const today = new Date();
+  const[currentDate, setCurrentDate] = useState(new Date());
   let currentDay = currentDate.getDate();
   let findFirst =  new Date();
-  const year = now.getFullYear()
   async function loadTags() {
     const tagsResult = await fetchTags();
     if (!tagsResult.error) setTags(tagsResult.data);
@@ -35,19 +32,18 @@ export default function CalendarPage() {
     setUserId(id);
     const usersResult = await fetchUsers();
     if (!usersResult.error) setUsers(usersResult.data);
-    const eventResult = await fetchMonthlyEvents(year, currentMonth);
+    const eventResult = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
     if (!eventResult.error) setEvents(eventResult.data);
   }
   getData();
-}, [year, currentMonth]);
-  const eventDictionary = groupEventsByDay(events, currentMonth, year);
+}, [currentDate]);
+  const eventDictionary = groupEventsByDay(events, currentDate.getMonth(), currentDate.getFullYear());
   const allDays = (() => {
-    const year = now.getFullYear()
     const newDays = []
-    const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+    const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
     findFirst.setDate(1);
-    findFirst.setMonth(currentMonth);
-    findFirst.setFullYear(year);
+    findFirst.setMonth(currentDate.getMonth());
+    findFirst.setFullYear(currentDate.getFullYear());
     let firstDay = findFirst.getDay();
     if (firstDay != 0){
       for (let i = 0; i < firstDay; i++) {
@@ -55,7 +51,7 @@ export default function CalendarPage() {
       }
     }
     for (let i = 1; i <= daysInMonth; i++) {
-      const dayKey = `${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
+      const dayKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
       newDays.push({ day: i, isEmpty: false,  events: eventDictionary[dayKey] || [] });
     }
     if (newDays.length % 7 !== 0) {
@@ -90,18 +86,30 @@ export default function CalendarPage() {
     };
 }, [popupDay]);
   return (
-    <PageWrapper className="text-purple-400" title="Calendar">
-       <div className="flex flex-col items-center py-12 text-center">
+    <PageWrapper title="Calendar">
+        <div className="text-hive-amber font-bold text-4xl mb-2">
+                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
+        </div>
+       <div className="mb-4 flex flex-col items-center text-center">
         {( 
           <>
-            <div className="text-4xl gap-4 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
+            <div className="text-4xl gap-4 pb-2 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-between items-center p-1 bg-hive-amber">
+              {/*<div className="text-hive-amber font-bold text-3xl ml-1 ">
+                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
+              </div>*/}
+              
+              <div className="text-4xl gap-4 pb-2 text-white w-full  border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
                   <ArrowBigLeft size={35} className="mr-2" onClick={
-                    () => setMonth(prev => (prev - 1 + 12) % 12)}
+                    () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
                    />
-                  {new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })}
+                  {currentDate.toLocaleDateString("en-CA", { month: "long"})}
                   <ArrowBigRight size={35} className="ml-2" onClick={
-                    () => setMonth(prev => (prev + 1) % 12)}
+                    () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
                    />
+              </div>
+              {/*<div className="text-hive-amber font-bold text-3xl mr-1 ">
+                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
+              </div>*/}
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
             <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
@@ -146,7 +154,7 @@ export default function CalendarPage() {
                   >
                     <div
                       className={`self-start justify-left flex flex-col items-left gap-[5%] text-[10px] sm:text-[10px] md:text-[16px]
-                        ${currentMonth === todayMonth && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
+                        ${currentDate.getFullYear() === today.getFullYear() && currentDate.getMonth() === today.getMonth() && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
@@ -186,7 +194,7 @@ export default function CalendarPage() {
       {popupDay && (
         <div className="fixed inset-0 flex items-center justify-center ">
           <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] overflow-auto text-center border-2 border-amber-700">
-            <h2 className="text-lg font-bold mb-2">{new Date(year, currentMonth).toLocaleDateString("en-CA", { month: "long" })} {popupDay}</h2>
+            <h2 className="text-lg font-bold mb-2">{currentDate.toLocaleDateString("en-CA", { month: "long", year: "numeric" })} {popupDay}</h2>
             <Card className="max-h-96 overflow-y-auto mx-auto w-full md:w-1/2 lg:w-1/3">
               <CardContent className="flex flex-col gap-3">
                 {popupEvents.length > 0 ? (
@@ -212,7 +220,7 @@ export default function CalendarPage() {
                                       onClick={async (clickEvent) => {
                                         clickEvent.stopPropagation();
                                         await deleteEvent(e.id);
-                                        const result = await fetchMonthlyEvents(year, currentMonth);
+                                        const result = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
                                         if (!result.error) setEvents(result.data);
                                         setPopupEvents(prev => prev.filter(event => event.id !== e.id));
                                         if (selectedEvent?.id === e.id) setSelectedEvent(null);
@@ -293,7 +301,7 @@ export default function CalendarPage() {
                                       await deleteTag(tag.id);
                                       const tagResult = await fetchTags();
                                       if (!tagResult.error) setTags(tagResult.data);
-                                      const eventResult = await fetchMonthlyEvents(year, currentMonth);
+                                      const eventResult = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
                                         if (!eventResult.error) setEvents(eventResult.data);
                                     }}
                                   >
@@ -329,7 +337,7 @@ export default function CalendarPage() {
                           setPopupEvents(prev => [...prev, event]);
                           setEvents(prev => [...prev, event]);
                         }}
-                        startDate={`${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
+                        startDate={`${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
                       />
                     )}
               </div>
