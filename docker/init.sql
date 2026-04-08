@@ -85,6 +85,39 @@ CREATE TABLE sublets (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Subletters
+CREATE TABLE subletters (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  primary_tenant_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  subletter_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  full_name TEXT NOT NULL,
+  email TEXT,
+  invite_code TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Move-out checklists
+CREATE TABLE move_out_checklists (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  subletter_id UUID NOT NULL REFERENCES subletters(id) ON DELETE CASCADE,
+  release_date DATE,
+  created_by UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Move-out checklist tasks
+CREATE TABLE move_out_tasks (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  checklist_id UUID NOT NULL REFERENCES move_out_checklists(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  assigned_to UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  due_date DATE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- Seed data
 INSERT INTO groups (id, name, invite_code) VALUES
   ('a1b2c3d4-0000-0000-0000-000000000001', 'Apartment 4B', 'HIVE-DEMO-01');
@@ -119,3 +152,13 @@ INSERT INTO sublets (group_id, posted_by, title, description, price, available_f
 ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Room near campus', 'Furnished room with shared kitchen and laundry.', 650.00, CURRENT_DATE, CURRENT_DATE + 90, ARRAY['/placeholder1.jpg','/placeholder2.jpg']),
 ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Downtown apartment sublet', '1 bedroom apartment close to transit.', 900.00, CURRENT_DATE + 7, CURRENT_DATE + 120, ARRAY['/placeholder3.jpg']),
 ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 'Cozy basement suite', 'Private entrance, includes utilities and wifi.', 700.00, CURRENT_DATE + 3, CURRENT_DATE + 60, ARRAY['/placeholder4.jpg']);
+
+INSERT INTO subletters (group_id, primary_tenant_id, subletter_id, full_name, email, invite_code, status) VALUES
+('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Bob Smith', 'bob@example.com', 'SUBLET-BOB-01', 'active');
+
+INSERT INTO move_out_checklists (id, subletter_id, release_date, created_by) VALUES
+('f1f2f3f4-0000-0000-0000-000000000001', (SELECT id FROM subletters WHERE invite_code = 'SUBLET-BOB-01'), CURRENT_DATE + 30, 'd1e2f3a4-0000-0000-0000-000000000001');
+
+INSERT INTO move_out_tasks (checklist_id, title, assigned_to, due_date, status) VALUES
+('f1f2f3f4-0000-0000-0000-000000000001', 'Return keys', 'd1e2f3a4-0000-0000-0000-000000000002', CURRENT_DATE + 20, 'pending'),
+('f1f2f3f4-0000-0000-0000-000000000001', 'Clean bedroom', 'd1e2f3a4-0000-0000-0000-000000000002', CURRENT_DATE + 22, 'completed');
