@@ -22,7 +22,7 @@ export async function sendEmail({ to, subject, html }) {
   }
 
   return await resend.emails.send({
-    from: "Hive <onboarding@resend.dev>", // or whatever your repo uses
+    from: process.env.RESEND_FROM_EMAIL || "Hive <onboarding@resend.dev>",
     to,
     subject,
     html,
