@@ -7,6 +7,7 @@ export const ROUTES = {
   GROUP: "/group",
   SETTINGS: "/settings",
   PROFILE: "/profile",
+  SUBLET: "/sublet",
 };
 
 export const ROLES = {
