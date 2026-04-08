@@ -42,10 +42,16 @@ const formData = new FormData(e.target);
   let endDate = e.target.end_date.value;
   let startTime = e.target.start_time.value;
   let endTime = e.target.end_time.value;
+  let recurrence = e.target.recurrence.value;
   formData.delete("sharedWith");
   sharedWithArray.forEach(id => formData.append("sharedWith", id));
   if (new Date(endDate) < new Date(startDate)) {
     setError("End date cannot be before start date");
+    setIsLoading(false);
+    return;
+  }
+  if(new Date(endDate).getTime() !== new Date(startDate).getTime() && recurrence === "Daily") {
+    setError("Multi-day events cannot repeat daily");
     setIsLoading(false);
     return;
   }
@@ -76,7 +82,10 @@ const formData = new FormData(e.target);
         if (onEventAdded) onEventAdded(result.event);
     }
     return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (isOpen) setError(""); 
+      }}>
       <DialogTrigger asChild>
         <Button className="bg-hive-honey text-white hover:bg-hive-amber mt-4">
           <Plus className="mr-2 h-4 w-4" />

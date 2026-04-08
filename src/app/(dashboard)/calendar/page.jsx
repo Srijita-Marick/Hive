@@ -194,7 +194,7 @@ export default function CalendarPage() {
       {popupDay && (
         <div className="fixed inset-0 flex items-center justify-center ">
           <div className="bg-white p-6 rounded shadow-lg w-full h-7/8 max-h-[90vh] overflow-auto text-center border-2 border-amber-700">
-            <h2 className="text-lg font-bold mb-2">{currentDate.toLocaleDateString("en-CA", { month: "long", year: "numeric" })} {popupDay}</h2>
+            <h2 className="text-lg font-bold mb-2">{currentDate.toLocaleDateString("en-CA", { month: "long" })} {popupDay}, {currentDate.toLocaleDateString("en-CA", {year: "numeric" })}</h2>
             <Card className="max-h-96 overflow-y-auto mx-auto w-full md:w-1/2 lg:w-1/3">
               <CardContent className="flex flex-col gap-3">
                 {popupEvents.length > 0 ? (
