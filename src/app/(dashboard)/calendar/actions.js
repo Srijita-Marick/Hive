@@ -9,6 +9,12 @@ export async function getUser(){
   if (auth.error) return auth;
   return auth.user.id;
 }
+export async function haveGroup(){
+       const auth = await requireGroupMember(); // calls the existing function
+
+   if (auth.error) return false; 
+  return !!auth; 
+}
 
 export async function fetchUsers(){
     const auth = await getAuthenticatedUser();

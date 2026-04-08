@@ -1,17 +1,19 @@
 "use client"
+import Link from "next/link";
+import { Calendar } from "lucide-react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { fetchTags, getUser, fetchUsers, deleteTag, fetchMonthlyEvents, deleteEvent} from "@/app/(dashboard)/calendar/actions";
+import { fetchTags, getUser, haveGroup, fetchUsers, deleteTag, fetchMonthlyEvents, deleteEvent} from "@/app/(dashboard)/calendar/actions";
 import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { EventForm } from "@/components/calendar/event-form";
 import { EventDetails } from "@/components/calendar/event-details";
+import { ROUTES } from "@/lib/constants";
 import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
-  const now = new Date();
   const [tags, setTags] = useState([]);
   const [events, setEvents] = useState([])
   const [users, setUsers] = useState([]);
@@ -19,24 +21,33 @@ export default function CalendarPage() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const today = new Date();
   const[currentDate, setCurrentDate] = useState(new Date());
+  const [hasGroup, setHasGroup] = useState(false)
   let currentDay = currentDate.getDate();
   let findFirst =  new Date();
+  useEffect(() => {
+  async function newUser() {
+    const group = await haveGroup();
+    setHasGroup(group);
+  }
+  newUser();
+}, []); 
   async function loadTags() {
     const tagsResult = await fetchTags();
     if (!tagsResult.error) setTags(tagsResult.data);
   }
   useEffect(() => {
-  async function getData() {
-    await loadTags();
-    const id = await getUser();   // fetch user ID from server function
-    setUserId(id);
-    const usersResult = await fetchUsers();
-    if (!usersResult.error) setUsers(usersResult.data);
-    const eventResult = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
-    if (!eventResult.error) setEvents(eventResult.data);
-  }
+    if (!hasGroup) return;
+    async function getData() {
+      await loadTags();
+      const id = await getUser();   // fetch user ID from server function
+      setUserId(id);
+      const usersResult = await fetchUsers();
+      if (!usersResult.error) setUsers(usersResult.data);
+      const eventResult = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
+      if (!eventResult.error) setEvents(eventResult.data);
+      }
   getData();
-}, [currentDate]);
+}, [hasGroup, currentDate]);
   const eventDictionary = groupEventsByDay(events, currentDate.getMonth(), currentDate.getFullYear());
   const allDays = (() => {
     const newDays = []
@@ -85,6 +96,27 @@ export default function CalendarPage() {
       document.body.style.overflow = "auto";
     };
 }, [popupDay]);
+
+  if(!hasGroup){
+     return (
+      <PageWrapper title="Calendar">
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+            <Calendar className="h-12 w-12 text-hive-slate" />
+            <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
+            <p className="text-sm text-hive-slate">
+              Join a group to start adding events and view calendar
+            </p>
+            <Link href={ROUTES.GROUP}>
+              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                Set up your group
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </PageWrapper>
+    );
+  }
   return (
     <PageWrapper title="Calendar">
         <div className="text-hive-amber font-bold text-4xl mb-2">
@@ -94,9 +126,9 @@ export default function CalendarPage() {
         {( 
           <>
             <div className="text-4xl gap-4 pb-2 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-between items-center p-1 bg-hive-amber">
-              {/*<div className="text-hive-amber font-bold text-3xl ml-1 ">
+              <div className="text-hive-amber font-bold text-3xl ml-1 ">
                 {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
-              </div>*/}
+              </div>
               
               <div className="text-4xl gap-4 pb-2 text-white w-full  border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
                   <ArrowBigLeft size={35} className="mr-2" onClick={
@@ -107,9 +139,9 @@ export default function CalendarPage() {
                     () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
                    />
               </div>
-              {/*<div className="text-hive-amber font-bold text-3xl mr-1 ">
+              <div className="text-hive-amber font-bold text-3xl mr-1 ">
                 {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
-              </div>*/}
+              </div>
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
             <div className="w-full h-full border-2 border-t-0 border-hive-amber flex justify-center items-center p-1 bg-yellow-300 text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
