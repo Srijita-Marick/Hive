@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ChatForm } from "@/components/chat/chat-form";
 import Link from "next/link";
+import { sendMessage } from "@/app/(dashboard)/chat/action";
 
 export default async function ChatPage({ searchParams }) {
   const supabase = await createSupabaseServer();
@@ -86,11 +87,12 @@ export default async function ChatPage({ searchParams }) {
                         );
                       })
                     ) : (
-                      <p className="text-sm text-hive-slate">No messages yet. Say hello!</p>
+                      <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted. Do not share sensitive date.</p>
                     )}
                   </div>
 
-                  <form className="flex gap-2 mt-auto">
+                  <form action={sendMessage} className="flex gap-2 mt-auto">
+                    <input type="hidden" name="conversationId" value={selectedConversationId} />
                     <input
                       name="message"
                       placeholder={`Message ${selectedConversation.name}...`}
