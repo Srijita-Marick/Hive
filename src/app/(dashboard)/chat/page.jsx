@@ -82,9 +82,9 @@ export default async function ChatPage({ searchParams }) {
                     </p>
                   )}
 
-                  <div className="flex-1 overflow-y-auto space-y-1 mb-3">
+                  <div className="flex-1 overflow-y-auto gap-1 mb-3 flex flex-col-reverse">
                     {messages?.length ? (
-                      messages.map((m) => {
+                      messages.reverse().map((m) => {
                         const isMe = m.sender_id === user.id;
                         const senderName = m.profiles?.full_name || m.profiles?.email || "Unknown";
                         return (
