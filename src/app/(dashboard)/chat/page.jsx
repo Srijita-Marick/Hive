@@ -5,6 +5,14 @@ import { ChatForm } from "@/components/chat/chat-form";
 import Link from "next/link";
 import { sendMessage } from "@/app/(dashboard)/chat/action";
 
+function getConversationName(conversation, participants, currentUserId) {
+  if (conversation.type === "direct") {
+    const other = participants?.find((p) => p.user_id !== currentUserId);
+    return other?.profiles?.full_name || other?.profiles?.email || "Direct Message";
+  }
+  return conversation.name;
+}
+
 export default async function ChatPage({ searchParams }) {
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
@@ -25,20 +33,22 @@ export default async function ChatPage({ searchParams }) {
     .select("*")
     .eq("group_id", profile.group_id);
 
+  const { data: allParticipants } = await supabase
+    .from("conversation_participants")
+    .select("conversation_id, user_id, profiles(full_name, email)")
+    .in("conversation_id", conversations?.map((c) => c.id) || []);
+
   const params = await searchParams;
   const selectedConversationId = params?.conversation ?? conversations?.[0]?.id;
   const selectedConversation = conversations?.find((c) => c.id === selectedConversationId);
- 
+
   const { data: messages } = selectedConversationId ? await supabase
     .from("messages")
     .select("*, profiles(full_name, email)")
     .eq("conversation_id", selectedConversationId)
     .order("created_at", { ascending: true }) : { data: [] };
 
-  const { data: participants } = selectedConversationId ? await supabase
-    .from("conversation_participants")
-    .select("user_id, profiles(full_name, email)")
-    .eq("conversation_id", selectedConversationId) : { data: [] };
+  const participants = allParticipants?.filter((p) => p.conversation_id === selectedConversationId);
 
   return (
     <PageWrapper title="Chat">
@@ -51,19 +61,23 @@ export default async function ChatPage({ searchParams }) {
         <div className="grid gap-4 sm:grid-cols-2 h-[calc(100vh-220px)]">
           <Card className="flex flex-col overflow-hidden">
             <CardContent className="p-4 space-y-1 overflow-y-auto flex-1">
-              {conversations?.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/chat?conversation=${c.id}`}
-                  className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                    selectedConversationId === c.id
-                      ? "bg-hive-honey text-white"
-                      : "text-hive-navy hover:bg-hive-honey/20"
-                  }`}
-                >
-                  {c.name}
-                </Link>
-              ))}
+              {conversations?.map((c) => {
+                const convoParticipants = allParticipants?.filter((p) => p.conversation_id === c.id);
+                const displayName = getConversationName(c, convoParticipants, user.id);
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/chat?conversation=${c.id}`}
+                    className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                      selectedConversationId === c.id
+                        ? "bg-hive-honey text-white"
+                        : "text-hive-navy hover:bg-hive-honey/20"
+                    }`}
+                  >
+                    {displayName}
+                  </Link>
+                );
+              })}
             </CardContent>
           </Card>
 
@@ -73,7 +87,7 @@ export default async function ChatPage({ searchParams }) {
                 <>
                   <div className="border-b pb-2 mb-3">
                     <p className="text-base font-bold text-hive-navy">
-                      {selectedConversation.name}
+                      {getConversationName(selectedConversation, participants, user.id)}
                     </p>
                   </div>
                   {selectedConversation.type === "group" && (
@@ -84,14 +98,14 @@ export default async function ChatPage({ searchParams }) {
 
                   <div className="flex-1 overflow-y-auto gap-1 mb-3 flex flex-col-reverse">
                     {messages?.length ? (
-                      messages.reverse().map((m) => {
+                      [...messages].reverse().map((m) => {
                         const isMe = m.sender_id === user.id;
                         const senderName = m.profiles?.full_name || m.profiles?.email || "Unknown";
                         return (
                           <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             {!isMe && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
                             <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
-                              isMe ? "bg-hive-slate text-white" : "bg-hive-cream text-hive-navy"
+                              isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
                             }`}>
                               {m.content}
                             </div>
@@ -99,7 +113,7 @@ export default async function ChatPage({ searchParams }) {
                         );
                       })
                     ) : (
-                      <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted. Do not share sensitive date.</p>
+                      <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted. Do not share sensitive data.</p>
                     )}
                   </div>
 
@@ -107,7 +121,7 @@ export default async function ChatPage({ searchParams }) {
                     <input type="hidden" name="conversationId" value={selectedConversationId} />
                     <input
                       name="message"
-                      placeholder={`Message ${selectedConversation.name}...`}
+                      placeholder={`Message ${getConversationName(selectedConversation, participants, user.id)}...`}
                       className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-hive-honey"
                     />
                     <button
@@ -127,4 +141,5 @@ export default async function ChatPage({ searchParams }) {
         </div>
       </div>
     </PageWrapper>
-    );}
+  );
+}

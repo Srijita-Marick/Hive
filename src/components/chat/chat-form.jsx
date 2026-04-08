@@ -30,11 +30,10 @@ export function ChatForm({ members, currentUserId }) {
     const formData = new FormData(e.target);
     formData.append("members", JSON.stringify(selectedMembers));
 
-    // If DM, set the name automatically to the other person's name
     if (isDM) {
-      const dmMember = members.find((m) => m.user_id === selectedMembers[0]);
-      const dmName = dmMember?.profiles?.full_name || dmMember?.profiles?.email || "Unknown";
-      formData.set("name", dmName);
+      //const dmMember = members.find((m) => m.user_id === selectedMembers[0]);
+      //const dmName = dmMember?.profiles?.full_name || dmMember?.profiles?.email || "Unknown";
+      //formData.set("name", dmName);
       formData.set("type", "direct");
     } else {
       formData.set("type", "group");

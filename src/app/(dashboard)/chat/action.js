@@ -56,7 +56,7 @@ export async function createChat(formData) {
 
   const { data: conversation, error: convError } = await auth.supabase
     .from("conversations")
-    .insert({ name, type, group_id: profile.group_id })
+    .insert({ name: type === "direct" ? null : name, type, group_id: profile.group_id })
     .select()
     .single();
 
