@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +8,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus } from "lucide-react";
 import { createChat } from "@/app/(dashboard)/chat/action";
 
-
 export function ChatForm({ members, currentUserId }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState([]);
 
+  const isDM = selectedMembers.length === 1;
 
   function toggleMember(userId) {
     setSelectedMembers((prev) =>
@@ -23,31 +22,36 @@ export function ChatForm({ members, currentUserId }) {
     );
   }
 
-
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
-
     const formData = new FormData(e.target);
     formData.append("members", JSON.stringify(selectedMembers));
+
+    // If DM, set the name automatically to the other person's name
+    if (isDM) {
+      const dmMember = members.find((m) => m.user_id === selectedMembers[0]);
+      const dmName = dmMember?.profiles?.full_name || dmMember?.profiles?.email || "Unknown";
+      formData.set("name", dmName);
+      formData.set("type", "direct");
+    } else {
+      formData.set("type", "group");
+    }
+
     const result = await createChat(formData);
 
-
     setIsLoading(false);
-
 
     if (result.error) {
       setError(result.error);
       return;
     }
 
-
     setOpen(false);
     setSelectedMembers([]);
   }
-
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -59,7 +63,9 @@ export function ChatForm({ members, currentUserId }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-serif text-hive-navy">Create Chat</DialogTitle>
+          <DialogTitle className="font-serif text-hive-navy">
+            {isDM ? "New Direct Message" : "Create Group Chat"}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -67,12 +73,9 @@ export function ChatForm({ members, currentUserId }) {
               {error}
             </div>
           )}
+
           <div className="space-y-2">
-            <Label htmlFor="name">Chat Name</Label>
-            <Input id="name" name="name" placeholder="e.g. Upstairs Roomies" required />
-          </div>
-          <div className="space-y-2">
-            <Label>Add Members</Label>
+            <Label>Select Members</Label>
             <div className="space-y-1">
               {members?.filter((m) => m.user_id !== currentUserId).map((m) => {
                 const name = m.profiles?.full_name || m.profiles?.email || "Unknown";
@@ -93,8 +96,21 @@ export function ChatForm({ members, currentUserId }) {
               })}
             </div>
           </div>
-          <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
-            {isLoading ? "Creating..." : "Create Chat"}
+
+          {/* Only show name input for group chats */}
+          {!isDM && selectedMembers.length > 1 && (
+            <div className="space-y-2">
+              <Label htmlFor="name">Group Chat Name</Label>
+              <Input id="name" name="name" placeholder="e.g. Upstairs Roomies" required />
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isLoading || selectedMembers.length === 0}
+            className="w-full bg-hive-honey text-white hover:bg-hive-amber"
+          >
+            {isLoading ? "Creating..." : isDM ? "Start DM" : "Create Group Chat"}
           </Button>
         </form>
       </DialogContent>
