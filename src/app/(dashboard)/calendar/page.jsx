@@ -229,8 +229,20 @@ export default function CalendarPage() {
 
                                       {(e.start_time || e.end_time) && (
                                         <>
-                                          {e.start_time && <div>Start Time: {e.start_time}</div>}
-                                          {e.end_time && <div>End Time: {e.end_time}</div>}
+                                          {e.start_time && 
+                                            <div> Start Time:{" "}
+                                              {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                              })}
+                                            </div>}
+                                          {e.end_time && 
+                                            <div> End Time:{" "}
+                                              {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                              })}
+                                            </div>}
                                         </>
                                       )}
                                       {!e.start_time && !e.end_time && <div>Time: All Day</div>}
