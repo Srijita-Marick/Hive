@@ -42,7 +42,7 @@ export function groupEventsByDay(events, month, year) {
   events.forEach(event => {
     const days = eventOccurrences(event, month, year);
     const duration = new Date(event.end_date).getTime() - new Date(event.start_date).getTime();
-    console.log("dur", duration);
+  
     days.forEach(day => {
       const dayKey = day.toISOString().split("T")[0];
       const occurrenceEvent = { ...event };

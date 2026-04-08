@@ -22,7 +22,6 @@ export default function CalendarPage() {
   const today = new Date();
   const[currentDate, setCurrentDate] = useState(new Date());
   const [hasGroup, setHasGroup] = useState(false)
-  let currentDay = currentDate.getDate();
   let findFirst =  new Date();
   useEffect(() => {
   async function newUser() {
@@ -119,28 +118,28 @@ export default function CalendarPage() {
   }
   return (
     <PageWrapper title="Calendar">
-        <div className="text-hive-amber font-bold text-4xl mb-2">
-                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
-        </div>
        <div className="mb-4 flex flex-col items-center text-center">
         {( 
           <>
-            <div className="text-4xl gap-4 pb-2 text-white w-full max-w-5xl border-5 border-b-2 border-amber-700 flex justify-between items-center p-1 bg-hive-amber">
-              <div className="text-hive-amber font-bold text-3xl ml-1 ">
-                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
+           <div className="relative w-full max-w-5xl mx-auto text-white text-2xl md:text-4xl bg-hive-amber border-amber-700 border-4 border-b-2 flex items-center justify-between p-1 pt-2 pb-2">
+              <div className="w-12 md:w-16" /> 
+              <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-4">
+                <ArrowBigLeft
+                  className="w-6 h-6 md:w-[35px] md:h-[35px]"
+                  onClick={() =>
+                    setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
+                  }
+                />
+                <span>{currentDate.toLocaleDateString("en-CA", { month: "long" })}</span>
+                <ArrowBigRight
+                  className="w-6 h-6 md:w-[35px] md:h-[35px]"
+                  onClick={() =>
+                    setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
+                  }
+                />
               </div>
-              
-              <div className="text-4xl gap-4 pb-2 text-white w-full  border-amber-700 flex justify-center items-center p-1 bg-hive-amber">
-                  <ArrowBigLeft size={35} className="mr-2" onClick={
-                    () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
-                   />
-                  {currentDate.toLocaleDateString("en-CA", { month: "long"})}
-                  <ArrowBigRight size={35} className="ml-2" onClick={
-                    () => setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
-                   />
-              </div>
-              <div className="text-hive-amber font-bold text-3xl mr-1 ">
-                {currentDate.toLocaleDateString("en-CA", { year: "numeric"})}
+              <div className="text-hive-white font-bold text-base md:text-3xl mr-1">
+                {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
               </div>
             </div>
             <div className="grid grid-cols-7 border-2 border-amber-700  w-full max-w-5xl mx-auto  overflow-x-auto">
@@ -186,7 +185,7 @@ export default function CalendarPage() {
                   >
                     <div
                       className={`self-start justify-left flex flex-col items-left gap-[5%] text-[10px] sm:text-[10px] md:text-[16px]
-                        ${currentDate.getFullYear() === today.getFullYear() && currentDate.getMonth() === today.getMonth() && day === currentDay ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
+                        ${currentDate.getFullYear() === today.getFullYear() && currentDate.getMonth() === today.getMonth() && day === today.getDate() ? "w-6 h-6 bg-yellow-300 p-0.5 text-amber-800 font-bold" : "bg-transparent"} 
                         rounded-full`}
                     >
                       {day}
