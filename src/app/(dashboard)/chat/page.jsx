@@ -35,6 +35,11 @@ export default async function ChatPage({ searchParams }) {
     .eq("conversation_id", selectedConversationId)
     .order("created_at", { ascending: true }) : { data: [] };
 
+  const { data: participants } = selectedConversationId ? await supabase
+    .from("conversation_participants")
+    .select("user_id, profiles(full_name, email)")
+    .eq("conversation_id", selectedConversationId) : { data: [] };
+
   return (
     <PageWrapper title="Chat">
       <div className="space-y-6">
@@ -66,11 +71,18 @@ export default async function ChatPage({ searchParams }) {
             <CardContent className="p-4 flex flex-col h-full overflow-hidden">
               {selectedConversation ? (
                 <>
-                  <p className="text-sm font-medium text-hive-navy border-b pb-2 mb-3">
-                    {selectedConversation.name}
-                  </p>
+                  <div className="border-b pb-2 mb-3">
+                    <p className="text-base font-bold text-hive-navy">
+                      {selectedConversation.name}
+                    </p>
+                  </div>
+                  {selectedConversation.type === "group" && (
+                    <p className="text-xs text-hive-slate mb-3">
+                      {participants?.map((p) => p.profiles?.full_name || p.profiles?.email).join(", ")}
+                    </p>
+                  )}
 
-                  <div className="flex-1 overflow-y-auto space-y-3 mb-3">
+                  <div className="flex-1 overflow-y-auto space-y-1 mb-3">
                     {messages?.length ? (
                       messages.map((m) => {
                         const isMe = m.sender_id === user.id;
