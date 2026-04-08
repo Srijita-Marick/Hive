@@ -93,7 +93,7 @@ if (sharedWith.includes("all")) {
 
   revalidatePath("/calendar");
   revalidatePath("/home");
-  return { success: true };
+  return { success: true, event };
 }
 
 export async function fetchVisibleTo(event_id){

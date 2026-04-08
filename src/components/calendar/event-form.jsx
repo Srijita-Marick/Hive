@@ -51,7 +51,7 @@ const formData = new FormData(e.target);
         }
         setOpen(false);
 
-        if (onEventAdded) onEventAdded();
+        if (onEventAdded) onEventAdded(result.event);
     }
     return (
     <Dialog open={open} onOpenChange={setOpen}>

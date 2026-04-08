@@ -162,7 +162,7 @@ export default function CalendarPage() {
                             return (
                               <div
                                 key={e.id}
-                                className={`px-1 py-0.5 rounded text-white truncate ${hiddenClass} sm:text-[7px] md:text-[14px]`}
+                                className={`px-1 py-0.5 rounded text-white truncate justify-center items-center ${hiddenClass} sm:text-[7px] md:text-[14px]`}
                                 style={{ backgroundColor: tag ? tag.colour : "hive-honey" }}
                               >
                                 {e.name}
@@ -287,9 +287,10 @@ export default function CalendarPage() {
                         tags={tags}
                         users={users}
                         userId={userId}
-                        onEventAdded={async () => {
-                          const result = await fetchMonthlyEvents(year, currentMonth);
-                          if (!result.error) setEvents(result.data);
+                        onEventAdded={async (event) => {
+                          if (!event) return;
+                          setPopupEvents(prev => [...prev, event]);
+                          setEvents(prev => [...prev, event]);
                         }}
                         startDate={`${year}-${String(currentMonth + 1).padStart(2, "0")}-${String(popupDay).padStart(2, "0")}`}
                       />
