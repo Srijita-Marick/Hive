@@ -39,9 +39,22 @@ const formData = new FormData(e.target);
   } else {
     sharedWithArray = [...selectedUsers, userId];;
   }
-
+  let endDate = e.target.end_date;
+  let startTime = e.target.start_time.value;
+  let endTime = e.target.end_time.value;
   formData.delete("sharedWith");
   sharedWithArray.forEach(id => formData.append("sharedWith", id));
+  if (new Date(endDate) <= new Date(startDate)) {
+    setError("End date cannot be before start date");
+    setIsLoading(false);
+    return;
+  }
+  if (startDate === endDate && startTime && endTime && endTime <= startTime) {
+    setError("End time must be after start time");
+    setIsLoading(false);
+    return;
+  }
+  
   const result = await createEvent(formData);
         setIsLoading(false);
 
