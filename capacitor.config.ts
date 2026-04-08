@@ -1,12 +1,14 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+const devUrl = process.env.CAP_DEV_URL;
+
 const config: CapacitorConfig = {
   appId: 'com.hive.roommates',
   appName: 'Hive',
-  webDir: 'out',
+  webDir: '.next',
   server: {
-    url: 'https://hive-roomies.com',
-    cleartext: true,
+    url: devUrl || 'https://hive-roomies.com',
+    cleartext: !!devUrl,
   },
   ios: {
     contentInset: 'never',
