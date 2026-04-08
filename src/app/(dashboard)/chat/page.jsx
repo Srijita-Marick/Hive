@@ -30,8 +30,9 @@ export default async function ChatPage({ searchParams }) {
 
   const { data: conversations } = await supabase
     .from("conversations")
-    .select("*")
-    .eq("group_id", profile.group_id);
+    .select("*, conversation_participants!inner(user_id)")
+    .eq("group_id", profile.group_id)
+    .eq("conversation_participants.user_id", user.id);
 
   const { data: allParticipants } = await supabase
     .from("conversation_participants")
