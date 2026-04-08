@@ -15,6 +15,14 @@ export async function createSublet(formData) {
   const price = Number(formData.get("price"));
   const availableFrom = formData.get("availableFrom") || null;
   const availableTo = formData.get("availableTo") || null;
+  const imageUrlsRaw = formData.get("imageUrls")?.toString() || "[]";
+
+  let imageUrls = [];
+  try {
+    imageUrls = JSON.parse(imageUrlsRaw);
+  } catch {
+    imageUrls = [];
+  }
 
   if (!title) {
     throw new Error("Title is required");
@@ -34,15 +42,15 @@ export async function createSublet(formData) {
       price,
       available_from: availableFrom,
       available_to: availableTo,
-      image_urls: [],
+      image_urls: imageUrls,
     })
     .select();
-
-  console.log("INSERT RESULT:", { data, error });
 
   if (error) {
     throw new Error(`Insert error: ${error.message}`);
   }
+
+  console.log("INSERT RESULT:", { data, error });
 
   revalidatePath("/sublet");
   revalidatePath("/home");
