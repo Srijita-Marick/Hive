@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { getAgreementData, signAgreement } from "./actions";
 import { AGREEMENT_SECTIONS } from "@/lib/agreement-sections";
-import { Download } from "lucide-react";
+import { AddRuleForm } from "@/components/agreement/add-rule-form";
+import { PrintButton } from "@/components/agreement/print-button";
 
 export default async function RoommateAgreementPage({ searchParams }) {
   const { section = "tenants" } = await searchParams;
@@ -45,39 +45,12 @@ export default async function RoommateAgreementPage({ searchParams }) {
       <div className="space-y-4">
 
         {/* Top bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-
-          {/* Mobile: native select submits GET form to change ?section= */}
-          <form method="GET" className="sm:hidden">
-            <select
-              name="section"
-              defaultValue={activeSection}
-              onChange="this.form.submit()"
-              className="w-full border border-border rounded-lg px-4 py-2.5 bg-white text-sm text-hive-navy font-medium outline-none focus:border-hive-honey"
-            >
-              {AGREEMENT_SECTIONS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </form>
-
-          {/* Download / Print */}
-          <div className="sm:ml-auto">
-            <a
-              href="/roommate-agreement/print"
-              target="_blank"
-              className="inline-flex items-center gap-2 bg-hive-honey hover:bg-hive-amber text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <Download size={15} />
-              Download / Print PDF
-            </a>
-          </div>
+        <div className="flex justify-end">
+          <PrintButton />
         </div>
 
-        {/* Desktop tab bar */}
-        <div className="hidden sm:flex border-b border-border overflow-x-auto">
+        {/* Tab bar */}
+        <div className="flex border-b border-border overflow-x-auto">
           {AGREEMENT_SECTIONS.map((s) => (
             <Link
               key={s.id}
@@ -135,6 +108,9 @@ export default async function RoommateAgreementPage({ searchParams }) {
                   </div>
                 ))
               )}
+              <div className="pt-2">
+                <AddRuleForm groupId={groupId} section={activeSection} />
+              </div>
             </div>
           )}
         </div>
@@ -148,7 +124,6 @@ export default async function RoommateAgreementPage({ searchParams }) {
             By signing with your full legal name, you agree to the terms of
             this roommate agreement.
           </p>
-
           <div>
             {members.map((m) => {
               const sig = signatureMap[m.id];
