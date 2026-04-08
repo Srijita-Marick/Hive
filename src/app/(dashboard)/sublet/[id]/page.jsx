@@ -4,18 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export default async function SubletDetailsPage({ params }) {
+  const { id } = await params;
   const supabase = await createSupabaseServer();
 
   const { data: sublet, error } = await supabase
     .from("sublets")
-    .select(`
-      *,
-      profiles!sublets_posted_by_fkey (
-        full_name,
-        email
-      )
-    `)
-    .eq("id", params.id)
+    .select("*")
+    .eq("id", id)
     .single();
 
   if (error || !sublet) {
