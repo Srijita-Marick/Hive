@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { deleteSublet } from "../actions";
 import DeleteButton from "./delete-button";
+import ImageCarousel from "./image-carousel";
 
 export default async function SubletDetailsPage({ params }) {
   const { id } = await params;
@@ -20,6 +22,8 @@ export default async function SubletDetailsPage({ params }) {
     .select("*")
     .eq("id", id)
     .single();
+
+  console.log("DETAIL SUBLET:", sublet, error);
 
   if (error || !sublet) {
     notFound();
@@ -36,20 +40,21 @@ export default async function SubletDetailsPage({ params }) {
   return (
     <PageWrapper title="Sublet Details">
       <div className="mx-auto max-w-4xl space-y-6">
+        <div>
+          <Link href="/sublet">
+            <Button variant="outline" className="flex items-center gap-2">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Listings
+            </Button>
+          </Link>
+        </div>
+
         <Card className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
           <CardContent className="space-y-6 p-6">
-            {sublet.image_urls?.length > 0 && (
-              <div className="grid gap-4 md:grid-cols-2">
-                {sublet.image_urls.map((url, index) => (
-                  <img
-                    key={index}
-                    src={url}
-                    alt={`${sublet.title} ${index + 1}`}
-                    className="h-72 w-full rounded-xl object-cover"
-                  />
-                ))}
-              </div>
-            )}
+            <ImageCarousel
+              images={sublet.image_urls || []}
+              title={sublet.title}
+            />
 
             <div className="space-y-2">
               <h1 className="text-3xl font-bold text-hive-navy">
