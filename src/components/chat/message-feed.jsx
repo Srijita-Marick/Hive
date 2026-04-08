@@ -14,6 +14,10 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
   );
 
   useEffect(() => {
+    setMessages(initialMessages || []);
+  }, [conversationId]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
@@ -63,12 +67,14 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
 
       <div className="flex-1 overflow-y-auto mb-3 space-y-3">
         {messages?.length ? (
-          messages.map((m) => {
+          messages.map((m, index) => {
             const isMe = m.sender_id === currentUserId;
+            const prevMessage = messages[index - 1];
+            const showName = !isMe && m.sender_id !== prevMessage?.sender_id;
             const senderName = m.profiles?.full_name || m.profiles?.email || "Unknown";
             return (
               <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                {!isMe && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
+                {showName && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
                 <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
                   isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
                 }`}>
