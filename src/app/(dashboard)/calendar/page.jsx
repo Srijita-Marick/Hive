@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { fetchTags, getUser, fetchUsers, deleteTag, fetchMonthlyEvents} from "@/app/(dashboard)/calendar/actions";
+import { fetchTags, getUser, fetchUsers, deleteTag, fetchMonthlyEvents, deleteEvent} from "@/app/(dashboard)/calendar/actions";
 import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { EventForm } from "@/components/calendar/event-form";
@@ -195,27 +195,47 @@ export default function CalendarPage() {
                             {popupEvents.map(e => {
                               const tag = tags.find(t => t.id === e.tag_id); 
                               return (
-                                <Card
+                               <Card
                                   key={e.id}
-                                  className="px-2 py-1 rounded-2xl text-white truncate  text-center  "
+                                  className="px-2 py-1 rounded-2xl text-white truncate text-center relative"
                                   style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
-                                  onClick={() => { setSelectedEvent(e)}}
+                                  onClick={() => setSelectedEvent(e)}
                                 >
-                                <CardContent>
-                                  <div className="font-semibold text-base text-center " > {e.name}</div>
-                                  <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
-                                        <div>Start Date: {e.start_date}</div>
-                                        <div>End Date: {e.end_date}</div>
+                                  <CardContent>
+                                    {/* Name centered horizontally */}
+                                    <div className="text-center font-semibold text-base">
+                                      {e.name}
+                                    </div>
 
-                                        {(e.start_time || e.end_time) && (
-                                          <>
-                                            {e.start_time && <div>Start Time: {e.start_time}</div>}
-                                            {e.end_time && <div>End Time: {e.end_time}</div>}
-                                          </>
-                                        )}
-                                        {!e.start_time && !e.end_time && <div>Time: All Day</div>}
-                                  </div>
-                                </CardContent>
+                                    {/* Trash button absolutely positioned on the right, vertically centered */}
+                                    <button
+                                      className="absolute right-2 top-1/2 transform -translate-y-1/2 hover:text-hive-danger font-extrabold"
+                                      onClick={async (clickEvent) => {
+                                        clickEvent.stopPropagation();
+                                        await deleteEvent(e.id);
+                                        const result = await fetchMonthlyEvents(year, currentMonth);
+                                        if (!result.error) setEvents(result.data);
+                                        setPopupEvents(prev => prev.filter(event => event.id !== e.id));
+                                        if (selectedEvent?.id === e.id) setSelectedEvent(null);
+                                      }}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+
+                                    {/* Event details */}
+                                    <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
+                                      <div>Start Date: {e.start_date}</div>
+                                      <div>End Date: {e.end_date}</div>
+
+                                      {(e.start_time || e.end_time) && (
+                                        <>
+                                          {e.start_time && <div>Start Time: {e.start_time}</div>}
+                                          {e.end_time && <div>End Time: {e.end_time}</div>}
+                                        </>
+                                      )}
+                                      {!e.start_time && !e.end_time && <div>Time: All Day</div>}
+                                    </div>
+                                  </CardContent>
                                 </Card>
                               );
                             })}
