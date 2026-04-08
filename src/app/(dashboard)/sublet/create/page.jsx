@@ -1,6 +1,6 @@
 import { createSublet } from "../actions";
 import { PageWrapper } from "@/components/layout/page-wrapper";
-import SubletCreateForm from "@/components/sublet/sublet-create-form";
+import SubletCreateForm from "../sublet-create-form";
 
 export default function CreateSubletPage() {
   return (
