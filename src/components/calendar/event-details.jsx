@@ -60,13 +60,19 @@ export function EventDetails({ tags = [], event, onDelete, onClose  }) {
             <Label htmlFor="end_date">End Date</Label>
             <Input id="end_date" name="end_date" type="date" defaultValue={event.end_date} readOnly />
           </div>
-          <div className="flex flex-wrap gap-6 mt-4 w-full">
+          <div className="flex flex-col sm:flex-row gap-4 mt-4 w-full">
             <div className="flex-1 space-y-2">
               <Label htmlFor="tag_id">Tag</Label>
-              <Input name="tag_id" required className="w-full" readOnly defaultValue={eventTag.name}>
-              </Input>
+              <div className="relative">
+                <div
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full"
+                  style={{ backgroundColor: eventTag.colour }}
+                />
+                <Input name="tag_id" required className="pl-8 w-full" readOnly defaultValue={eventTag.name}>
+                </Input>
+              </div>
             </div>
-            <div className="flex-0.5 space-y-2">
+            <div className="flex-0.5 sm:w-1/3 space-y-2">
               <Label htmlFor="recurrence">Recurrence</Label>
               <Input name="recurrence" className="w-full" readOnly defaultValue={event?.recurrence || "One time event"}>
               </Input>

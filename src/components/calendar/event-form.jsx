@@ -85,64 +85,68 @@ const formData = new FormData(e.target);
             <Input id="end_date" name="end_date" type="date" defaultValue={startDate} required />
           </div>
           <div className="flex flex-wrap gap-6 mt-4 w-full">
-          <div className="flex-1 space-y-2">
-            <Label htmlFor="tag_id">Tag</Label>
-            <Select name="tag_id" required className="w-full">
-              <SelectTrigger>
-                <SelectValue placeholder="Select a tag" />
-              </SelectTrigger>
-              <SelectContent>
-                {tags.map((tag) => (
-                  <SelectItem key={tag.id} value={tag.id}>
-                    {tag.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="tag_id">Tag</Label>
+              <Select name="tag_id" required className="w-full">
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a tag" />
+                </SelectTrigger>
+                <SelectContent>
+                  {tags.map((tag) => (
+                    <SelectItem key={tag.id} value={tag.id}>
+                      <div className="flex items-center gap-2">
+                          <div
+                            className="w-3 h-3 rounded-full"
+                            style={{ backgroundColor: tag.colour }}
+                          />
+                          <span>{tag.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-0.5 space-y-2">
+              <Label htmlFor="recurrence">Recurrence</Label>
+              <Select name="recurrence" optional className="w-full">
+                <SelectTrigger>
+                  <SelectValue placeholder="Select recurrence rule" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CALENDAR_RECURRENCES.map((rec) => (
+                    <SelectItem key={rec} value={rec}>
+                      {rec}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <div className="flex-0.5 space-y-2">
-            <Label htmlFor="recurrence">Recurrence</Label>
-            <Select name="recurrence" optional className="w-full">
-              <SelectTrigger>
-                <SelectValue placeholder="Select recurrence rule" />
-              </SelectTrigger>
-              <SelectContent>
-                {CALENDAR_RECURRENCES.map((rec) => (
-                  <SelectItem key={rec} value={rec}>
-                    {rec}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="space-y-2">
+              <Label htmlFor="start_time">Start Time</Label>
+              <Input id="start_time" name="start_time" type="time" />
           </div>
+          <div className="space-y-2">
+              <Label htmlFor="end_time">End Time</Label>
+              <Input id="end_time" name="end_time" type="time"/>
           </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="start_time">Start Time</Label>
-                      <Input id="start_time" name="start_time" type="time" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="end_time">End Time</Label>
-                      <Input id="end_time" name="end_time" type="time"/>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="description">Description (optional)</Label>
-                      <Textarea id="description" name="description" placeholder="Any details..." rows={2} />
-                    </div>
-                    <div className="space-y-2">
+          <div className="space-y-2">
+              <Label htmlFor="description">Description (optional)</Label>
+              <Textarea id="description" name="description" placeholder="Any details..." rows={2} />
+          </div>
+          <div className="space-y-2">
             <Label>Visible to</Label>
-
             <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={shareOption === "all"}
-              onChange={() =>
-                setShareOption(shareOption === "all" ? "specific" : "all")
-              }
-              className="form-radio h-4 w-4 text-blue-600 rounded-full"
-            />
-            Share with All Users
-          </label>
+              <input
+                type="checkbox"
+                checked={shareOption === "all"}
+                onChange={() =>
+                  setShareOption(shareOption === "all" ? "specific" : "all")
+                }
+                className="form-radio h-4 w-4 text-blue-600 rounded-full"
+              />
+              Share with All Users
+            </label>
             {shareOption === "specific" && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {users
