@@ -112,6 +112,18 @@ export default function SubletCreateForm({ createSubletAction }) {
               />
             </div>
 
+            <div>
+              <label className="block text-sm font-medium text-hive-navy">
+               City
+              </label>
+              <input
+                name="city"
+                type="text"
+                placeholder="e.g. Calgary"
+                className="mt-1 w-full rounded-md border border-slate-300 p-2 focus:outline-none focus:ring-2 focus:ring-hive-honey"
+              />
+            </div>
+
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium text-hive-navy">

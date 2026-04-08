@@ -64,6 +64,18 @@ export default async function EditSubletPage({ params }) {
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-hive-navy">
+                    City
+                </label>
+                <input
+                    name="city"
+                    type="text"
+                    defaultValue={sublet.city || ""}
+                    className="mt-1 w-full rounded-md border border-slate-300 p-2"
+                />
+             </div>
+
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-hive-navy">

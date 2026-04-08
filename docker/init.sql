@@ -78,6 +78,7 @@ CREATE TABLE sublets (
   title TEXT NOT NULL,
   description TEXT,
   price NUMERIC(10,2) NOT NULL,
+  city TEXT,
   available_from DATE,
   available_to DATE,
   image_urls TEXT[] DEFAULT '{}',

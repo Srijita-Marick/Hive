@@ -73,6 +73,15 @@ export default async function SubletDetailsPage({ params }) {
 
             <div>
               <h2 className="text-lg font-semibold text-hive-navy">
+                City
+              </h2>
+              <p className="mt-1 text-sm text-hive-slate">
+                {sublet.city || "N/A"}
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-lg font-semibold text-hive-navy">
                 Availability
               </h2>
               <p className="mt-1 text-sm text-hive-slate">

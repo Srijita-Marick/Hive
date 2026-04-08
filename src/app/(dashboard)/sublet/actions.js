@@ -13,6 +13,7 @@ export async function createSublet(formData) {
   const title = formData.get("title")?.toString().trim();
   const description = formData.get("description")?.toString().trim() || null;
   const price = Number(formData.get("price"));
+  const city = formData.get("city")?.toString().trim() || null;
   const availableFrom = formData.get("availableFrom") || null;
   const availableTo = formData.get("availableTo") || null;
   const imageUrlsRaw = formData.get("imageUrls")?.toString() || "[]";
@@ -33,6 +34,7 @@ export async function createSublet(formData) {
     title,
     description,
     price,
+    city,
     available_from: availableFrom,
     available_to: availableTo,
     image_urls: imageUrls,
@@ -56,6 +58,7 @@ export async function updateSublet(subletId, formData) {
   const title = formData.get("title")?.toString().trim();
   const description = formData.get("description")?.toString().trim() || null;
   const price = Number(formData.get("price"));
+  const city = formData.get("city")?.toString().trim() || null;
   const availableFrom = formData.get("availableFrom") || null;
   const availableTo = formData.get("availableTo") || null;
   const imageUrlsRaw = formData.get("imageUrls")?.toString() || "[]";
@@ -76,6 +79,7 @@ export async function updateSublet(subletId, formData) {
       title,
       description,
       price,
+      city,
       available_from: availableFrom,
       available_to: availableTo,
       image_urls: imageUrls,
