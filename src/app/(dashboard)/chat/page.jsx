@@ -62,15 +62,15 @@ export default async function ChatPage({ searchParams }) {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="p-4 flex flex-col gap-4 h-[calc(100vh-200px)]">
+          <Card className="flex flex-col overflow-hidden">
+            <CardContent className="p-4 flex flex-col h-full overflow-hidden">
               {selectedConversation ? (
                 <>
-                  <p className="text-sm font-medium text-hive-navy border-b pb-2">
+                  <p className="text-sm font-medium text-hive-navy border-b pb-2 mb-3">
                     {selectedConversation.name}
                   </p>
 
-                  <div className="flex-1 overflow-y-auto space-y-3">
+                  <div className="flex-1 overflow-y-auto space-y-3 mb-3">
                     {messages?.length ? (
                       messages.map((m) => {
                         const isMe = m.sender_id === user.id;
@@ -79,9 +79,7 @@ export default async function ChatPage({ searchParams }) {
                           <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             {!isMe && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
                             <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
-                              isMe
-                                ? "bg-hive-honey text-white"
-                                : "bg-hive-cream text-hive-navy"
+                              isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
                             }`}>
                               {m.content}
                             </div>
@@ -89,10 +87,23 @@ export default async function ChatPage({ searchParams }) {
                         );
                       })
                     ) : (
-                      <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted, don't send sensitive data.</p>
-                      
+                      <p className="text-sm text-hive-slate">No messages yet. Say hello!</p>
                     )}
                   </div>
+
+                  <form className="flex gap-2 mt-auto">
+                    <input
+                      name="message"
+                      placeholder={`Message ${selectedConversation.name}...`}
+                      className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-hive-honey"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-hive-honey text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-hive-amber transition-colors"
+                    >
+                      Send
+                    </button>
+                  </form>
                 </>
               ) : (
                 <p className="text-sm text-hive-slate">Select a chat to view messages</p>
@@ -103,5 +114,4 @@ export default async function ChatPage({ searchParams }) {
         </div>
       </div>
     </PageWrapper>
-  );
-}
+    );}
