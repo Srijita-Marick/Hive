@@ -60,7 +60,50 @@ export function EventDetails({ tags = [], event, onClose }) {
             <Label htmlFor="end_date">End Date</Label>
             <Input id="end_date" name="end_date" type="date" defaultValue={event.end_date} readOnly />
           </div>
-          
+          <div className="flex flex-wrap gap-6 mt-4 w-full">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="tag_id">Tag</Label>
+              <Select name="tag_id" required className="w-full" disabled>
+                <SelectTrigger>
+                  <SelectValue placeholder={eventTag.name}/>
+                </SelectTrigger>
+                <SelectContent>
+                  {tags.map((tag) => (
+                    <SelectItem key={tag.id} value={tag.id}>
+                      {tag.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-0.5 space-y-2">
+              <Label htmlFor="recurrence">Recurrence</Label>
+              <Select name="recurrence" optional className="w-full" disabled>
+                <SelectTrigger>
+                  <SelectValue placeholder={event?.recurrence || "One time event"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {CALENDAR_RECURRENCES.map((rec) => (
+                    <SelectItem key={rec} value={rec}>
+                      {rec}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-2">
+             <Label htmlFor="start_time">Start Time</Label>
+             <Input id="start_time" name="start_time" type="time" defaultValue={event?.start_time || ""} readOnly />
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="end_time">End Time</Label>
+              <Input id="end_time" name="end_time" type="time" defaultValue={event?.end_time || ""} readOnly/>
+           </div>
+           <div className="space-y-2">
+              <Label htmlFor="description">Description (optional)</Label>
+              <Textarea id="description" name="description" defaultValue={event?.description || ""} readOnly rows={2} />
+            </div>
           <div className="space-y-2">
   <Label>Visible to</Label>
 
