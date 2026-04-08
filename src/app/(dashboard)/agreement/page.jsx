@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { getAgreementData, signAgreement } from "./actions";
-import { AGREEMENT_SECTIONS } from "@/lib/agreement-sections";
 import { AddRuleForm } from "@/components/agreement/add-rule-form";
+import { AddSectionForm } from "@/components/agreement/add-section-form";
+import { DeleteSectionButton } from "@/components/agreement/delete-section-button";
 import { PrintButton } from "@/components/agreement/print-button";
 
 export default async function RoommateAgreementPage({ searchParams }) {
-  const { section = "tenants" } = await searchParams;
-
   const result = await getAgreementData();
 
   if (result.error) {
@@ -18,15 +17,23 @@ export default async function RoommateAgreementPage({ searchParams }) {
     );
   }
 
-  const { groupId, currentUserId, members, rules, signatures } = result;
+  const { groupId, currentUserId, members, sections, rules, signatures } = result;
 
-  const activeSection = AGREEMENT_SECTIONS.find((s) => s.id === section)
-    ? section
-    : "tenants";
+  const { section: sectionParam } = await searchParams;
 
-  const activeSectionLabel = AGREEMENT_SECTIONS.find(
-    (s) => s.id === activeSection
-  )?.label;
+  // Default to "tenants" or first DB section
+  const firstSectionId = sections[0]?.id ?? null;
+  const activeSection =
+    sectionParam === "tenants"
+      ? "tenants"
+      : sections.find((s) => s.id === sectionParam)
+      ? sectionParam
+      : "tenants";
+
+  const activeSectionLabel =
+    activeSection === "tenants"
+      ? "Tenants"
+      : sections.find((s) => s.id === activeSection)?.label;
 
   const sectionRules = rules.filter((r) => r.section === activeSection);
 
@@ -45,13 +52,33 @@ export default async function RoommateAgreementPage({ searchParams }) {
       <div className="space-y-4">
 
         {/* Top bar */}
-        <div className="flex justify-end">
-          <PrintButton />
+        <div className="flex items-center justify-between gap-3">
+          <AddSectionForm groupId={groupId} />
+          <PrintButton
+            groupId={groupId}
+            members={members}
+            sections={sections}
+            rules={rules}
+            signatures={signatures}
+          />
         </div>
 
         {/* Tab bar */}
         <div className="flex border-b border-border overflow-x-auto">
-          {AGREEMENT_SECTIONS.map((s) => (
+          {/* Tenants tab is always first */}
+          <Link
+            href="?section=tenants"
+            className={`px-4 py-2.5 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px ${
+              activeSection === "tenants"
+                ? "border-hive-honey text-hive-honey font-semibold"
+                : "border-transparent text-hive-slate hover:text-hive-charcoal"
+            }`}
+          >
+            Tenants
+          </Link>
+
+          {/* Dynamic sections from DB */}
+          {sections.map((s) => (
             <Link
               key={s.id}
               href={`?section=${s.id}`}
@@ -68,9 +95,18 @@ export default async function RoommateAgreementPage({ searchParams }) {
 
         {/* Section content */}
         <div className="bg-white rounded-xl border border-border p-5">
-          <h3 className="font-semibold text-hive-navy mb-4">
-            {activeSectionLabel}
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-hive-navy">
+              {activeSectionLabel}
+            </h3>
+            {activeSection !== "tenants" && (
+              <DeleteSectionButton
+                sectionId={activeSection}
+                sectionLabel={activeSectionLabel}
+                ruleCount={sectionRules.length}
+              />
+            )}
+          </div>
 
           {activeSection === "tenants" ? (
             <div className="space-y-3">
