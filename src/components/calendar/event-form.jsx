@@ -64,7 +64,7 @@ const formData = new FormData(e.target);
     const endTotal = endHour * 60 + endMin;
 
     if (endTotal <= startTotal) {
-      setError("End time must be at/after start time");
+      setError("End time must be after start time");
       setIsLoading(false);
       return;
     }
