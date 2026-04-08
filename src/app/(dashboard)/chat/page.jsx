@@ -62,7 +62,7 @@ export default async function ChatPage({ searchParams }) {
         <div className="grid gap-4 sm:grid-cols-2 h-[calc(100vh-220px)]">
 
           <Card className="flex flex-col overflow-hidden">
-            <CardContent className="p-4 space-y-1 overflow-y-auto flex-1">
+            <CardContent className="p-4 space-y-2 overflow-y-auto flex-1">
               {conversations?.map((c) => {
                 const convoParticipants = allParticipants?.filter((p) => p.conversation_id === c.id);
                 const displayName = getConversationName(c, convoParticipants, user.id);
@@ -73,7 +73,7 @@ export default async function ChatPage({ searchParams }) {
                     className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                       selectedConversationId === c.id
                         ? "bg-hive-honey text-white"
-                        : "text-hive-navy hover:bg-hive-honey/20"
+                        : "bg-hive-wax text-hive-navy hover:bg-hive-honey/20"
                     }`}
                   >
                     {displayName}
@@ -87,8 +87,8 @@ export default async function ChatPage({ searchParams }) {
             <CardContent className="p-4 flex flex-col h-full overflow-hidden">
               {selectedConversation ? (
                 <>
-                  <div className="border-b pb-2 mb-3">
-                    <p className="text-base font-bold text-hive-navy">
+                  <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3">
+                    <p className="text-base font-serif font-extrabold tracking-wider text-amber-400">
                       {getConversationName(selectedConversation, participants, user.id)}
                     </p>
                   </div>

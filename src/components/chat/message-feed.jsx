@@ -76,7 +76,7 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
               <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                 {showName && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
                 <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
-                  isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
+                  isMe ? "bg-hive-slate text-white" : "bg-hive-comb text-hive-navy"
                 }`}>
                   {m.content}
                 </div>
