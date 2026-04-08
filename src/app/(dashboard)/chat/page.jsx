@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ChatForm } from "@/components/chat/chat-form";
 import Link from "next/link";
-import { sendMessage } from "@/app/(dashboard)/chat/action";
+import { MessageFeed } from "@/components/chat/message-feed";
 
 function getConversationName(conversation, participants, currentUserId) {
   if (conversation.type === "direct") {
@@ -60,6 +60,7 @@ export default async function ChatPage({ searchParams }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 h-[calc(100vh-220px)]">
+
           <Card className="flex flex-col overflow-hidden">
             <CardContent className="p-4 space-y-1 overflow-y-auto flex-1">
               {conversations?.map((c) => {
@@ -91,47 +92,14 @@ export default async function ChatPage({ searchParams }) {
                       {getConversationName(selectedConversation, participants, user.id)}
                     </p>
                   </div>
-                  {selectedConversation.type === "group" && (
-                    <p className="text-xs text-hive-slate mb-3">
-                      {participants?.map((p) => p.profiles?.full_name || p.profiles?.email).join(", ")}
-                    </p>
-                  )}
-
-                  <div className="flex-1 overflow-y-auto gap-1 mb-3 flex flex-col-reverse">
-                    {messages?.length ? (
-                      [...messages].reverse().map((m) => {
-                        const isMe = m.sender_id === user.id;
-                        const senderName = m.profiles?.full_name || m.profiles?.email || "Unknown";
-                        return (
-                          <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                            {!isMe && <span className="text-xs text-hive-slate mb-1">{senderName}</span>}
-                            <div className={`px-4 py-2 rounded-2xl text-sm max-w-[75%] ${
-                              isMe ? "bg-hive-honey text-white" : "bg-hive-cream text-hive-navy"
-                            }`}>
-                              {m.content}
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <p className="text-sm text-hive-slate">Hive messages are not end-to-end encrypted. Do not share sensitive data.</p>
-                    )}
-                  </div>
-
-                  <form action={sendMessage} className="flex gap-2 mt-auto">
-                    <input type="hidden" name="conversationId" value={selectedConversationId} />
-                    <input
-                      name="message"
-                      placeholder={`Message ${getConversationName(selectedConversation, participants, user.id)}...`}
-                      className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-hive-honey"
-                    />
-                    <button
-                      type="submit"
-                      className="bg-hive-honey text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-hive-amber transition-colors"
-                    >
-                      Send
-                    </button>
-                  </form>
+                  <MessageFeed
+                    initialMessages={messages}
+                    conversationId={selectedConversationId}
+                    conversationName={getConversationName(selectedConversation, participants, user.id)}
+                    currentUserId={user.id}
+                    isGroup={selectedConversation.type === "group"}
+                    participants={participants}
+                  />
                 </>
               ) : (
                 <p className="text-sm text-hive-slate">Select a chat to view messages</p>

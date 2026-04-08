@@ -29,13 +29,29 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
-          setMessages((prev) => [...prev, payload.new]);
+          setMessages((prev) => {
+            if (prev.find((m) => m.id === payload.new.id)) return prev;
+            return [...prev, payload.new];
+          });
         }
       )
       .subscribe();
 
     return () => supabase.removeChannel(channel);
   }, [conversationId]);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const content = form.message.value.trim();
+    if (!content) return;
+
+    form.message.value = "";
+
+    const formData = new FormData(form);
+    formData.set("message", content);
+    await sendMessage(formData);
+  }
 
   return (
     <>
@@ -67,7 +83,7 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
         <div ref={bottomRef} />
       </div>
 
-      <form action={sendMessage} className="flex gap-2 mt-auto">
+      <form onSubmit={handleSubmit} className="flex gap-2 mt-auto">
         <input type="hidden" name="conversationId" value={conversationId} />
         <input
           name="message"
