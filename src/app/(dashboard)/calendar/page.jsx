@@ -8,6 +8,7 @@ import { fetchTags, getUser, fetchUsers, deleteTag, fetchMonthlyEvents} from "@/
 import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
 import { EventForm } from "@/components/calendar/event-form";
+import { EventDetails } from "@/components/calendar/event-details";
 import { Trash2 } from "lucide-react";
 export default function CalendarPage() {
   const now = new Date();
@@ -17,6 +18,7 @@ export default function CalendarPage() {
   const [events, setEvents] = useState([])
   const [users, setUsers] = useState([]);
   const [userId, setUserId] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const todayMonth = now.getMonth();
   let currentDate = new Date();
   let currentDay = currentDate.getDate();
@@ -197,7 +199,7 @@ export default function CalendarPage() {
                                   key={e.id}
                                   className="px-2 py-1 rounded-2xl text-white truncate  text-center  "
                                   style={{ backgroundColor: tag ? tag.colour : "hive-amber" }}
-                                  onClick={() => {null}}
+                                  onClick={() => { setSelectedEvent(e)}}
                                 >
                                 <CardContent>
                                   <div className="font-semibold text-base text-center " > {e.name}</div>
@@ -222,6 +224,13 @@ export default function CalendarPage() {
                           <div className="text-black">
                             No events scheduled for today.
                           </div>
+                        )}
+                        {selectedEvent && (
+                          <EventDetails
+                            tags={tags}
+                            event={selectedEvent}
+                            onClose={() => setSelectedEvent(null)}
+                          />
                         )}
               </CardContent>
             </Card>
