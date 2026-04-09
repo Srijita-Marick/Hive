@@ -32,12 +32,12 @@ export default function SpendingBarChart({
               formatter={(value) => [`$${value}`, "Total"]}
               contentStyle={{ borderRadius: "12px", border: "1px solid #e5e7eb" }}
             />
-            <Bar
-              dataKey="total"
-              fill="#f59e0b"
-              radius={[8, 8, 0, 0]}
-              barSize={30}
-            />
+        <Bar
+          dataKey="total"
+          fill="#f59e0b"
+          radius={[8, 8, 0, 0]}
+          barSize={data.length === 1 ? 50 : 30}
+        />
           </BarChart>
         </ResponsiveContainer>
       </div>
