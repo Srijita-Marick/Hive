@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
+
 
 export async function createChat(formData) {
   const auth = await getAuthenticatedUser();
@@ -38,7 +40,6 @@ export async function createChat(formData) {
 
         if (participants && participants.length === 2) {
           const userIds = participants.map(p => p.user_id);
-          // Check if this conversation contains both users
           if (userIds.includes(user.id) && userIds.includes(otherUserId)) {
             revalidatePath("/chat");
             return { success: true, conversationId: convo.id };
@@ -56,7 +57,7 @@ export async function createChat(formData) {
 
   const { data: conversation, error: convError } = await auth.supabase
     .from("conversations")
-    .insert({ name: type === "direct" ? null : name, type, group_id: profile.group_id })
+    .insert({ name, type, group_id: profile.group_id })
     .select()
     .single();
 
@@ -98,5 +99,38 @@ export async function sendMessage(formData) {
   if (error) return { error: error.message };
 
   revalidatePath("/chat");
+  return { success: true };
+}
+
+export async function leaveChat(conversationId) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return { error: auth.error };
+
+  const { data: profile } = await auth.supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", auth.user.id)
+    .single();
+
+  const name = profile?.full_name || profile?.email || "Someone";
+
+  await auth.supabase
+    .from("messages")
+    .insert({
+      conversation_id: conversationId,
+      sender_id: auth.user.id,
+      content: `${name} has left the chat.`,
+    });
+
+  const { error } = await auth.supabase
+    .from("conversation_participants")
+    .delete()
+    .eq("conversation_id", conversationId)
+    .eq("user_id", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/chat");
+  redirect("/chat")
   return { success: true };
 }

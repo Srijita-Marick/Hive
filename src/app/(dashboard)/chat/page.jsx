@@ -4,6 +4,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { ChatForm } from "@/components/chat/chat-form";
 import Link from "next/link";
 import { MessageFeed } from "@/components/chat/message-feed";
+import { leaveChat } from "@/app/(dashboard)/chat/action";
 
 function getConversationName(conversation, participants, currentUserId) {
   if (conversation.type === "direct") {
@@ -31,7 +32,6 @@ export default async function ChatPage({ searchParams }) {
   const params = await searchParams;
   const selectedConversationId = params?.conversation ?? null;
 
-  // Update last_read_at BEFORE fetching so unread calc is accurate
   if (selectedConversationId) {
     await supabase
       .from("conversation_participants")
@@ -112,10 +112,23 @@ export default async function ChatPage({ searchParams }) {
             <CardContent className="p-4 flex flex-col h-full overflow-hidden">
               {selectedConversation ? (
                 <>
-                  <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3">
+                  <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3 flex items-center justify-between">
                     <p className="text-base font-serif font-extrabold tracking-wider text-amber-400">
                       {getConversationName(selectedConversation, participants, user.id)}
                     </p>
+                    {selectedConversation.type === "group" && (
+                      <form action={async () => {
+                        "use server";
+                        await leaveChat(finalSelectedId);
+                      }}>
+                        <button
+                          type="submit"
+                          className="text-xs font-medium text-red-400 hover:text-red-600 transition-colors border border-red-400 hover:border-red-600 rounded px-2 py-1"
+                        >
+                          Leave Chat
+                        </button>
+                      </form>
+                    )}
                   </div>
                   <MessageFeed
                     initialMessages={messages}
