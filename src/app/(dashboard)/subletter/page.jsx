@@ -6,6 +6,7 @@ import { PageWrapper } from "@/components/layout/page-wrapper";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import InvitePanel from "@/components/subletter/invite-panel";
 import SubletterList from "@/components/subletter/subletter-list";
+import PrimaryTenantCard from "@/components/subletter/primary-tenant-card";
 import { ROUTES } from "@/lib/constants";
 
 export default async function SubletterPage() {
@@ -54,16 +55,20 @@ export default async function SubletterPage() {
     .eq("group_id", profile.group_id)
     .order("created_at", { ascending: false });
 
-  const latestSubletter = subletters?.[0] || null;
-
   return (
     <PageWrapper title="Subletter">
       <div className="space-y-6">
         <InvitePanel
-          latestSubletter={latestSubletter}
+          latestSubletter={subletters?.[0] || null}
           groupName={group?.name || "your group"}
           inviterName={profile.full_name || profile.email || "A roommate"}
         />
+
+        <PrimaryTenantCard
+          fullName={profile.full_name || "Primary Tenant"}
+          email={profile.email}
+        />
+
         <SubletterList subletters={subletters || []} />
       </div>
     </PageWrapper>

@@ -7,7 +7,7 @@ export default function SubletterList({ subletters }) {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="space-y-4">
       {subletters.map((subletter) => (
         <SubletterCard key={subletter.id} subletter={subletter} />
       ))}

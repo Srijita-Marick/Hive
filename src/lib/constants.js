@@ -10,6 +10,7 @@ export const ROUTES = {
   SUBLET: "/sublet",
   SETTINGS: "/settings",
   PROFILE: "/profile",
+  AGREEMENT: "/agreement",
 };
 
 export const ROLES = {

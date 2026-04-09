@@ -1,13 +1,13 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ChecklistTaskCard from "./checklist-task-card";
+import EmptyState from "./empty-state";
 
-export default function ChecklistTabs({ pending, completed }) {
+export default function ChecklistTabs({ pending, completed, isPrimaryTenant = false }) {
   return (
-    <Tabs defaultValue="pending">
+    <Tabs defaultValue="assigned">
       <TabsList>
-        <TabsTrigger value="pending">
+        <TabsTrigger value="assigned">
           Assigned ({pending.length})
         </TabsTrigger>
         <TabsTrigger value="completed">
@@ -15,23 +15,25 @@ export default function ChecklistTabs({ pending, completed }) {
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="pending" className="space-y-3">
+      <TabsContent value="assigned" className="space-y-4 pt-4">
         {pending.length ? (
-          pending.map((task) => (
-            <ChecklistTaskCard key={task.id} task={task} />
-          ))
+          <div className="space-y-3">{/* tasks will go here later */}</div>
         ) : (
-          <p className="text-sm text-hive-slate">No assigned tasks.</p>
+          <EmptyState
+            message={
+              isPrimaryTenant
+                ? "No tasks assigned yet."
+                : "No move out list assigned."
+            }
+          />
         )}
       </TabsContent>
 
-      <TabsContent value="completed" className="space-y-3">
+      <TabsContent value="completed" className="space-y-4 pt-4">
         {completed.length ? (
-          completed.map((task) => (
-            <ChecklistTaskCard key={task.id} task={task} />
-          ))
+          <div className="space-y-3">{/* completed tasks later */}</div>
         ) : (
-          <p className="text-sm text-hive-slate">No completed tasks.</p>
+          <EmptyState message="No completed tasks yet." />
         )}
       </TabsContent>
     </Tabs>
