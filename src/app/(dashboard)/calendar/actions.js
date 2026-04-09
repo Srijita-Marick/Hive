@@ -83,7 +83,7 @@ if (sharedWith.includes("all")) {
       .eq("group_id", auth.profile.group_id);
 
     if (membersError) return { error: membersError.message };
-    userIds = members.map(m => m.user_id); // keep as string
+    userIds = members.map(m => m.user_id);
     
 } else {
     userIds = sharedWith;

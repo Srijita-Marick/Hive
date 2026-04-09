@@ -8,14 +8,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus } from "lucide-react";
 import { createEvent} from "@/app/(dashboard)/calendar/actions";
 import { CALENDAR_RECURRENCES } from "@/lib/constants";
-import { TagForm } from "@/components/calendar/tag-form";
-import { fetchTags} from "@/app/(dashboard)/calendar/actions";
-
 export function EventForm({ tags = [], users = [], userId, onEventAdded, startDate }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showTagForm, setShowTagForm] = useState(false);
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
 
@@ -26,61 +22,61 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
         : [...prev, userId]
     );
   }
-    async function handleSubmit(e) {
-        e.preventDefault();
-        setError("");
-        setIsLoading(true);
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setIsLoading(true);
 
-const formData = new FormData(e.target);
+    const formData = new FormData(e.target);
 
-  let sharedWithArray = [];
-  if (shareOption === "all") {
-    sharedWithArray = ["all"];
-  } else {
-    sharedWithArray = [...selectedUsers, userId];;
-  }
-  let endDate = e.target.end_date.value;
-  let startTime = e.target.start_time.value;
-  let endTime = e.target.end_time.value;
-  let recurrence = e.target.recurrence.value;
-  formData.delete("sharedWith");
-  sharedWithArray.forEach(id => formData.append("sharedWith", id));
-  if (new Date(endDate) < new Date(startDate)) {
-    setError("End date cannot be before start date");
-    setIsLoading(false);
-    return;
-  }
-  if(new Date(endDate).getTime() !== new Date(startDate).getTime() && recurrence === "Daily") {
-    setError("Multi-day events cannot repeat daily");
-    setIsLoading(false);
-    return;
-  }
-
-  if (startTime && endTime && startDate === endDate) {
-    const [startHour, startMin] = startTime.split(":").map(Number);
-    const [endHour, endMin] = endTime.split(":").map(Number);
-
-    const startTotal = startHour * 60 + startMin;
-    const endTotal = endHour * 60 + endMin;
-
-    if (endTotal <= startTotal) {
-      setError("End time must be after start time");
+    let sharedWithArray = [];
+    if (shareOption === "all") {
+      sharedWithArray = ["all"];
+    } else {
+      sharedWithArray = [...selectedUsers, userId];
+    }
+    let endDate = e.target.end_date.value;
+    let startTime = e.target.start_time.value;
+    let endTime = e.target.end_time.value;
+    let recurrence = e.target.recurrence.value;
+    formData.delete("sharedWith");
+    sharedWithArray.forEach(id => formData.append("sharedWith", id));
+    if (new Date(endDate) < new Date(startDate)) {
+      setError("End date cannot be before start date");
       setIsLoading(false);
       return;
     }
-  }
-  
-  const result = await createEvent(formData);
-        setIsLoading(false);
-
-        if (result.error) {
-        setError(result.error);
-        return;
-        }
-        setOpen(false);
-
-        if (onEventAdded) onEventAdded(result.event);
+    if(new Date(endDate).getTime() !== new Date(startDate).getTime() && recurrence === "Daily") {
+      setError("Multi-day events cannot repeat daily");
+      setIsLoading(false);
+      return;
     }
+
+    if (startTime && endTime && startDate === endDate) {
+      const [startHour, startMin] = startTime.split(":").map(Number);
+      const [endHour, endMin] = endTime.split(":").map(Number);
+
+      const startTotal = startHour * 60 + startMin;
+      const endTotal = endHour * 60 + endMin;
+
+      if (endTotal <= startTotal) {
+        setError("End time must be after start time");
+        setIsLoading(false);
+        return;
+      }
+    }
+    
+    const result = await createEvent(formData);
+          setIsLoading(false);
+
+          if (result.error) {
+          setError(result.error);
+          return;
+          }
+          setOpen(false);
+
+          if (onEventAdded) onEventAdded(result.event);
+      }
     return (
     <Dialog open={open} onOpenChange={(isOpen) => {
         setOpen(isOpen);

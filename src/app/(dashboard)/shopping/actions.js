@@ -1,0 +1,95 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createShoppingItemSchema } from "@/lib/validators";
+import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
+
+export async function createItem(formData) {
+    const auth = await requireGroupMember();
+    if (auth.error) return auth;
+  
+    const result = createShoppingItemSchema.safeParse({
+      name: formData.get("name"),
+      description: formData.get("description"),
+      quantity: Number(formData.get("quantity")),
+      category: formData.get("category"),
+      is_bought: false,
+      bought_by: null,
+      sharedWith: formData.getAll("sharedWith"),
+    });
+  
+    if (!result.success) return { error: result.error.issues[0].message };
+  
+    const { data: item, error: itemError } = await auth.supabase
+      .from("shopping_items")
+      .insert({
+        group_id: auth.profile.group_id,
+        created_by: auth.user.id,
+        name: result.data.name,
+        description: result.data.description,
+        quantity: result.data.quantity,
+        category: result.data.category,
+        is_bought: result.data.is_bought,
+        bought_by: null,
+      })
+      .select()
+      .single();
+  
+    if (itemError) return { error: itemError.message }
+    let userIds = [];
+    const sharedWith = result.data.sharedWith;
+    if (sharedWith.includes("all")) {
+      const { data: members, error: membersError } = await auth.supabase
+        .from("group_members")
+        .select("user_id")
+        .eq("group_id", auth.profile.group_id);
+
+      if (membersError) return { error: membersError.message };
+        userIds = members.map(m => m.user_id); // keep as string
+    } else {
+        userIds = sharedWith;
+    }
+    if (userIds.length > 0) {
+    const { error: visibilityError } = await auth.supabase
+      .from("shopping_item_visibility")
+      .insert(userIds.map((user_id) => ({ item_id: item.id, user_id })));
+
+    if (visibilityError) return { error: visibilityError.message };
+  }
+    revalidatePath("/shopping");
+    revalidatePath("/home");
+    return { success: true };
+}
+
+export async function updateChore(choreId, updates) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("chores")
+    .update(updates)
+    .eq("id", choreId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/chores");
+  revalidatePath("/home");
+  return { success: true };
+}
+
+export async function deleteChore(choreId) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("chores")
+    .delete()
+    .eq("id", choreId)
+    .eq("created_by", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/chores");
+  revalidatePath("/home");
+  return { success: true };
+}

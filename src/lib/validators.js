@@ -29,6 +29,30 @@ export const createExpenseSchema = z.object({
   category: z.string().min(1, "Category is required"),
   splitType: z.enum(["equal", "custom"]),
 });
+export const createShoppingItemSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(100, "Name must be under 100 characters"),
+  description: z
+    .string()
+    .min(1, "Description is required")
+    .max(255, "Description must be under 255 characters"),
+  quantity: z
+    .number()
+    .positive("Quantity must be positive")
+    .default(1),
+  category: z.string().min(1, "Category is required"),
+  is_bought: z.boolean().default(false),
+  bought_by: z
+    .string().uuid()
+    .optional()
+    .nullable(),
+  sharedWith: z.array((z.union([
+    z.string().uuid("Invalid user ID"),
+    z.literal("all")
+  ]))).optional() .nullable(),
+});
 
 export const createChoreSchema = z.object({
   title: z
