@@ -90,6 +90,7 @@ export default async function ExpensesPage() {
     .select("id, full_name, email")
     .eq("group_id", profile.group_id);
 
+
   const expensesList = expenses ?? [];
   const myUnsettledList = myUnsettled ?? [];
   const othersUnsettledList = othersUnsettled ?? [];
@@ -103,6 +104,54 @@ export default async function ExpensesPage() {
 
   const categoryData = sumByCategory(expensesList);
   const topItemsData = topExpensesByTitle(expensesList, 5);
+
+    const memberMap = new Map(
+    (members ?? []).map((member) => [
+      member.id,
+      member.full_name || member.email || "Unknown",
+    ])
+  );
+
+  const youOwePeopleMap = new Map();
+  const oweYouPeopleMap = new Map();
+
+  for (const split of allUnsettled ?? []) {
+    const payerId = split.expenses.paid_by;
+    const debtorId = split.user_id;
+    const amount = Number(split.amount || 0);
+
+    if (!payerId || !debtorId || payerId === debtorId) continue;
+
+    if (debtorId === user.id && payerId !== user.id) {
+      youOwePeopleMap.set(
+        payerId,
+        (youOwePeopleMap.get(payerId) || 0) + amount
+      );
+    }
+
+    if (payerId === user.id && debtorId !== user.id) {
+      oweYouPeopleMap.set(
+        debtorId,
+        (oweYouPeopleMap.get(debtorId) || 0) + amount
+      );
+    }
+  }
+
+  const youOwePeople = Array.from(youOwePeopleMap.entries()).map(
+    ([id, amount]) => ({
+      id,
+      name: memberMap.get(id) || "Unknown",
+      amount,
+    })
+  );
+
+  const oweYouPeople = Array.from(oweYouPeopleMap.entries()).map(
+    ([id, amount]) => ({
+      id,
+      name: memberMap.get(id) || "Unknown",
+      amount,
+    })
+  );
 
   return (
     <PageWrapper title="Expenses">
