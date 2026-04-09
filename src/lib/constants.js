@@ -40,3 +40,12 @@ export const CHORE_STATUS = {
   IN_PROGRESS: "in_progress",
   COMPLETED: "completed",
 };
+
+export const CALENDAR_RECURRENCES = [
+    "Daily",
+    "Weekly",
+    "Biweekly",
+    "Monthly",
+    "Yearly",
+  ];
+
