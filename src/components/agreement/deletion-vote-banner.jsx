@@ -38,57 +38,60 @@ export function DeletionVoteBanner({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2.5 text-sm">
-      <Clock className="h-4 w-4 text-yellow-600 shrink-0" />
-      <div className="flex-1 min-w-0">
-        <span className="font-medium text-yellow-800">
-          Pending deletion:
-        </span>
-        <span className="text-yellow-700 ml-1.5">
-        Needs {majority} approve vote{majority !== 1 ? "s" : ""} to delete.
-          Ties keep the section.
-        </span>
-        <span className="ml-1.5 text-yellow-600">
-          ({approveCount} approve · {rejectCount} reject)
-        </span>
-      </div>
-
-      <div className="flex items-center gap-2 shrink-0">
-        {myVote !== "approve" && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isLoading}
-            onClick={() => handleVote("approve")}
-            className="h-7 border-green-300 text-green-700 hover:bg-green-50 text-xs"
-          >
-            <ThumbsUp className="mr-1 h-3 w-3" />
-            Approve
-          </Button>
-        )}
-        {myVote !== "reject" && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isLoading}
-            onClick={() => handleVote("reject")}
-            className="h-7 border-red-300 text-red-600 hover:bg-red-50 text-xs"
-          >
-            <ThumbsDown className="mr-1 h-3 w-3" />
-            Reject
-          </Button>
-        )}
+    <div className="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm space-y-2">
+      {/* Top row: icon + text + cancel */}
+      <div className="flex items-start gap-2">
+        <Clock className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <span className="font-medium text-yellow-800">Pending deletion:</span>
+          <span className="text-yellow-700">
+            {" "}Needs {majority} approve vote{majority !== 1 ? "s" : ""} to delete. Ties keep the section.
+          </span>
+          <span className="text-yellow-600">
+            {" "}({approveCount} approve · {rejectCount} reject)
+          </span>
+        </div>
         {isRequester && (
           <button
             onClick={handleCancel}
             disabled={isLoading}
-            className="text-yellow-600 hover:text-yellow-800 disabled:opacity-50"
+            className="text-yellow-600 hover:text-yellow-800 disabled:opacity-50 shrink-0"
             title="Cancel deletion request"
           >
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
+
+      {/* Vote buttons on their own row so they never overflow */}
+      {(myVote !== "approve" || myVote !== "reject") && (
+        <div className="flex gap-2 pl-6">
+          {myVote !== "approve" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isLoading}
+              onClick={() => handleVote("approve")}
+              className="h-7 border-green-300 text-green-700 hover:bg-green-50 text-xs"
+            >
+              <ThumbsUp className="mr-1 h-3 w-3" />
+              Approve
+            </Button>
+          )}
+          {myVote !== "reject" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isLoading}
+              onClick={() => handleVote("reject")}
+              className="h-7 border-red-300 text-red-600 hover:bg-red-50 text-xs"
+            >
+              <ThumbsDown className="mr-1 h-3 w-3" />
+              Reject
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
