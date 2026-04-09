@@ -235,10 +235,7 @@ export async function addRule(groupId, sectionId, content) {
   if (error) return { error: error.message };
 
   // Clear all signatures — agreement changed
-  await supabase
-    .from("agreement_signatures")
-    .delete()
-    .eq("group_id", groupId);
+  await supabase.from("agreement_signatures").delete().eq("group_id", groupId);
 
   revalidatePath("/agreement");
   return { success: true };
@@ -259,10 +256,7 @@ export async function deleteRule(ruleId, groupId) {
   if (error) return { error: error.message };
 
   // Clear all signatures — agreement changed
-  await supabase
-    .from("agreement_signatures")
-    .delete()
-    .eq("group_id", groupId);
+  await supabase.from("agreement_signatures").delete().eq("group_id", groupId);
 
   revalidatePath("/agreement");
   return { success: true };
@@ -331,10 +325,7 @@ export async function voteRuleDelete(requestId, approved) {
   if (approved) {
     // Delete the rule and clear signatures
     await supabase.from("agreement_rules").delete().eq("id", request.rule_id);
-    await supabase
-      .from("agreement_signatures")
-      .delete()
-      .eq("group_id", rule.group_id);
+    await supabase.from("agreement_signatures").delete().eq("group_id", rule.group_id);
   } else {
     // Just remove the request
     await supabase
