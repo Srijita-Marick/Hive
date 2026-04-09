@@ -24,7 +24,12 @@ export default function SpendingBarChart({ data, title = "Spending by category" 
           barCategoryGap={data.length === 1 ? "80%" : "50%"}
           >
             <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="name" tickLine={false} axisLine={false} />
+            <XAxis
+            dataKey="name"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fontSize: 12 }}
+            />
             <YAxis tickLine={false} axisLine={false} />
             <Tooltip />
             <Bar
