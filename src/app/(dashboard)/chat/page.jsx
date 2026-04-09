@@ -87,65 +87,72 @@ export default async function ChatPage({ searchParams }) {
 
         <div className="grid gap-4 sm:grid-cols-2 h-[calc(100vh-220px)]">
 
-          <Card className="flex flex-col overflow-hidden">
-            <CardContent className="p-4 space-y-2 overflow-y-auto flex-1">
-              {conversations?.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/chat?conversation=${c.id}`}
-                  className={`flex items-center justify-between w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                    finalSelectedId === c.id
-                      ? "bg-hive-honey text-white"
-                      : "bg-hive-wax text-hive-navy hover:bg-hive-honey/20"
-                  }`}
+  <Card className={`flex flex-col overflow-hidden ${selectedConversationId ? 'hidden sm:flex' : 'flex'}`}>
+    <CardContent className="p-4 space-y-2 overflow-y-auto flex-1">
+      {conversations?.map((c) => (
+        <Link
+          key={c.id}
+          href={`/chat?conversation=${c.id}`}
+          className={`flex items-center justify-between w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+            finalSelectedId === c.id
+              ? "bg-hive-honey text-white"
+              : "bg-hive-wax text-hive-navy hover:bg-hive-honey/20"
+          }`}
+        >
+          <span>{c.display_name}</span>
+          {c.has_unread && finalSelectedId !== c.id && (
+            <span className="h-2.5 w-2.5 rounded-full bg-hive-info flex-shrink-0" />
+          )}
+        </Link>
+      ))}
+    </CardContent>
+  </Card>
+
+  <Card className={`flex flex-col overflow-hidden ${selectedConversationId ? 'flex' : 'hidden sm:flex'}`}>
+    <CardContent className="p-4 flex flex-col h-full overflow-hidden">
+      {selectedConversation ? (
+        <>
+          <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3 flex items-center justify-between">
+            {/* Back button - mobile only */}
+            <Link
+              href="/chat"
+              className="sm:hidden text-amber-400 hover:text-amber-300 mr-3 text-lg font-bold"
+            >
+              ←
+            </Link>
+            <p className="text-base font-serif font-extrabold tracking-wider text-amber-400 flex-1">
+              {getConversationName(selectedConversation, participants, user.id)}
+            </p>
+            {selectedConversation.type === "group" && (
+              <form action={async () => {
+                "use server";
+                await leaveChat(finalSelectedId);
+              }}>
+                <button
+                  type="submit"
+                  className="text-xs font-medium text-red-400 hover:text-red-600 transition-colors border border-red-400 hover:border-red-600 rounded px-2 py-1"
                 >
-                  <span>{c.display_name}</span>
-                  {c.has_unread && finalSelectedId !== c.id && (
-                    <span className="h-2.5 w-2.5 rounded-full bg-hive-info flex-shrink-0" />
-                  )}
-                </Link>
-              ))}
-            </CardContent>
-          </Card>
+                  Leave Chat
+                </button>
+              </form>
+            )}
+          </div>
+          <MessageFeed
+            initialMessages={messages}
+            conversationId={finalSelectedId}
+            conversationName={getConversationName(selectedConversation, participants, user.id)}
+            currentUserId={user.id}
+            isGroup={selectedConversation.type === "group"}
+            participants={participants}
+          />
+        </>
+      ) : (
+        <p className="text-sm text-hive-slate">Select a chat to view messages</p>
+      )}
+    </CardContent>
+  </Card>
 
-          <Card className="flex flex-col overflow-hidden">
-            <CardContent className="p-4 flex flex-col h-full overflow-hidden">
-              {selectedConversation ? (
-                <>
-                  <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3 flex items-center justify-between">
-                    <p className="text-base font-serif font-extrabold tracking-wider text-amber-400">
-                      {getConversationName(selectedConversation, participants, user.id)}
-                    </p>
-                    {selectedConversation.type === "group" && (
-                      <form action={async () => {
-                        "use server";
-                        await leaveChat(finalSelectedId);
-                      }}>
-                        <button
-                          type="submit"
-                          className="text-xs font-medium text-red-400 hover:text-red-600 transition-colors border border-red-400 hover:border-red-600 rounded px-2 py-1"
-                        >
-                          Leave Chat
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                  <MessageFeed
-                    initialMessages={messages}
-                    conversationId={finalSelectedId}
-                    conversationName={getConversationName(selectedConversation, participants, user.id)}
-                    currentUserId={user.id}
-                    isGroup={selectedConversation.type === "group"}
-                    participants={participants}
-                  />
-                </>
-              ) : (
-                <p className="text-sm text-hive-slate">Select a chat to view messages</p>
-              )}
-            </CardContent>
-          </Card>
-
-        </div>
+</div>
       </div>
     </PageWrapper>
   );
