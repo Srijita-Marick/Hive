@@ -10,6 +10,7 @@ import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ROUTES } from "@/lib/constants";
 import SpendingBarChart from "@/components/expenses/spending-bar-chart";
 import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
+import { BalanceBreakdown } from "@/components/expenses/balance-breakdown";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
