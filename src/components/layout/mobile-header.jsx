@@ -61,7 +61,8 @@ export function MobileHeader() {
 
   return (
     <div className="lg:hidden">
-      <header className="flex items-center justify-between bg-hive-navy px-5 py-3 pt-safe">
+      <div className="bg-hive-navy pt-safe" />
+      <header className="flex items-center justify-between bg-hive-navy px-5 py-3">
         <Link href={ROUTES.HOME} className="group flex items-center gap-2">
           <span className="text-xl font-serif font-bold tracking-tight text-amber-400 group-hover:text-amber-300 transition-colors">
             Hive
