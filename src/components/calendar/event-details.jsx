@@ -6,36 +6,43 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
-import { deleteEvent} from "@/app/(dashboard)/calendar/actions";
+import { deleteEvent, fetchUsers} from "@/app/(dashboard)/calendar/actions";
 import { CALENDAR_RECURRENCES } from "@/lib/constants";
-import { TagForm } from "@/components/calendar/tag-form";
 import { fetchVisibleTo} from "@/app/(dashboard)/calendar/actions";
 import { Trash2 } from "lucide-react";
 export function EventDetails({ tags = [], event, onDelete, onClose  }) {
   const [error, setError] = useState("");
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [creator, setCreator] = useState("");
   const eventTag = tags.find(tag => tag.id === event.tag_id);
   useEffect(() => {
-  async function loadVisibleUsers() {
-    const usersResult = await fetchVisibleTo(event.id);
+    async function loadVisibleUsers() {
+      const usersResult = await fetchVisibleTo(event.id);
+      if (usersResult.error) {
+        console.error(usersResult.error);
+        return;
+      }
 
-    if (usersResult.error) {
-      console.error(usersResult.error);
-      return; // exit only on error
+      let usersArray = [];
+      if (usersResult === "all") {
+        setShareOption("all");
+        const members = await fetchUsers();
+        if (members.error) return;
+        usersArray = members.data;
+      } else {
+        setShareOption("specific");
+        usersArray = usersResult;
+      }
+
+      setSelectedUsers(usersArray);
+      const creatorUser = usersArray.find(u => u.user_id === event.created_by);
+      const creatorName = creatorUser?.profiles?.full_name ?? creatorUser?.full_name ?? "Unknown";
+      setCreator(creatorName);
     }
 
-    if (usersResult === "all") {
-      setShareOption("all");
-      setSelectedUsers([]); // clear any old users
-    } else {
-      setShareOption("specific");
-      setSelectedUsers(usersResult); // array of users
-    }
-  }
-
-  loadVisibleUsers();
-}, [event.id]);
+    loadVisibleUsers();
+  }, [event.id, event.created_by]);
     return (
     <Dialog open={!!event} onOpenChange={onClose}>
       <DialogContent  className="w-full max-w-md sm:max-w-lg lg:max-w-xl max-h-[90vh] overflow-y-auto">
@@ -112,7 +119,11 @@ export function EventDetails({ tags = [], event, onDelete, onClose  }) {
               ))}
             </div>
           )}
-        </div>
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="made_by">Made By</Label>
+              <Input id="made_by" name="made_by" value={creator ?? ""} readOnly/>
+           </div>
         <div className="flex justify-end">
           <button
             className="hover:text-hive-danger font-extrabold"
