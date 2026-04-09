@@ -51,13 +51,8 @@ console.log(item.bought_by)
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-hive-navy mr-0">{item.name}
+              <span className="font-medium text-hive-navy">{item.name}
               </span>
-              {item.quantity > 1 && (
-              <span className="font-medium text-hive-navy ml-0">
-                × {item.quantity}
-              </span>
-            )}
               <Badge className={STATUS_COLORS[status]}>
                 {STATUS_LABELS[status]}
               </Badge>
@@ -65,6 +60,12 @@ console.log(item.bought_by)
                 {item.category}
               </Badge>
             </div>
+            {item.quantity > 1 && (
+              <span className=" text-hive-slate text-sm ">
+                Quantity: 
+                  {item.quantity}
+              </span>
+            )}
             {item.description && (
               <p className="mt-1 text-sm text-hive-slate">{item.description}</p>
             )}
