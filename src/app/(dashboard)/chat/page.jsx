@@ -88,7 +88,7 @@ export default async function ChatPage({ searchParams }) {
         <div className="grid gap-4 sm:grid-cols-2 h-[calc(100vh-220px)]">
 
   <Card className={`flex flex-col overflow-hidden ${selectedConversationId ? 'hidden sm:flex' : 'flex'}`}>
-    <CardContent className="p-4 space-y-2 overflow-y-auto flex-1">
+    <CardContent className="p-4 pt-0 space-y-2 overflow-y-auto flex-1">
       {conversations?.map((c) => (
         <Link
           key={c.id}
@@ -109,7 +109,7 @@ export default async function ChatPage({ searchParams }) {
   </Card>
 
   <Card className={`flex flex-col overflow-hidden ${selectedConversationId ? 'flex' : 'hidden sm:flex'}`}>
-    <CardContent className="p-4 flex flex-col h-full overflow-hidden">
+    <CardContent className="p-4 pt-0 flex flex-col h-full overflow-hidden">
       {selectedConversation ? (
         <>
           <div className="bg-hive-navy rounded-lg px-4 py-3 mb-3 flex items-center justify-between">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,16 +30,13 @@ export function DeleteRuleButton({
   currentUserId,
   deleteRequest,
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const hasPendingRequest = !!deleteRequest;
   const isCreator = currentUserId === createdBy;
-
-  // Only the rule creator and the original requester see the button
-  // (everyone in the group sees rules; only relevant parties act on delete)
-  const canSeeButton = true; // always shown; action differs by role
 
   async function handleRequestDelete() {
     setIsLoading(true);
@@ -50,6 +48,7 @@ export function DeleteRuleButton({
       return;
     }
     setOpen(false);
+    router.refresh();
   }
 
   async function handleVote(approved) {
@@ -62,6 +61,7 @@ export function DeleteRuleButton({
       return;
     }
     setOpen(false);
+    router.refresh();
   }
 
   return (
