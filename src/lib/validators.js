@@ -42,6 +42,44 @@ export const createChoreSchema = z.object({
   assignedTo: z.string().uuid("Invalid user").optional(),
   dueDate: z.string().optional(),
 });
+export const createCalendarEventSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(100, "Name must be under 100 characters"),
+  description: z
+    .string()
+    .max(300, "Description must be under 300 characters")
+    .optional()
+    .nullable(),
+  start_date: z
+    .date({
+      required_error: "Start date is required",
+      invalid_type_error: "Invalid date",
+    }),
+  end_date: z
+    .date({
+      required_error: "End date is required",
+      invalid_type_error: "Invalid date",
+    }),
+  start_time: z.string().optional().nullable(),
+  end_time: z.string().optional() .nullable(),
+  recurrence: z.enum(["Daily", "Weekly", "Biweekly", "Monthly", "Yearly"]).optional() .nullable(),
+  sharedWith: z.array((z.union([
+    z.string().uuid("Invalid user ID"),
+    z.literal("all")
+  ]))).optional() .nullable(),
+  tag_id: z.string().uuid("Invalid tag ID")
+});
+export const createTagSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(50, "Name must be under 50 characters"),
+  colour: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Colour must be a valid hex code")
+});
 
 export const updateProfileSchema = z.object({
   fullName: z

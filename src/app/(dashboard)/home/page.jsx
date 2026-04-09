@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DollarSign, CheckSquare, Calendar, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {eventOccurrences, groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -77,10 +78,35 @@ export default async function HomePage() {
     .neq("status", "completed")
     .order("due_date", { ascending: true, nullsFirst: false })
     .limit(3);
+  const { data: events } = await supabase
+  .from("calendar_events")
+  .select("*")
+  .eq("group_id", profile.group_id);
 
+const occurrences = [];
+const currentDate = new Date();
+events.forEach(event => {
+  occurrences.push(...eventOccurrences(event, currentDate.getMonth(), currentDate.getFullYear()));
+});
+const eventsByDay = groupEventsByDay(
+  events,
+  currentDate.getMonth(),
+  currentDate.getFullYear()
+);
+
+const upcomingEvents = Object.entries(eventsByDay)
+  .flatMap(([date, dayEvents]) =>
+    dayEvents.map(e => ({
+      ...e,
+      occurrenceDate: date, 
+    }))
+  )
+  .filter(e => new Date(e.occurrenceDate) >= currentDate)
+  .sort((a, b) => new Date(a.occurrenceDate) - new Date(b.occurrenceDate))
+  .slice(0, 3);
   return (
     <PageWrapper title={greeting}>
-      <div className="space-y-6">
+      <div className="space-y-6 mb-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
             <CardContent className="flex items-center justify-between p-4">
@@ -144,6 +170,33 @@ export default async function HomePage() {
                     <span className="text-hive-navy">{c.title}</span>
                     <span className="text-xs text-hive-slate">
                       {c.due_date || "No due date"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-hive-slate">No pending chores</p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-base font-serif text-hive-navy">
+              <Calendar className="mr-1 inline h-4 w-4" />
+              Upcoming {currentDate.toLocaleString("default", { month: "long" })} Events
+            </CardTitle>
+            <Link href={ROUTES.CALENDAR} className="text-sm text-hive-honey hover:underline">
+              View all
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {upcomingEvents.length ? (
+              <ul className="space-y-2">
+                {upcomingEvents.map((e) => (
+                  <li key={`${e.id}-${e.occurrenceDate}`} className="flex items-center justify-between text-sm">
+                    <span className="text-hive-navy">{e.name}</span>
+                    <span className="text-xs text-hive-slate">
+                      Start Date: {e.start_date}
                     </span>
                   </li>
                 ))}

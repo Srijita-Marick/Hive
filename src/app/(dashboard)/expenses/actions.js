@@ -30,7 +30,7 @@ export async function createExpense(formData) {
     .select()
     .single();
 
-  if (expenseError) return { error: expenseError.message };
+  if (expenseError) return { error: expenseError.message }
 
   if (result.data.splitType === "equal") {
     const { data: members } = await auth.supabase
@@ -88,3 +88,4 @@ export async function settleExpense(splitId) {
   revalidatePath("/home");
   return { success: true };
 }
+;

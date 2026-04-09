@@ -29,6 +29,13 @@ export const EXPENSE_CATEGORIES = [
   "Entertainment",
   "Other",
 ];
+export const CALENDAR_RECURRENCES = [
+  "Daily",
+  "Weekly",
+  "Biweekly",
+  "Monthly",
+  "Yearly",
+];
 
 export const SPLIT_TYPES = {
   EQUAL: "equal",
