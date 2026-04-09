@@ -166,8 +166,17 @@ export default async function ExpensesPage() {
 
         {expensesList.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">
-            <SpendingBarChart data={categoryData} title="Spending by category" />
-            <SpendingBarChart data={topItemsData} title="Top expenses" />
+          <SpendingBarChart
+            data={categoryData}
+            title="Spending by category"
+            color="#f59e0b"
+          />
+
+          <SpendingBarChart
+          data={topItemsData}
+          title="Top expenses"
+          color="#1e293b"
+          />
           </div>
         )}
 
