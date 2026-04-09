@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User, Building, MessageSquare } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User, Building, UserPlus, MessageSquare } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -23,6 +23,7 @@ const NAV_LINKS = [
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.GROUP, label: "Group", icon: Users },
   { href: ROUTES.SUBLET, label: "Sublet", icon: Building },
+  { href: ROUTES.SUBLETTER, label: "Subletter", icon: UserPlus },
   { href: ROUTES.CHAT, label: "Chat", icon: MessageSquare },
 ];
 
