@@ -50,15 +50,15 @@ export async function getAgreementData() {
     .select("user_id, legal_name, signed_at")
     .eq("group_id", profile.group_id);
 
-  const lastSigned = signatures?.length
-    ? Math.max(...signatures.map((s) => new Date(s.signed_at).getTime()))
-    : null;
   const lastRuleAdded = rules?.length
     ? Math.max(...rules.map((r) => new Date(r.created_at).getTime()))
     : null;
+  // Per-user check: does THIS user need to re-sign?
+  const mySignature = signatures?.find((s) => s.user_id === user.id);
+  const mySignedAt = mySignature ? new Date(mySignature.signed_at).getTime() : null;
   const needsResign =
     lastRuleAdded !== null &&
-    (lastSigned === null || lastRuleAdded > lastSigned);
+    (mySignedAt === null || lastRuleAdded > mySignedAt);
 
   return {
     groupId: profile.group_id,
