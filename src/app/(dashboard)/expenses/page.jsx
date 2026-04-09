@@ -10,10 +10,22 @@ import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ROUTES } from "@/lib/constants";
 import SpendingBarChart from "@/components/expenses/spending-bar-chart";
 import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
+import { BalanceBreakdown } from "@/components/expenses/balance-breakdown";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <PageWrapper title="Expenses">
+        <p className="text-sm text-hive-slate">You must be signed in.</p>
+      </PageWrapper>
+    );
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -55,10 +67,6 @@ export default async function ExpensesPage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
-  const youOwe = (myUnsettled || [])
-    .filter((s) => s.expenses.paid_by !== user.id)
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
     .select("amount, expenses!inner(paid_by, group_id)")
@@ -66,36 +74,137 @@ export default async function ExpensesPage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
     .neq("user_id", user.id);
+  
+  const { data: allUnsettled } = await supabase
+    .from("expense_splits")
+    .select(`
+      amount,
+      user_id,
+      expenses!inner(paid_by, group_id)
+    `)
+    .eq("is_settled", false)
+    .eq("expenses.group_id", profile.group_id);
 
-  const youAreOwed = (othersUnsettled || [])
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-const categoryData = sumByCategory(expenses || []);
-const topItemsData = topExpensesByTitle(expenses || [], 5);
+  const { data: members } = await supabase
+    .from("profiles")
+    .select("id, full_name, email")
+    .eq("group_id", profile.group_id);
+
+
+  const expensesList = expenses ?? [];
+  const myUnsettledList = myUnsettled ?? [];
+  const othersUnsettledList = othersUnsettled ?? [];
+
+  const youOwe = myUnsettledList
+    .filter((split) => split.expenses.paid_by !== user.id)
+    .reduce((sum, split) => sum + Number(split.amount), 0);
+
+  const youAreOwed = othersUnsettledList
+    .reduce((sum, split) => sum + Number(split.amount), 0);
+
+  const categoryData = sumByCategory(expensesList);
+  const topItemsData = topExpensesByTitle(expensesList, 5);
+
+    const memberMap = new Map(
+    (members ?? []).map((member) => [
+      member.id,
+      member.full_name || member.email || "Unknown",
+    ])
+  );
+
+  const youOwePeopleMap = new Map();
+  const oweYouPeopleMap = new Map();
+
+  for (const split of allUnsettled ?? []) {
+    const payerId = split.expenses.paid_by;
+    const debtorId = split.user_id;
+    const amount = Number(split.amount || 0);
+
+    if (!payerId || !debtorId || payerId === debtorId) continue;
+
+    if (debtorId === user.id && payerId !== user.id) {
+      youOwePeopleMap.set(
+        payerId,
+        (youOwePeopleMap.get(payerId) || 0) + amount
+      );
+    }
+
+    if (payerId === user.id && debtorId !== user.id) {
+      oweYouPeopleMap.set(
+        debtorId,
+        (oweYouPeopleMap.get(debtorId) || 0) + amount
+      );
+    }
+  }
+
+  const youOwePeople = Array.from(youOwePeopleMap.entries()).map(
+    ([id, amount]) => ({
+      id,
+      name: memberMap.get(id) || "Unknown",
+      amount,
+    })
+  );
+
+  const oweYouPeople = Array.from(oweYouPeopleMap.entries()).map(
+    ([id, amount]) => ({
+      id,
+      name: memberMap.get(id) || "Unknown",
+      amount,
+    })
+  );
+
   return (
     <PageWrapper title="Expenses">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
+          <BalanceBreakdown
+          youOwePeople={youOwePeople}
+          oweYouPeople={oweYouPeople}
+        />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-        <SpendingBarChart data={categoryData} title="Spending by category" />
-        <SpendingBarChart data={topItemsData} title="Top expenses" />
-</div>
+
+        {expensesList.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-2">
+          <SpendingBarChart
+            data={categoryData}
+            title="Spending by category"
+            color="#f59e0b"
+          />
+
+          <SpendingBarChart
+          data={topItemsData}
+          title="Top expenses"
+          color="#1e293b"
+          />
+          </div>
+        )}
+
         <div className="flex justify-end">
           <ExpenseForm />
         </div>
-        
+
         <div className="space-y-3">
-          {expenses?.length ? (
-            expenses.map((e) => (
-              <ExpenseCard key={e.id} expense={e} currentUserId={user.id} />
+          {expensesList.length > 0 ? (
+            expensesList.map((expense) => (
+              <ExpenseCard
+                key={expense.id}
+                expense={expense}
+                currentUserId={user.id}
+              />
             ))
           ) : (
-            <p className="text-sm text-hive-slate">No expenses yet.</p>
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+                <DollarSign className="h-10 w-10 text-hive-slate" />
+                <p className="text-sm text-hive-slate">
+                  No expenses yet. Add your first shared expense to get started.
+                </p>
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>
     </PageWrapper>
-  )
+  );
 }
-
