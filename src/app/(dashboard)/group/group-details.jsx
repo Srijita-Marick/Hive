@@ -287,34 +287,20 @@ function SettingsTab({
         </div>
       )}
 
-      {/* Danger zone */}
-      {(youOwe > 0 || youAreOwed > 0) && (
-  <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-    <p className="text-sm font-semibold text-amber-800">
-      Unsettled balances
-    </p>
-    <div className="mt-2 space-y-1 text-sm text-amber-900">
-      <p>You owe: ${Number(youOwe).toFixed(2)}</p>
-      <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
-    </div>
-    <p className="mt-2 text-xs text-amber-700">
-      It is recommended to clear all dues before leaving the group.
-    </p>
-  </div>
-)}
       <section className="pt-2 space-y-3">
         <Button
           variant="outline"
-          onClick={handleLeave}
+          onClick={onLeave}
           className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Leave group
         </Button>
+
         {isAdmin && (
           <Button
             variant="outline"
-            onClick={handleDelete}
+            onClick={onDelete}
             disabled={isDeleting}
             className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
           >
