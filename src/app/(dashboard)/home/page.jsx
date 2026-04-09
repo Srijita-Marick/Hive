@@ -78,6 +78,17 @@ export default async function HomePage() {
     .neq("status", "completed")
     .order("due_date", { ascending: true, nullsFirst: false })
     .limit(3);
+  const {data: sharedwith} = await supabase
+  .from("shopping_item_visibility")
+    .select("item_id, user_id")
+    .eq("user_id", user.id);
+  const sharedIds = sharedwith.map(row => row.item_id);
+  const { data: upcomingItems } = await supabase
+  .from("shopping_items")
+  .select("*")
+  .in("id", sharedIds)
+  .order("created_at", { ascending: true })
+  .limit(3);
   const { data: events } = await supabase
   .from("calendar_events")
   .select("*")
@@ -151,7 +162,30 @@ const upcomingEvents = Object.entries(eventsByDay)
             )}
           </CardContent>
         </Card>
-
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-base font-serif text-hive-navy">
+              <CheckSquare className="mr-1 inline h-4 w-4" />
+              Items To Buy
+            </CardTitle>
+            <Link href={ROUTES.SHOPPING} className="text-sm text-hive-honey hover:underline">
+              View all
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {upcomingItems?.length ? (
+              <ul className="space-y-2">
+                {upcomingItems.map((i) => (
+                  <li key={i.id} className="flex items-center justify-between text-sm">
+                    <span className="text-hive-navy">{i.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-hive-slate">No items to buy</p>
+            )}
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-serif text-hive-navy">
