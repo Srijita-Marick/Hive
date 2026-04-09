@@ -37,56 +37,39 @@ export async function getAgreementData() {
     .eq("group_id", profile.group_id)
     .order("created_at", { ascending: true });
 
+  const { data: deleteRequests } = await supabase
+    .from("agreement_rule_delete_requests")
+    .select("id, rule_id, requested_by")
+    .in(
+      "rule_id",
+      (rules ?? []).map((r) => r.id)
+    );
+
   const { data: signatures } = await supabase
     .from("agreement_signatures")
     .select("user_id, legal_name, signed_at")
     .eq("group_id", profile.group_id);
 
-  // Pending section delete requests for this group
-  const { data: sectionDeleteRequests } = await supabase
-    .from("agreement_section_delete_requests")
-    .select("id, section_id, requested_by, created_at")
-    .eq("group_id", profile.group_id);
-
-  // Votes for those requests
-  const sectionRequestIds = (sectionDeleteRequests ?? []).map((r) => r.id);
-  let sectionDeleteVotes = [];
-  if (sectionRequestIds.length > 0) {
-    const { data } = await supabase
-      .from("agreement_section_delete_votes")
-      .select("id, request_id, user_id, approved")
-      .in("request_id", sectionRequestIds);
-    sectionDeleteVotes = data ?? [];
-  }
-
-  // Pending rule delete requests for this group
-  const { data: ruleDeleteRequests } = await supabase
-    .from("agreement_rule_delete_requests")
-    .select("id, rule_id, requested_by, created_at")
-    .eq("group_id", profile.group_id);
-
-  // Votes for those requests
-  const ruleRequestIds = (ruleDeleteRequests ?? []).map((r) => r.id);
-  let ruleDeleteVotes = [];
-  if (ruleRequestIds.length > 0) {
-    const { data } = await supabase
-      .from("agreement_rule_delete_votes")
-      .select("id, request_id, user_id, approved")
-      .in("request_id", ruleRequestIds);
-    ruleDeleteVotes = data ?? [];
-  }
+  const lastSigned = signatures?.length
+    ? Math.max(...signatures.map((s) => new Date(s.signed_at).getTime()))
+    : null;
+  const lastRuleAdded = rules?.length
+    ? Math.max(...rules.map((r) => new Date(r.created_at).getTime()))
+    : null;
+  const needsResign =
+    lastRuleAdded !== null &&
+    (lastSigned === null || lastRuleAdded > lastSigned);
 
   return {
     groupId: profile.group_id,
     currentUserId: user.id,
+    memberCount: members?.length ?? 0,
     members: members ?? [],
     sections: sections ?? [],
     rules: rules ?? [],
+    deleteRequests: deleteRequests ?? [],
     signatures: signatures ?? [],
-    sectionDeleteRequests: sectionDeleteRequests ?? [],
-    sectionDeleteVotes,
-    ruleDeleteRequests: ruleDeleteRequests ?? [],
-    ruleDeleteVotes,
+    needsResign,
   };
 }
 
@@ -98,7 +81,6 @@ export async function addSection(groupId, label) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
-
   if (!label?.trim()) return { error: "Section name cannot be empty" };
 
   const { data: existing } = await supabase
@@ -123,172 +105,114 @@ export async function addSection(groupId, label) {
   return { success: true };
 }
 
-/**
- * Request deletion of a section.
- * Creates a delete request and automatically casts an "approved" vote for
- * the requesting user. If the group has only one member the section is deleted
- * immediately (unanimous by definition).
- */
-export async function requestSectionDelete(sectionId) {
+export async function requestSectionDeletion(sectionId) {
   const supabase = await createSupabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  // Get the section and verify membership
+  const { error } = await supabase
+    .from("agreement_sections")
+    .update({
+      pending_deletion: true,
+      deletion_requested_by: user.id,
+      deletion_votes: JSON.stringify([{ user_id: user.id, vote: "approve" }]),
+    })
+    .eq("id", sectionId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/agreement");
+  return { success: true };
+}
+
+export async function voteSectionDeletion(sectionId, vote) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
   const { data: section } = await supabase
     .from("agreement_sections")
-    .select("id, group_id")
+    .select("*, group_id")
     .eq("id", sectionId)
     .single();
 
   if (!section) return { error: "Section not found" };
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.group_id !== section.group_id)
-    return { error: "Not authorized" };
-
-  // Don't create a duplicate request
-  const { data: existingRequest } = await supabase
-    .from("agreement_section_delete_requests")
-    .select("id")
-    .eq("section_id", sectionId)
-    .maybeSingle();
-
-  let requestId = existingRequest?.id;
-
-  if (!requestId) {
-    const { data: newRequest, error: reqError } = await supabase
-      .from("agreement_section_delete_requests")
-      .insert({
-        section_id: sectionId,
-        group_id: section.group_id,
-        requested_by: user.id,
-      })
-      .select("id")
-      .single();
-
-    if (reqError) return { error: reqError.message };
-    requestId = newRequest.id;
-  }
-
-  // Cast requester's vote (avoid in case they already voted)
-  await supabase.from("agreement_section_delete_votes").upsert(
-    { request_id: requestId, user_id: user.id, approved: true },
-    { onConflict: "request_id,user_id" }
-  );
-
-  // Check if unanimous approval
   const { data: members } = await supabase
     .from("profiles")
     .select("id")
     .eq("group_id", section.group_id);
 
-  const memberIds = (members ?? []).map((m) => m.id);
+  const memberCount = members?.length ?? 1;
+  const currentVotes = Array.isArray(section.deletion_votes)
+    ? section.deletion_votes
+    : JSON.parse(section.deletion_votes || "[]");
 
-  const { data: votes } = await supabase
-    .from("agreement_section_delete_votes")
-    .select("user_id, approved")
-    .eq("request_id", requestId);
+  const updatedVotes = [
+    ...currentVotes.filter((v) => v.user_id !== user.id),
+    { user_id: user.id, vote },
+  ];
 
-  const approvedIds = new Set(
-    (votes ?? []).filter((v) => v.approved).map((v) => v.user_id)
-  );
-  const allApproved = memberIds.every((id) => approvedIds.has(id));
+  const approveCount = updatedVotes.filter((v) => v.vote === "approve").length;
+  const rejectCount = updatedVotes.filter((v) => v.vote === "reject").length;
+  const majority = Math.floor(memberCount / 2) + 1;
 
-  if (allApproved) {
-    // Delete all rules in section first, then the section itself
-    await supabase.from("agreement_rules").delete().eq("section", sectionId);
+  // Ties go to rejection — section stays
+  if (rejectCount > 0 && rejectCount >= approveCount) {
     await supabase
       .from("agreement_sections")
-      .delete()
+      .update({
+        pending_deletion: false,
+        deletion_requested_by: null,
+        deletion_votes: JSON.stringify([]),
+      })
       .eq("id", sectionId);
-    // Cascade will clean up the request + votes
+
+    revalidatePath("/agreement");
+    return { success: true, result: "rejected" };
   }
 
+  if (approveCount >= majority) {
+    await supabase.from("agreement_rules").delete().eq("section", sectionId);
+    await supabase.from("agreement_sections").delete().eq("id", sectionId);
+
+    revalidatePath("/agreement");
+    return { success: true, result: "deleted" };
+  }
+
+  await supabase
+    .from("agreement_sections")
+    .update({ deletion_votes: JSON.stringify(updatedVotes) })
+    .eq("id", sectionId);
+
   revalidatePath("/agreement");
-  return { success: true, allApproved };
+  return { success: true, result: "pending" };
 }
 
-/**
- * Vote on a pending section delete request.
- */
-export async function voteSectionDelete(requestId, approved) {
+export async function cancelSectionDeletion(sectionId) {
   const supabase = await createSupabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  // Upsert the vote
-  const { error: voteError } = await supabase
-    .from("agreement_section_delete_votes")
-    .upsert(
-      { request_id: requestId, user_id: user.id, approved },
-      { onConflict: "request_id,user_id" }
-    );
+  const { error } = await supabase
+    .from("agreement_sections")
+    .update({
+      pending_deletion: false,
+      deletion_requested_by: null,
+      deletion_votes: JSON.stringify([]),
+    })
+    .eq("id", sectionId);
 
-  if (voteError) return { error: voteError.message };
-
-  if (!approved) {
-    // Any rejection cancels the request entirely
-    await supabase
-      .from("agreement_section_delete_requests")
-      .delete()
-      .eq("id", requestId);
-
-    revalidatePath("/agreement");
-    return { success: true, cancelled: true };
-  }
-
-  // Check if now unanimous
-  const { data: request } = await supabase
-    .from("agreement_section_delete_requests")
-    .select("section_id, group_id")
-    .eq("id", requestId)
-    .single();
-
-  if (!request) {
-    revalidatePath("/agreement");
-    return { success: true };
-  }
-
-  const { data: members } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("group_id", request.group_id);
-
-  const memberIds = (members ?? []).map((m) => m.id);
-
-  const { data: votes } = await supabase
-    .from("agreement_section_delete_votes")
-    .select("user_id, approved")
-    .eq("request_id", requestId);
-
-  const approvedIds = new Set(
-    (votes ?? []).filter((v) => v.approved).map((v) => v.user_id)
-  );
-  const allApproved = memberIds.every((id) => approvedIds.has(id));
-
-  if (allApproved) {
-    await supabase
-      .from("agreement_rules")
-      .delete()
-      .eq("section", request.section_id);
-    await supabase
-      .from("agreement_sections")
-      .delete()
-      .eq("id", request.section_id);
-  }
+  if (error) return { error: error.message };
 
   revalidatePath("/agreement");
-  return { success: true, allApproved };
+  return { success: true };
 }
 
 // Rules
@@ -299,7 +223,6 @@ export async function addRule(groupId, sectionId, content) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
-
   if (!content?.trim()) return { error: "Rule cannot be empty" };
 
   const { error } = await supabase.from("agreement_rules").insert({
@@ -311,16 +234,42 @@ export async function addRule(groupId, sectionId, content) {
 
   if (error) return { error: error.message };
 
+  // Clear all signatures — agreement changed
+  await supabase
+    .from("agreement_signatures")
+    .delete()
+    .eq("group_id", groupId);
+
   revalidatePath("/agreement");
   return { success: true };
 }
 
-/**
- * Request deletion of a rule.
- * Only the rule creator needs to approve — so if the requester IS the creator,
- * the rule is deleted immediately. Otherwise a pending request is created and
- * the creator must approve.
- */
+export async function deleteRule(ruleId, groupId) {
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("agreement_rules")
+    .delete()
+    .eq("id", ruleId);
+
+  if (error) return { error: error.message };
+
+  // Clear all signatures — agreement changed
+  await supabase
+    .from("agreement_signatures")
+    .delete()
+    .eq("group_id", groupId);
+
+  revalidatePath("/agreement");
+  return { success: true };
+}
+
+// Rule delete requests (creator must approve)
+
 export async function requestRuleDelete(ruleId) {
   const supabase = await createSupabaseServer();
   const {
@@ -328,64 +277,31 @@ export async function requestRuleDelete(ruleId) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
+  // Check if this user is the creator — if so, delete directly
   const { data: rule } = await supabase
     .from("agreement_rules")
-    .select("id, group_id, created_by")
+    .select("created_by, group_id")
     .eq("id", ruleId)
     .single();
 
   if (!rule) return { error: "Rule not found" };
 
-  // Verify the requesting user is in the group
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.group_id !== rule.group_id) return { error: "Not authorized" };
-
-  // If the requester is the creator, delete immediately
   if (rule.created_by === user.id) {
-    const { error: delError } = await supabase
-      .from("agreement_rules")
-      .delete()
-      .eq("id", ruleId);
-
-    if (delError) return { error: delError.message };
-
-    revalidatePath("/agreement");
-    return { success: true, deletedImmediately: true };
+    // Creator deletes directly
+    return deleteRule(ruleId, rule.group_id);
   }
 
-  // Otherwise create a pending request (if not already pending)
-  const { data: existingRequest } = await supabase
+  // Otherwise create a delete request
+  const { error } = await supabase
     .from("agreement_rule_delete_requests")
-    .select("id")
-    .eq("rule_id", ruleId)
-    .maybeSingle();
+    .insert({ rule_id: ruleId, requested_by: user.id });
 
-  if (existingRequest) {
-    return { success: true, pending: true };
-  }
-
-  const { error: reqError } = await supabase
-    .from("agreement_rule_delete_requests")
-    .insert({
-      rule_id: ruleId,
-      group_id: rule.group_id,
-      requested_by: user.id,
-    });
-
-  if (reqError) return { error: reqError.message };
+  if (error) return { error: error.message };
 
   revalidatePath("/agreement");
-  return { success: true, pending: true };
+  return { success: true };
 }
 
-/**
- * The rule creator approves or rejects a pending rule delete request.
- */
 export async function voteRuleDelete(requestId, approved) {
   const supabase = await createSupabaseServer();
   const {
@@ -395,40 +311,37 @@ export async function voteRuleDelete(requestId, approved) {
 
   const { data: request } = await supabase
     .from("agreement_rule_delete_requests")
-    .select("id, rule_id, group_id")
+    .select("rule_id")
     .eq("id", requestId)
     .single();
 
   if (!request) return { error: "Request not found" };
 
-  // Verify the current user is the rule creator
   const { data: rule } = await supabase
     .from("agreement_rules")
-    .select("created_by")
+    .select("created_by, group_id")
     .eq("id", request.rule_id)
     .single();
 
-  if (!rule || rule.created_by !== user.id)
-    return { error: "Only the rule creator can approve this deletion" };
+  if (!rule) return { error: "Rule not found" };
 
-  if (!approved) {
-    // Rejection — cancel the request
+  // Only the creator can approve/reject
+  if (rule.created_by !== user.id) return { error: "Not authorized" };
+
+  if (approved) {
+    // Delete the rule and clear signatures
+    await supabase.from("agreement_rules").delete().eq("id", request.rule_id);
+    await supabase
+      .from("agreement_signatures")
+      .delete()
+      .eq("group_id", rule.group_id);
+  } else {
+    // Just remove the request
     await supabase
       .from("agreement_rule_delete_requests")
       .delete()
       .eq("id", requestId);
-
-    revalidatePath("/agreement");
-    return { success: true, cancelled: true };
   }
-
-  // Approved — delete the rule (cascade handles the request)
-  const { error: delError } = await supabase
-    .from("agreement_rules")
-    .delete()
-    .eq("id", request.rule_id);
-
-  if (delError) return { error: delError.message };
 
   revalidatePath("/agreement");
   return { success: true };
@@ -442,7 +355,6 @@ export async function signAgreement(groupId, legalName) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
-
   if (!legalName?.trim()) return { error: "Please enter your full legal name" };
 
   const { error } = await supabase.from("agreement_signatures").upsert(
