@@ -49,16 +49,8 @@ export function AddSectionForm({ groupId }) {
               {error}
             </div>
           )}
-          <Input
-            name="label"
-            placeholder="e.g. Kitchen Rules, Pet Policy..."
-            required
-          />
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-hive-honey text-white hover:bg-hive-amber"
-          >
+          <Input name="label" placeholder="e.g. Kitchen Rules, Pet Policy..." required />
+          <Button type="submit" disabled={isLoading} className="w-full bg-hive-honey text-white hover:bg-hive-amber">
             {isLoading ? "Adding..." : "Add Section"}
           </Button>
         </form>
