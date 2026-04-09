@@ -29,41 +29,44 @@ export default async function GroupPage({ searchParams }) {
     .eq("id", profile.group_id)
     .single();
 
+  if (!group) {
+    return (
+      <PageWrapper>
+        <GroupNoMembership error="Group not found" />
+      </PageWrapper>
+    );
+  }
+
   const { data: members } = await supabase
     .from("group_members")
     .select("*, profiles(id, email, full_name, avatar_url)")
     .eq("group_id", profile.group_id);
 
-  const currentMember = members?.find((m) => m.user_id === user.id);
-const membersList = members ?? [];
+  const membersList = members ?? [];
+  const currentMembership = membersList.find((m) => m.user_id === user.id);
+  const isAdmin = currentMembership?.role === "admin";
 
-const currentMembership = membersList.find(
-  (member) => member.user_id === user.id
-);
+  const { data: myUnsettled } = await supabase
+    .from("expense_splits")
+    .select("amount, expenses!inner(paid_by, group_id)")
+    .eq("user_id", user.id)
+    .eq("is_settled", false)
+    .eq("expenses.group_id", group.id);
 
-const isAdmin = currentMembership?.role === "admin";
+  const youOwe = (myUnsettled || [])
+    .filter((s) => s.expenses.paid_by !== user.id)
+    .reduce((sum, s) => sum + Number(s.amount || 0), 0);
 
-const { data: myUnsettled } = await supabase
-  .from("expense_splits")
-  .select("amount, expenses!inner(paid_by, group_id)")
-  .eq("user_id", user.id)
-  .eq("is_settled", false)
-  .eq("expenses.group_id", group.id);
+  const { data: othersUnsettled } = await supabase
+    .from("expense_splits")
+    .select("amount, expenses!inner(paid_by, group_id)")
+    .eq("expenses.paid_by", user.id)
+    .eq("is_settled", false)
+    .eq("expenses.group_id", group.id)
+    .neq("user_id", user.id);
 
-const youOwe = (myUnsettled || [])
-  .filter((s) => s.expenses.paid_by !== user.id)
-  .reduce((sum, s) => sum + Number(s.amount || 0), 0);
-
-const { data: othersUnsettled } = await supabase
-  .from("expense_splits")
-  .select("amount, expenses!inner(paid_by, group_id)")
-  .eq("expenses.paid_by", user.id)
-  .eq("is_settled", false)
-  .eq("expenses.group_id", group.id)
-  .neq("user_id", user.id);
-
-const youAreOwed = (othersUnsettled || [])
-  .reduce((sum, s) => sum + Number(s.amount || 0), 0);
+  const youAreOwed = (othersUnsettled || [])
+    .reduce((sum, s) => sum + Number(s.amount || 0), 0);
 
   return (
     <PageWrapper title="Group">
