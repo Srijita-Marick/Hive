@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DollarSign, CheckSquare, Calendar, Users } from "lucide-react";
+import { DollarSign, CheckSquare, Calendar, Users, ListTodo } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {eventOccurrences, groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { Button } from "@/components/ui/button";
@@ -165,7 +165,7 @@ const upcomingEvents = Object.entries(eventsByDay)
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-serif text-hive-navy">
-              <CheckSquare className="mr-1 inline h-4 w-4" />
+              <ListTodo className="mr-1 inline h-4 w-4" />
               Items To Buy
             </CardTitle>
             <Link href={ROUTES.SHOPPING} className="text-sm text-hive-honey hover:underline">
