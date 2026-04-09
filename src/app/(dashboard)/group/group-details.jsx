@@ -29,6 +29,7 @@ export function GroupDetails({
   youOwe = 0,
   youAreOwed = 0,
 }) {
+  const [activeTab, setActiveTab] = useState("members");
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
