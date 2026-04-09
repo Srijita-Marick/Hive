@@ -61,35 +61,35 @@ export async function createItem(formData) {
     return { success: true };
 }
 
-export async function updateChore(choreId, updates) {
+export async function updateItem(itemId, updates) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;
 
   const { error } = await auth.supabase
-    .from("chores")
+    .from("shopping_items")
     .update(updates)
-    .eq("id", choreId);
+    .eq("id", itemId);
 
   if (error) return { error: error.message };
 
-  revalidatePath("/chores");
+  revalidatePath("/shopping");
   revalidatePath("/home");
   return { success: true };
 }
 
-export async function deleteChore(choreId) {
+export async function deleteItem(itemId) {
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;
 
   const { error } = await auth.supabase
-    .from("chores")
+    .from("shopping_items")
     .delete()
-    .eq("id", choreId)
+    .eq("id", itemId)
     .eq("created_by", auth.user.id);
 
   if (error) return { error: error.message };
 
-  revalidatePath("/chores");
+  revalidatePath("/shopping");
   revalidatePath("/home");
   return { success: true };
 }
