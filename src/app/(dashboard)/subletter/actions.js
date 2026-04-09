@@ -1,19 +1,53 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireGroupMember } from "@/lib/auth";
+import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 import { sendSubletterInvite } from "@/lib/email";
+import { redirect } from "next/navigation";
+
+function makeInviteCode() {
+  return Math.random().toString(36).slice(2, 10).toUpperCase();
+}
+
+function fallbackNameFromEmail(email) {
+  if (!email) return "Pending Subletter";
+  return email.split("@")[0];
+}
+
+export async function generateSubletterInviteCode() {
+  const auth = await requireGroupMember("group_id");
+  if (auth.error) return auth;
+
+  const inviteCode = makeInviteCode();
+
+  const { error } = await auth.supabase.from("subletters").insert({
+    group_id: auth.profile.group_id,
+    primary_tenant_id: auth.user.id,
+    full_name: "Pending Subletter",
+    email: null,
+    invite_code: inviteCode,
+    status: "pending",
+  });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter");
+  redirect("/subletter");
+}
 
 export async function createSubletter(formData) {
   const auth = await requireGroupMember("group_id, full_name, email");
   if (auth.error) return auth;
 
-  const fullName = formData.get("fullName")?.toString().trim();
+  const rawFullName = formData.get("fullName")?.toString().trim() || "";
   const email = formData.get("email")?.toString().trim() || null;
 
-  if (!fullName) return { error: "Full name is required" };
+  if (!rawFullName && !email) {
+    return { error: "Enter a name or an email" };
+  }
 
-  const inviteCode = `SUB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const fullName = rawFullName || fallbackNameFromEmail(email);
+  const inviteCode = makeInviteCode();
 
   const { data: group } = await auth.supabase
     .from("groups")
@@ -27,27 +61,73 @@ export async function createSubletter(formData) {
     full_name: fullName,
     email,
     invite_code: inviteCode,
-    status: "active",
+    status: "pending",
   });
 
   if (error) return { error: error.message };
 
   if (email) {
-    try {
-      await sendSubletterInvite({
-        to: email,
-        inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
-        subletterName: fullName,
-        groupName: group?.name || "your group",
-        inviteCode,
-      });
-    } catch {
-      return { error: "Subletter created, but failed to send email invite." };
-    }
+  const result = await sendSubletterInvite({
+    to: email,
+    inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
+    subletterName: fullName,
+    groupName: group?.name || "your group",
+    inviteCode,
+  });
+
+  if (result?.error) {
+    return { error: "Invite created, but email failed to send." };
   }
+}
 
   revalidatePath("/subletter");
-  return { success: true };
+  redirect("/subletter");
+}
+
+export async function joinSubletterByCode(formData) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+
+  const inviteCode = formData.get("inviteCode")?.toString().trim();
+
+  if (!inviteCode) {
+    return { error: "Invite code is required" };
+  }
+
+  const { data: subletter, error: lookupError } = await auth.supabase
+    .from("subletters")
+    .select("*")
+    .eq("invite_code", inviteCode)
+    .single();
+
+  if (lookupError || !subletter) {
+    return { error: "Invalid invite code" };
+  }
+
+  if (subletter.subletter_id) {
+    return { error: "This invite code has already been used" };
+  }
+
+  const { error: updateError } = await auth.supabase
+    .from("subletters")
+    .update({
+      subletter_id: auth.user.id,
+      status: "active",
+    })
+    .eq("id", subletter.id);
+
+  if (updateError) {
+    return { error: updateError.message };
+  }
+
+  await auth.supabase
+    .from("profiles")
+    .update({ group_id: subletter.group_id })
+    .eq("id", auth.user.id);
+
+  revalidatePath("/subletter");
+  revalidatePath("/subletter/checklist");
+  redirect("/subletter");
 }
 
 export async function deleteSubletter(subletterId) {
@@ -76,6 +156,7 @@ export async function createMoveOutTask(formData) {
   const dueDate = formData.get("dueDate") || null;
 
   if (!title) return { error: "Task title is required" };
+  if (!checklistId) return { error: "Checklist is required" };
 
   const { error } = await auth.supabase.from("move_out_tasks").insert({
     checklist_id: checklistId,
