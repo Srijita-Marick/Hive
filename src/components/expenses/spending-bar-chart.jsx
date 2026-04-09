@@ -21,11 +21,6 @@ export default function SpendingBarChart({
 
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-        data={data}
-        margin={{ top: 10, right: 10, left: 0, bottom: 10 }}
-        barCategoryGap={data.length === 1 ? "80%" : "50%"}
-        >
           <BarChart
           data={data}
           margin={{ top: 10, right: 10, left: 0, bottom: 10 }}
