@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link";
-import { Calendar } from "lucide-react";
+import { Calendar, CurlyBraces } from "lucide-react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { ArrowBigRight, ArrowBigLeft } from "lucide-react";
@@ -240,27 +240,24 @@ export default function CalendarPage() {
                                   onClick={() => setSelectedEvent(e)}
                                 >
                                   <CardContent>
-                                    {/* Name centered horizontally */}
                                     <div className="text-center font-semibold text-base">
                                       {e.name}
                                     </div>
-
-                                    {/* Trash button absolutely positioned on the right, vertically centered */}
-                                    <button
-                                      className="absolute right-2 top-1/2 transform -translate-y-1/2 hover:text-hive-danger font-extrabold"
-                                      onClick={async (clickEvent) => {
-                                        clickEvent.stopPropagation();
-                                        await deleteEvent(e.id);
-                                        const result = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
-                                        if (!result.error) setEvents(result.data);
-                                        setPopupEvents(prev => prev.filter(event => event.id !== e.id));
-                                        if (selectedEvent?.id === e.id) setSelectedEvent(null);
-                                      }}
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </button>
-
-                                    {/* Event details */}
+                                    {userId === e.created_by && (
+                                      <button
+                                        className="absolute right-2 top-1/2 transform -translate-y-1/2 hover:text-hive-danger font-extrabold"
+                                        onClick={async (clickEvent) => {
+                                          clickEvent.stopPropagation();
+                                          await deleteEvent(e.id);
+                                          const result = await fetchMonthlyEvents(currentDate.getFullYear(), currentDate.getMonth());
+                                          if (!result.error) setEvents(result.data);
+                                          setPopupEvents(prev => prev.filter(event => event.id !== e.id));
+                                          if (selectedEvent?.id === e.id) setSelectedEvent(null);
+                                        }}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    )}
                                     <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
                                       <div>Start Date: {e.start_date}</div>
                                       <div>End Date: {e.end_date}</div>
@@ -298,6 +295,7 @@ export default function CalendarPage() {
                         {selectedEvent && (
                           <EventDetails
                             tags={tags}
+                            currentUserId={userId}
                             event={selectedEvent}
                             onClose={() => setSelectedEvent(null)}
                             onDelete={(deletedId) => {

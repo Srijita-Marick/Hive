@@ -10,7 +10,7 @@ import { deleteEvent, fetchUsers} from "@/app/(dashboard)/calendar/actions";
 import { CALENDAR_RECURRENCES } from "@/lib/constants";
 import { fetchVisibleTo} from "@/app/(dashboard)/calendar/actions";
 import { Trash2 } from "lucide-react";
-export function EventDetails({ tags = [], event, onDelete, onClose  }) {
+export function EventDetails({ tags = [], currentUserId, event, onDelete, onClose  }) {
   const [error, setError] = useState("");
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -125,17 +125,19 @@ export function EventDetails({ tags = [], event, onDelete, onClose  }) {
               <Input id="made_by" name="made_by" value={creator ?? ""} readOnly/>
            </div>
         <div className="flex justify-end">
-          <button
-            className="hover:text-hive-danger font-extrabold"
-            onClick={async (clickEvent) => {
-              clickEvent.stopPropagation();
-              await deleteEvent(event.id);
-              onDelete(event.id);
-              onClose(); 
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          {currentUserId === event.created_by && (
+            <button
+              className="hover:text-hive-danger font-extrabold"
+              onClick={async (clickEvent) => {
+                clickEvent.stopPropagation();
+                await deleteEvent(event.id);
+                onDelete(event.id);
+                onClose(); 
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
