@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Trash2, Play, CheckCircle } from "lucide-react";
 import { deleteItem, updateItem, fetchVisibleTo } from "@/app/(dashboard)/shopping/actions";
+import { createExpense } from "@/app/(dashboard)/expenses/actions";
 import { format, isBefore } from "date-fns";
 
 const STATUS_COLORS = {
@@ -20,6 +21,7 @@ const STATUS_LABELS = {
 
 export function ItemCard({ item, currentUserId }) {
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [users, setUsers] = useState([]);
   const isCreator = String(item.created_by).trim() === String(currentUserId).trim();
   let status = item.is_bought ? "bought" : "to_buy";
   async function handleStatusChange(isBought, boughtBy) {
@@ -35,19 +37,27 @@ export function ItemCard({ item, currentUserId }) {
           console.error(usersResult.error);
           return;
         }
+        setUsers(usersResult);
         setSelectedUsers(usersResult.filter(u => u.user_id !== currentUserId));
       }
   
       loadVisibleUsers();
     }, [item.id, item.created_by]);
-
+console.log(selectedUsers);
+console.log(item.bought_by)
   return (
     <Card>
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-hive-navy">{item.name}</span>
+              <span className="font-medium text-hive-navy mr-0">{item.name}
+              </span>
+              {item.quantity > 1 && (
+              <span className="font-medium text-hive-navy ml-0">
+                × {item.quantity}
+              </span>
+            )}
               <Badge className={STATUS_COLORS[status]}>
                 {STATUS_LABELS[status]}
               </Badge>
@@ -59,7 +69,14 @@ export function ItemCard({ item, currentUserId }) {
               <p className="mt-1 text-sm text-hive-slate">{item.description}</p>
             )}
             <p className="mt-1 text-xs text-hive-slate">
-              Shared With: {selectedUsers.map(u => u.full_name).join(", ")}
+              Shared With: {selectedUsers.length > 0 
+                    ? selectedUsers.map(u => u.full_name).join(", ") 
+                    : "No one"}
+            </p>
+            <p className="mt-1 text-xs text-hive-slate">
+              {item.is_bought
+                ? `Bought by: ${selectedUsers.find(u => u.user_id === item.bought_by)?.full_name || "You"}`
+                : ""}
             </p>
           </div>
           <div className="flex items-center gap-1">
