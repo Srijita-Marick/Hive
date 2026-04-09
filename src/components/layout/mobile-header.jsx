@@ -39,7 +39,7 @@ export function MobileHeader() {
   const closeMenu = () => setIsOpen(false);
 
   function NavLink({ href, label, icon: Icon }) {
-    const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href));
+    const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href + "/"));
     return (
       <Link
         href={href}

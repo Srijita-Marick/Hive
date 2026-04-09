@@ -21,7 +21,7 @@ export function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="flex items-center justify-around py-1.5">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href));
+          const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href + "/"));
           return (
             <Link
               key={href}

@@ -53,7 +53,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-1">
           {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-            const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href));
+            const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href + "/"));
             return (
               <Link
                 key={href}
