@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building } from "lucide-react";
@@ -29,6 +29,7 @@ const ACCOUNT_LINKS = [
 
 export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const headerRef = useRef(null);
   const pathname = usePathname();
   const { signOut } = useAuth();
   const onlineUsers = useGlobalPresence();
@@ -60,7 +61,7 @@ export function MobileHeader() {
   }
 
   return (
-    <div className="lg:hidden">
+    <div className="lg:hidden" ref={headerRef}>
       <div className="bg-hive-navy pt-safe" />
       <header className="flex items-center justify-between bg-hive-navy px-5 py-3">
         <Link href={ROUTES.HOME} className="group flex items-center gap-2">
@@ -88,17 +89,19 @@ export function MobileHeader() {
       {/* Overlay */}
       <div
         className={cn(
-          "fixed inset-0 top-[52px] z-30 bg-black/50 backdrop-blur-sm transition-opacity duration-200",
+          "fixed inset-0 z-30 bg-black/50 backdrop-blur-sm transition-opacity duration-200",
           isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
+        style={{ top: headerRef.current?.offsetHeight ?? 52 }}
         onClick={closeMenu}
         aria-hidden="true"
       />
 
       {/* Menu panel */}
       <div
+        style={{ top: headerRef.current?.offsetHeight ?? 52 }}
         className={cn(
-          "fixed left-0 right-0 top-[52px] z-50 bg-hive-navy/95 backdrop-blur-md border-t border-slate-700/50 px-5 py-4 transition-all duration-200 ease-out max-h-[80vh] overflow-y-auto",
+          "fixed left-0 right-0 z-50 bg-hive-navy/95 backdrop-blur-md border-t border-slate-700/50 px-5 py-4 transition-all duration-200 ease-out max-h-[80vh] overflow-y-auto",
           isOpen
             ? "translate-y-0 opacity-100"
             : "-translate-y-2 opacity-0 pointer-events-none"
