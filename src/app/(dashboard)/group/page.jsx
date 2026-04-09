@@ -69,7 +69,7 @@ const youAreOwed = (othersUnsettled || [])
     <PageWrapper title="Group">
     <GroupDetails
   group={group}
-  members={members}
+  members={membersList}
   currentUserId={user.id}
   isAdmin={isAdmin}
   youOwe={youOwe}
