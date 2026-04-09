@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Menu } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Menu, ListTodo } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 
 const NAV_ITEMS = [
   { href: ROUTES.HOME, label: "Home", icon: Home },
   { href: ROUTES.EXPENSES, label: "Expenses", icon: DollarSign },
+  { href: ROUTES.SHOPPING, label: "Shopping List", icon: ListTodo},
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.SETTINGS, label: "More", icon: Menu },
