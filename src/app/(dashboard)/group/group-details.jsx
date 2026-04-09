@@ -70,10 +70,21 @@ export function GroupDetails({
     if (result.error) alert(result.error);
   }
 
-  async function handleLeave() {
+async function handleLeave() {
+  if (youOwe > 0 || youAreOwed > 0) {
+    const message =
+      `You still have unsettled balances in this group.\n\n` +
+      `You owe: $${Number(youOwe).toFixed(2)}\n` +
+      `You are owed: $${Number(youAreOwed).toFixed(2)}\n\n` +
+      `Please settle balances before leaving, or confirm if you still want to leave.`;
+
+    if (!confirm(message)) return;
+  } else {
     if (!confirm("Are you sure you want to leave this group?")) return;
-    await leaveGroup();
   }
+
+  await leaveGroup();
+}
 
   async function handleRemove(memberId) {
     if (!confirm("Remove this member from the group?")) return;
