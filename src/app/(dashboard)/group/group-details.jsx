@@ -204,10 +204,12 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
 function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer, toast }) {
   const [editingNickname, setEditingNickname] = useState(null);
   const [nicknameValue, setNicknameValue] = useState("");
+  const [localNicknames, setLocalNicknames] = useState({});
 
   async function handleSaveNickname() {
     const result = await updateNickname(nicknameValue);
     if (result.error) { toast.error("Failed", result.error); return; }
+    setLocalNicknames((prev) => ({ ...prev, [currentUserId]: nicknameValue.trim() || null }));
     toast.success("Saved", nicknameValue ? `Nickname set to "${nicknameValue}"` : "Nickname removed");
     setEditingNickname(null);
   }
@@ -215,12 +217,13 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
   return (
     <div className="divide-y divide-gray-100">
       {members.map((m) => {
-        const initials = (m.nickname || m.profiles?.full_name || m.profiles?.email || "?")
+        const nickname = m.user_id in localNicknames ? localNicknames[m.user_id] : m.nickname;
+        const initials = (nickname || m.profiles?.full_name || m.profiles?.email || "?")
           .slice(0, 2)
           .toUpperCase();
         const isCurrentUser = m.user_id === currentUserId;
         const memberName = m.profiles?.full_name || m.profiles?.email;
-        const displayName = m.nickname || memberName;
+        const displayName = nickname || memberName;
         const isOnline = onlineUsers.has(m.user_id);
         const isEditingThis = editingNickname === m.user_id;
 
@@ -260,11 +263,11 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
                 ) : (
                   <span className="text-sm font-medium text-hive-navy truncate block">
                     {displayName}
-                    {m.nickname && <span className="text-hive-slate font-normal text-xs"> ({memberName})</span>}
-                    {isCurrentUser && !m.nickname && <span className="text-hive-slate font-normal"> (you)</span>}
+                    {nickname && <span className="text-hive-slate font-normal text-xs"> ({memberName})</span>}
+                    {isCurrentUser && !nickname && <span className="text-hive-slate font-normal"> (you)</span>}
                     {isCurrentUser && (
                       <button
-                        onClick={() => { setEditingNickname(m.user_id); setNicknameValue(m.nickname || ""); }}
+                        onClick={() => { setEditingNickname(m.user_id); setNicknameValue(nickname || ""); }}
                         className="ml-1.5 inline-flex text-hive-slate hover:text-hive-honey transition-colors"
                         title="Edit nickname"
                       >
