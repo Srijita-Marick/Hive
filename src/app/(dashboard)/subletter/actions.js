@@ -85,7 +85,7 @@ export async function createSubletter(formData) {
 }
 
 export async function joinSubletterByCode(formData) {
-  const auth = await getAuthenticatedUser();
+  const auth = await getAuthenticatedUser("group_id");
   if (auth.error) return auth;
 
   const inviteCode = formData.get("inviteCode")?.toString().trim();
@@ -108,7 +108,11 @@ export async function joinSubletterByCode(formData) {
     return { error: "This invite code has already been used" };
   }
 
-  const { error: updateError } = await auth.supabase
+  if (auth.profile?.group_id && auth.profile.group_id !== subletter.group_id) {
+    return { error: "Leave your current group before joining as a subletter." };
+  }
+
+  const { error: updateSubletterError } = await auth.supabase
     .from("subletters")
     .update({
       subletter_id: auth.user.id,
@@ -116,14 +120,30 @@ export async function joinSubletterByCode(formData) {
     })
     .eq("id", subletter.id);
 
-  if (updateError) {
-    return { error: updateError.message };
+  if (updateSubletterError) {
+    return { error: updateSubletterError.message };
   }
 
-  await auth.supabase
+  const { error: updateProfileError } = await auth.supabase
     .from("profiles")
     .update({ group_id: subletter.group_id })
     .eq("id", auth.user.id);
+
+  if (updateProfileError) {
+    return { error: updateProfileError.message };
+  }
+
+  const { error: memberError } = await auth.supabase
+    .from("group_members")
+    .insert({
+      group_id: subletter.group_id,
+      user_id: auth.user.id,
+      role: "member",
+    });
+
+  if (memberError && memberError.code !== "23505") {
+    return { error: memberError.message };
+  }
 
   revalidatePath("/subletter");
   revalidatePath("/subletter/checklist");
