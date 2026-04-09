@@ -67,18 +67,18 @@ export async function createSubletter(formData) {
   if (error) return { error: error.message };
 
   if (email) {
-    try {
-      await sendSubletterInvite({
-        to: email,
-        inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
-        subletterName: fullName,
-        groupName: group?.name || "your group",
-        inviteCode,
-      });
-    } catch {
-      return { error: "Invite created, but email failed to send." };
-    }
+  const result = await sendSubletterInvite({
+    to: email,
+    inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
+    subletterName: fullName,
+    groupName: group?.name || "your group",
+    inviteCode,
+  });
+
+  if (result?.error) {
+    return { error: "Invite created, but email failed to send." };
   }
+}
 
   revalidatePath("/subletter");
   redirect("/subletter");
