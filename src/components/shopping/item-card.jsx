@@ -62,8 +62,7 @@ console.log(item.bought_by)
             </div>
             {item.quantity > 1 && (
               <span className=" text-hive-slate text-sm ">
-                Quantity: 
-                  {item.quantity}
+                Quantity: {item.quantity}
               </span>
             )}
             {item.description && (
