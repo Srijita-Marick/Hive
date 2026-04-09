@@ -24,7 +24,7 @@ export default function CalendarPage() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const today = new Date();
   const[currentDate, setCurrentDate] = useState(new Date());
-  const [hasGroup, setHasGroup] = useState(false)
+  const [hasGroup, setHasGroup] = useState(null);
   let findFirst =  new Date();
   useEffect(() => {
   async function newUser() {
@@ -38,7 +38,6 @@ export default function CalendarPage() {
     if (!tagsResult.error) setTags(tagsResult.data);
   }
   useEffect(() => {
-    if (!hasGroup) return;
     async function getData() {
       await loadTags();
       const id = await getUser();   // fetch user ID from server function
@@ -98,7 +97,13 @@ export default function CalendarPage() {
       document.body.style.overflow = "auto";
     };
 }, [popupDay]);
-
+  if (hasGroup === null) {
+    return(
+      < >
+    </>
+    );
+ 
+}
   if(!hasGroup){
      return (
       <PageWrapper title="Calendar">
@@ -121,60 +126,67 @@ export default function CalendarPage() {
   }
   return (
     <PageWrapper title="Calendar">
-       <div className="mb-4 flex flex-col items-center text-center">
+       <div className="mb-4 flex flex-col items-center text-center ">
         {( 
           <>
-           <div className="relative w-full max-w-5xl mx-auto font-serif  text-white text-2xl md:text-4xl bg-hive-amber border-hive-honey border-2 border-b rounded flex items-center justify-between p-1 pt-2 pb-2">
-              <div className="w-12 md:w-16" /> 
-              <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-4">
-                <button
-                  className="p-2 rounded hover:bg-hive-honey"
-                  onClick={() =>
-                    setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
-                  }
-                >
-                  <ArrowBigLeft className="w-5 h-5 md:w-[25px] md:h-[25px]" />
-                </button>
-                <span>{currentDate.toLocaleDateString("en-CA", { month: "long" })}</span>
-                <button
-                  className="p-2 rounded hover:bg-hive-honey"
-                  onClick={() =>
-                    setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
-                  }
-                >
-                  <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px]" />
-                </button>
-              </div>
-              <div className="text-hive-white font-sans text-base md:text-3xl mr-1">
+           <div className="w-full max-w-5xl mx-auto font-serif text-white text-2xl md:text-4xl bg-hive-navy border-2 border-hive-navy  rounded flex items-center justify-between px-4 py-2">
+              <button
+                className="p-2 rounded hover:bg-hive-honey"
+                onClick={() =>
+                  setCurrentDate(prev =>
+                    new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                  )
+                }
+              >
+                <ArrowBigLeft className="w-5 h-5 md:w-[25px] md:h-[25px]" />
+              </button>
+
+              <div className="flex-1 text-center flex items-baseline justify-center gap-3">
+              <span>
+                {currentDate.toLocaleDateString("en-CA", { month: "long" })}
+              </span>
+
+              <span className="text-[42px]">
                 {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
-              </div>
+              </span>
             </div>
-            <div className="grid grid-cols-7 border border-hive-honey rounded w-full max-w-5xl mx-auto  overflow-x-auto">
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+              <button
+                className="p-2 rounded hover:bg-hive-honey"
+                onClick={() =>
+                  setCurrentDate(prev =>
+                    new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                  )
+                }
+              >
+                <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px]" />
+              </button>
+            </div>
+            <div className="grid grid-cols-7 border border-hive-navy rounded w-full max-w-5xl mx-auto  overflow-x-auto">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sun</span>
                 <span className="hidden sm:inline">Sunday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Mon</span>
                 <span className="hidden sm:inline">Monday</span>  
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Tues</span>
                 <span className="hidden sm:inline">Tuesday</span> 
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
                 <span className="sm:hidden">Wed</span>
                 <span className="hidden sm:inline">Wednesday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Thurs</span>
                 <span className="hidden sm:inline">Thursday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Fri</span>
                 <span className="hidden sm:inline">Friday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-honey flex justify-center items-center p-1 bg-hive-navy text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sat</span>
                 <span className="hidden sm:inline">Saturday</span>
             </div>
@@ -182,12 +194,12 @@ export default function CalendarPage() {
                 isEmpty ? (
                   <div
                     key={index}
-                     className="w-full h-full border border-hive-honey bg-white aspect-square flex justify-center items-center"
+                     className="w-full h-full border border-hive-navy bg-white aspect-square flex justify-center items-center"
                   />
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border hover:bg-hive-wax border-hive-honey aspect-square flex flex-col items-left p-1 bg-white cursor-pointer overflow-hidden text-xs md:text-[16px]"
+                    className="w-full h-full border hover:bg-hive-wax border-hive-navy aspect-square flex flex-col items-left p-1 bg-white cursor-pointer overflow-hidden text-xs md:text-[16px]"
                     onClick={() => handleClick(day, dayEvents)}
                   >
                     <div className="flex justify-start items-start">
