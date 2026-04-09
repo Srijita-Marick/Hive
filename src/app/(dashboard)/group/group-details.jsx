@@ -31,8 +31,11 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const onlineUsers = usePresence(`group:${group.id}`, currentUserId);
+<<<<<<< HEAD
   const toast = useToast();
   const { confirm: showConfirm, dialogProps } = useConfirmDialog();
+=======
+>>>>>>> feature/chat
 
   const onlineCount = members.filter((m) => onlineUsers.has(m.user_id)).length;
 

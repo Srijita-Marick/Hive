@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut } from "lucide-react";
+import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.GROUP, label: "Group", icon: Users },
+  { href: ROUTES.CHAT, label: "Chat", icon: MessageSquare},
   { href: ROUTES.SETTINGS, label: "Settings", icon: Settings },
   { href: ROUTES.PROFILE, label: "Profile", icon: User },
 ];

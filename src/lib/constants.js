@@ -5,10 +5,9 @@ export const ROUTES = {
   CHORES: "/chores",
   CALENDAR: "/calendar",
   GROUP: "/group",
+  CHAT: "/chat",
   SETTINGS: "/settings",
   PROFILE: "/profile",
-  SUBLET: "/sublet",
-  SUBLETTER: "/subletter",
 };
 
 export const ROLES = {
@@ -28,13 +27,6 @@ export const EXPENSE_CATEGORIES = [
   "Internet",
   "Entertainment",
   "Other",
-];
-export const CALENDAR_RECURRENCES = [
-  "Daily",
-  "Weekly",
-  "Biweekly",
-  "Monthly",
-  "Yearly",
 ];
 
 export const SPLIT_TYPES = {
