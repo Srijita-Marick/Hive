@@ -101,6 +101,7 @@ const upcomingEvents = Object.entries(eventsByDay)
       occurrenceDate: date, 
     }))
   )
+  .filter(e => new Date(e.occurrenceDate) >= currentDate)
   .sort((a, b) => new Date(a.occurrenceDate) - new Date(b.occurrenceDate))
   .slice(0, 3);
   return (
