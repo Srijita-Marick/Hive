@@ -287,20 +287,34 @@ function SettingsTab({
         </div>
       )}
 
+      {/* Danger zone */}
+      {(youOwe > 0 || youAreOwed > 0) && (
+  <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+    <p className="text-sm font-semibold text-amber-800">
+      Unsettled balances
+    </p>
+    <div className="mt-2 space-y-1 text-sm text-amber-900">
+      <p>You owe: ${Number(youOwe).toFixed(2)}</p>
+      <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
+    </div>
+    <p className="mt-2 text-xs text-amber-700">
+      It is recommended to clear all dues before leaving the group.
+    </p>
+  </div>
+)}
       <section className="pt-2 space-y-3">
         <Button
           variant="outline"
-          onClick={onLeave}
+          onClick={handleLeave}
           className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Leave group
         </Button>
-
         {isAdmin && (
           <Button
             variant="outline"
-            onClick={onDelete}
+            onClick={handleDelete}
             disabled={isDeleting}
             className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
           >
@@ -430,11 +444,14 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
       >
         <span className="text-sm text-hive-slate">Code</span>
         <div className="flex items-center gap-2">
-          <code className="font-mono text-sm font-semibold text-hive-navy">{inviteCode}</code>
-          {copied
-            ? <Check className="h-4 w-4 text-green-500" />
-            : <Copy className="h-4 w-4 text-hive-slate" />
-          }
+          <code className="font-mono text-sm font-semibold text-hive-navy">
+            {inviteCode}
+          </code>
+          {copied ? (
+            <Check className="h-4 w-4 text-green-500" />
+          ) : (
+            <Copy className="h-4 w-4 text-hive-slate" />
+          )}
         </div>
       </button>
 
@@ -456,115 +473,10 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
         </div>
       </button>
 
-      {/* Email invite */}
       <div>
         <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
         <InviteForm />
       </div>
-
-      {/* Members section */}
-      <section>
-        <h3 className="text-sm font-semibold text-hive-navy mb-3">
-          Members
-        </h3>
-        <ul className="space-y-1">
-          {members.map((m) => {
-            const initials = (m.profiles?.full_name || m.profiles?.email || "?")
-              .slice(0, 2)
-              .toUpperCase();
-            const isCurrentUser = m.user_id === currentUserId;
-            const memberName = m.profiles?.full_name || m.profiles?.email;
-
-            return (
-              <li
-                key={m.id}
-                className={`flex items-center justify-between rounded-lg px-3 py-3 ${isCurrentUser ? "bg-hive-wax/40" : ""}`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="h-10 w-10 shrink-0">
-                    <AvatarFallback className="bg-hive-wax text-hive-navy text-sm font-medium">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-hive-navy truncate">
-                        {memberName}
-                        {isCurrentUser && " (you)"}
-                      </span>
-                      <Badge variant="secondary" className="text-xs shrink-0">
-                        {m.role}
-                      </Badge>
-                    </div>
-                    {m.profiles?.full_name && m.profiles?.email && (
-                      <p className="text-xs text-hive-slate truncate">{m.profiles.email}</p>
-                    )}
-                  </div>
-                </div>
-                {isAdmin && !isCurrentUser && (
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleTransferAdmin(m.user_id, memberName)}
-                      className="h-11 w-11 text-hive-slate hover:text-hive-navy"
-                      title="Make admin"
-                    >
-                      <ShieldCheck className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemove(m.user_id)}
-                      className="h-11 w-11 text-hive-slate hover:text-hive-danger"
-                      title="Remove member"
-                    >
-                      <UserMinus className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* Danger zone */}
-      {(youOwe > 0 || youAreOwed > 0) && (
-  <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-    <p className="text-sm font-semibold text-amber-800">
-      Unsettled balances
-    </p>
-    <div className="mt-2 space-y-1 text-sm text-amber-900">
-      <p>You owe: ${Number(youOwe).toFixed(2)}</p>
-      <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
-    </div>
-    <p className="mt-2 text-xs text-amber-700">
-      It is recommended to clear all dues before leaving the group.
-    </p>
-  </div>
-)}
-      <section className="pt-2 space-y-3">
-        <Button
-          variant="outline"
-          onClick={handleLeave}
-          className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
-        >
-          <LogOut className="mr-2 h-4 w-4" />
-          Leave group
-        </Button>
-        {isAdmin && (
-          <Button
-            variant="outline"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
-            {isDeleting ? "Deleting..." : "Delete group"}
-          </Button>
-        )}
-      </section>
     </div>
   );
-}
+};
