@@ -24,7 +24,7 @@ export default function CalendarPage() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const today = new Date();
   const[currentDate, setCurrentDate] = useState(new Date());
-  const [hasGroup, setHasGroup] = useState(false)
+  const [hasGroup, setHasGroup] = useState(null);
   let findFirst =  new Date();
   useEffect(() => {
   async function newUser() {
@@ -38,7 +38,6 @@ export default function CalendarPage() {
     if (!tagsResult.error) setTags(tagsResult.data);
   }
   useEffect(() => {
-    if (!hasGroup) return;
     async function getData() {
       await loadTags();
       const id = await getUser();   // fetch user ID from server function
@@ -98,7 +97,13 @@ export default function CalendarPage() {
       document.body.style.overflow = "auto";
     };
 }, [popupDay]);
-
+  if (hasGroup === null) {
+    return(
+      < >
+    </>
+    );
+ 
+}
   if(!hasGroup){
      return (
       <PageWrapper title="Calendar">
@@ -125,43 +130,37 @@ export default function CalendarPage() {
         {( 
           <>
            <div className="w-full max-w-5xl mx-auto font-serif text-white text-2xl md:text-4xl bg-hive-navy border-2 border-hive-navy  rounded flex items-center justify-between px-4 py-2">
-  
-  {/* LEFT ARROW */}
-  <button
-    className="p-2 rounded hover:bg-hive-honey"
-    onClick={() =>
-      setCurrentDate(prev =>
-        new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-      )
-    }
-  >
-    <ArrowBigLeft className="w-5 h-5 md:w-[25px] md:h-[25px]" />
-  </button>
+              <button
+                className="p-2 rounded hover:bg-hive-honey"
+                onClick={() =>
+                  setCurrentDate(prev =>
+                    new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                  )
+                }
+              >
+                <ArrowBigLeft className="w-5 h-5 md:w-[25px] md:h-[25px]" />
+              </button>
 
-  {/* CENTER TITLE */}
-  <div className="flex-1 text-center flex items-baseline justify-center gap-3">
-  <span>
-    {currentDate.toLocaleDateString("en-CA", { month: "long" })}
-  </span>
+              <div className="flex-1 text-center flex items-baseline justify-center gap-3">
+              <span>
+                {currentDate.toLocaleDateString("en-CA", { month: "long" })}
+              </span>
 
-  <span className="text-[42px]">
-    {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
-  </span>
-</div>
-  
-
-  {/* RIGHT ARROW */}
-  <button
-    className="p-2 rounded hover:bg-hive-honey"
-    onClick={() =>
-      setCurrentDate(prev =>
-        new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-      )
-    }
-  >
-    <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px]" />
-  </button>
-</div>
+              <span className="text-[42px]">
+                {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
+              </span>
+            </div>
+              <button
+                className="p-2 rounded hover:bg-hive-honey"
+                onClick={() =>
+                  setCurrentDate(prev =>
+                    new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                  )
+                }
+              >
+                <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px]" />
+              </button>
+            </div>
             <div className="grid grid-cols-7 border border-hive-navy rounded w-full max-w-5xl mx-auto  overflow-x-auto">
             <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sun</span>
