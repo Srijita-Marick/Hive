@@ -93,3 +93,36 @@ export async function deleteItem(itemId) {
   revalidatePath("/home");
   return { success: true };
 }
+async function fetchUsers(){
+    const auth = await getAuthenticatedUser();
+  
+    const { data: profile, error: profileError } = await auth.supabase
+      .from("profiles")
+      .select("group_id")
+      .eq("id", auth.user.id)
+      .single();
+    if (profileError) throw profileError;
+  // get members of the group
+  const { data: members, error: membersError } = await auth.supabase
+    .from("group_members")
+    .select("user_id, profiles(full_name, email)") // assumes FK called 'profiles'
+    .eq("group_id", profile.group_id);
+  if (membersError) throw membersError;
+  return {data: members};
+}
+export async function fetchVisibleTo(item_id){
+  const auth = await getAuthenticatedUser();
+  const { data: visibilityData = [], error: visibilityError } = await auth.supabase
+    .from("shopping_item_visibility")
+    .select("item_id, user_id")
+    .eq("item_id", item_id);
+  if (visibilityError) return { error: visibilityError.message };
+  let all_members = (await fetchUsers()).data;
+   const visibleUsers = all_members
+    .filter((member) => visibilityData.some(v => v.user_id === member.user_id))
+    .map(member => ({
+      user_id: member.user_id,
+      full_name: member.profiles?.full_name
+    }));
+    return visibleUsers;
+}
