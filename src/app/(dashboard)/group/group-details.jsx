@@ -13,6 +13,7 @@ import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup, upda
 import { InviteForm } from "@/components/group/invite-form";
 import { usePresence } from "@/hooks/use-presence";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog, useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const TABS = [
