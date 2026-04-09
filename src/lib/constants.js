@@ -7,6 +7,7 @@ export const ROUTES = {
   GROUP: "/group",
   CHAT: "/chat",
   SUBLETTER: "/subletter",
+  SUBLET: "/sublet",
   SETTINGS: "/settings",
   PROFILE: "/profile",
 };
