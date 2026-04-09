@@ -7,6 +7,7 @@ import { DeletionVoteBanner } from "@/components/agreement/deletion-vote-banner"
 import { PrintButton } from "@/components/agreement/print-button";
 import { RuleCard } from "@/components/agreement/rule-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AgreementAutoRefresh } from "@/components/agreement/agreement-auto-refresh";
 
 export default async function RoommateAgreementPage() {
   const result = await getAgreementData();
@@ -47,6 +48,7 @@ export default async function RoommateAgreementPage() {
   return (
     <PageWrapper title="Roommate Agreement">
       <div className="space-y-4">
+        <AgreementAutoRefresh />
 
         {/* Re-sign banner */}
         {needsResign && (
