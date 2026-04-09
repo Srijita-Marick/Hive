@@ -13,6 +13,7 @@ import {
 export default function SpendingBarChart({
   data,
   title = "Spending by category",
+  color = "#f59e0b",
 }) {
   return (
     <div className="w-full rounded-xl border bg-white p-4">
@@ -33,10 +34,10 @@ export default function SpendingBarChart({
               contentStyle={{ borderRadius: "12px", border: "1px solid #e5e7eb" }}
             />
         <Bar
-          dataKey="total"
-          fill="#f59e0b"
-          radius={[8, 8, 0, 0]}
-          barSize={data.length === 1 ? 50 : 30}
+        dataKey="total"
+        fill={color}
+        radius={[8, 8, 0, 0]}
+        barSize={data.length === 1 ? 50 : 30}
         />
           </BarChart>
         </ResponsiveContainer>
