@@ -34,6 +34,13 @@ export default async function GroupPage({ searchParams }) {
     .eq("group_id", profile.group_id);
 
   const currentMember = members?.find((m) => m.user_id === user.id);
+const membersList = members ?? [];
+
+const currentMembership = membersList.find(
+  (member) => member.user_id === user.id
+);
+
+const isAdmin = currentMembership?.role === "admin";
 
   return (
     <PageWrapper title="Group">
