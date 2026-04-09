@@ -92,7 +92,7 @@ export async function settleExpense(splitId) {
 }
 ;
 
-export async function settleUpWithUser(otherUserId) {
+export async function settleAmountWithUser(otherUserId, settleAmount) {
   const supabase = await createSupabaseServer();
 
   const {
@@ -100,6 +100,11 @@ export async function settleUpWithUser(otherUserId) {
   } = await supabase.auth.getUser();
 
   if (!user) return { error: "Not authenticated" };
+
+  const amountToSettle = Number(settleAmount);
+  if (!amountToSettle || amountToSettle <= 0) {
+    return { error: "Enter a valid amount" };
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -109,32 +114,48 @@ export async function settleUpWithUser(otherUserId) {
 
   if (!profile?.group_id) return { error: "No group found" };
 
-  // find all unsettled splits where current user owes otherUserId
   const { data: splits, error: fetchError } = await supabase
     .from("expense_splits")
-    .select("id, user_id, expenses!inner(id, paid_by, group_id)")
+    .select("id, amount, settled_amount, expenses!inner(id, paid_by, group_id)")
     .eq("user_id", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
-    .eq("expenses.paid_by", otherUserId);
+    .eq("expenses.paid_by", otherUserId)
+    .order("id", { ascending: true });
 
   if (fetchError) return { error: fetchError.message };
+  if (!splits?.length) return { error: "No unsettled balances found" };
 
-  if (!splits?.length) {
-    return { error: "No unsettled balances found" };
+  let remainingToApply = amountToSettle;
+
+  for (const split of splits) {
+    if (remainingToApply <= 0) break;
+
+    const total = Number(split.amount || 0);
+    const alreadySettled = Number(split.settled_amount || 0);
+    const remaining = total - alreadySettled;
+
+    if (remaining <= 0) continue;
+
+    const payment = Math.min(remaining, remainingToApply);
+    const newSettledAmount = alreadySettled + payment;
+    const fullySettled = newSettledAmount >= total;
+
+    const { error: updateError } = await supabase
+      .from("expense_splits")
+      .update({
+        settled_amount: newSettledAmount,
+        is_settled: fullySettled,
+      })
+      .eq("id", split.id);
+
+    if (updateError) return { error: updateError.message };
+
+    remainingToApply -= payment;
   }
-
-  const splitIds = splits.map((split) => split.id);
-
-  const { error: updateError } = await supabase
-    .from("expense_splits")
-    .update({ is_settled: true })
-    .in("id", splitIds);
-
-  if (updateError) return { error: updateError.message };
 
   revalidatePath("/expenses");
   revalidatePath("/group");
 
   return { success: true };
-};
+}
