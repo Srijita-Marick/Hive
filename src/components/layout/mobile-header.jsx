@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useGlobalPresence } from "@/components/providers/presence-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 
@@ -25,6 +26,8 @@ export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const { signOut } = useAuth();
+  const onlineUsers = useGlobalPresence();
+  const onlineCount = onlineUsers.size;
 
   const closeMenu = () => setIsOpen(false);
 
@@ -36,6 +39,12 @@ export function MobileHeader() {
             Hive
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-blue-400 opacity-60" />
+          {onlineCount > 0 && (
+            <span className="flex items-center gap-1 text-xs text-slate-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+              {onlineCount}
+            </span>
+          )}
         </Link>
 
         <button
