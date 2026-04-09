@@ -6,6 +6,7 @@ import { PageWrapper } from "@/components/layout/page-wrapper";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import InvitePanel from "@/components/subletter/invite-panel";
 import SubletterList from "@/components/subletter/subletter-list";
+import PrimaryTenantCard from "@/components/subletter/primary-tenant-card";
 import { ROUTES } from "@/lib/constants";
 
 export default async function SubletterPage() {
@@ -17,7 +18,7 @@ export default async function SubletterPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("group_id")
+    .select("group_id, full_name, email")
     .eq("id", user.id)
     .single();
 
@@ -42,6 +43,12 @@ export default async function SubletterPage() {
     );
   }
 
+  const { data: group } = await supabase
+    .from("groups")
+    .select("name")
+    .eq("id", profile.group_id)
+    .single();
+
   const { data: subletters } = await supabase
     .from("subletters")
     .select("*")
@@ -51,7 +58,17 @@ export default async function SubletterPage() {
   return (
     <PageWrapper title="Subletter">
       <div className="space-y-6">
-        <InvitePanel />
+        <InvitePanel
+          latestSubletter={subletters?.[0] || null}
+          groupName={group?.name || "your group"}
+          inviterName={profile.full_name || profile.email || "A roommate"}
+        />
+
+        <PrimaryTenantCard
+          fullName={profile.full_name || "Primary Tenant"}
+          email={profile.email}
+        />
+
         <SubletterList subletters={subletters || []} />
       </div>
     </PageWrapper>

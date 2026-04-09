@@ -2,6 +2,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { NotificationProvider } from "@/components/providers/notification-provider";
+import { PresenceProvider } from "@/components/providers/presence-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,9 +38,11 @@ export default function RootLayout({ children }) {
     <html lang="en" className="bg-honeycomb">
       <body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
         <AuthProvider>
-          <NotificationProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </NotificationProvider>
+          <PresenceProvider>
+            <NotificationProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </NotificationProvider>
+          </PresenceProvider>
         </AuthProvider>
       </body>
     </html>

@@ -6,10 +6,12 @@ export const ROUTES = {
   CHORES: "/chores",
   CALENDAR: "/calendar",
   GROUP: "/group",
+  CHAT: "/chat",
+  SUBLETTER: "/subletter",
+  SUBLET: "/sublet",
   SETTINGS: "/settings",
   PROFILE: "/profile",
-  SUBLET: "/sublet",
-  SUBLETTER: "/subletter",
+  AGREEMENT: "/agreement",
 };
 
 export const ROLES = {
@@ -41,13 +43,6 @@ export const SHOPPING_CATEGORIES = [
   "Kids",
   "Other"
 ];
-export const CALENDAR_RECURRENCES = [
-  "Daily",
-  "Weekly",
-  "Biweekly",
-  "Monthly",
-  "Yearly",
-];
 
 export const SPLIT_TYPES = {
   EQUAL: "equal",
@@ -59,3 +54,12 @@ export const CHORE_STATUS = {
   IN_PROGRESS: "in_progress",
   COMPLETED: "completed",
 };
+
+export const CALENDAR_RECURRENCES = [
+    "Daily",
+    "Weekly",
+    "Biweekly",
+    "Monthly",
+    "Yearly",
+  ];
+

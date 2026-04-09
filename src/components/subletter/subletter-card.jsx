@@ -1,39 +1,32 @@
-"use client";
-
-import Link from "next/link";
-import { deleteSubletter } from "@/app/(dashboard)/subletter/actions";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import SubletterActions from "./subletter-actions";
 
 export default function SubletterCard({ subletter }) {
+  const initial = subletter.full_name?.charAt(0)?.toUpperCase() || "S";
+
   return (
-    <Card>
-      <CardContent className="space-y-3 p-5">
+    <Card className="rounded-2xl shadow-sm">
+      <CardContent className="space-y-5 p-5">
         <div>
-          <h3 className="text-lg font-semibold text-hive-navy">
-            {subletter.full_name}
-          </h3>
-          <p className="text-sm text-hive-slate">
-            {subletter.email || "No email provided"}
-          </p>
-          <p className="text-xs text-hive-slate">
-            Invite code: {subletter.invite_code}
-          </p>
+          <h2 className="text-2xl font-semibold text-hive-navy">
+            Subletter
+          </h2>
         </div>
 
-        <div className="flex gap-2">
-          <Link href="/subletter/checklist">
-            <Button className="bg-hive-honey text-white hover:bg-hive-amber">
-              View Checklist
-            </Button>
-          </Link>
+        <div className="flex items-center gap-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-hive-navy">
+            {initial}
+          </div>
 
-          <form action={deleteSubletter.bind(null, subletter.id)}>
-            <Button type="submit" variant="outline">
-              Remove
-            </Button>
-          </form>
+          <div>
+            <p className="font-medium text-hive-navy">{subletter.full_name}</p>
+            <p className="text-sm text-hive-slate">
+              {subletter.email || "No email provided"}
+            </p>
+          </div>
         </div>
+
+        <SubletterActions subletterId={subletter.id} />
       </CardContent>
     </Card>
   );

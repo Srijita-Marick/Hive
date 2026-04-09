@@ -9,10 +9,11 @@ import {
   Pencil, ShieldCheck, Trash2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
+import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup, updateNickname } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 import { usePresence } from "@/hooks/use-presence";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog, useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const TABS = [
@@ -21,7 +22,14 @@ const TABS = [
   { id: "settings", label: "Settings" },
 ];
 
-export function GroupDetails({ group, members, currentUserId, isAdmin }) {
+export function GroupDetails({
+  group,
+  members,
+  currentUserId,
+  isAdmin,
+  youOwe = 0,
+  youAreOwed = 0,
+}) {
   const [activeTab, setActiveTab] = useState("members");
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -94,17 +102,21 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
     toast.success("Deleted", "Group has been deleted");
   }
 
-  async function handleLeave() {
-    await showConfirm({
-      title: "Leave group?",
-      message: "You will lose access to this group's expenses and chores.",
-      confirmLabel: "Leave",
-      variant: "danger",
-    });
-    const result = await leaveGroup();
-    if (result.error) return toast.error("Failed", result.error);
-    toast.success("Left group", "You have left the group");
+async function handleLeave() {
+  if (youOwe > 0 || youAreOwed > 0) {
+    const message =
+      `You still have unsettled balances in this group.\n\n` +
+      `You owe: $${Number(youOwe).toFixed(2)}\n` +
+      `You are owed: $${Number(youAreOwed).toFixed(2)}\n\n` +
+      `Please settle balances before leaving, or confirm if you still want to leave.`;
+
+    if (!confirm(message)) return;
+  } else {
+    if (!confirm("Are you sure you want to leave this group?")) return;
   }
+
+  await leaveGroup();
+}
 
   async function handleRemove(memberId) {
     await showConfirm({
@@ -165,6 +177,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               onlineUsers={onlineUsers}
               onRemove={handleRemove}
               onTransfer={handleTransferAdmin}
+              toast={toast}
             />
           )}
 
@@ -200,16 +213,131 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   );
 }
 
-function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer }) {
+function SettingsTab({
+  isAdmin,
+  isEditing,
+  editName,
+  renameError,
+  isRenaming,
+  isDeleting,
+  youOwe,
+  youAreOwed,
+  onStartEdit,
+  onCancelEdit,
+  onEditNameChange,
+  onRename,
+  onLeave,
+  onDelete,
+}) {
+  return (
+    <div className="space-y-4">
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold text-hive-navy">Group settings</h3>
+
+        {isAdmin ? (
+          isEditing ? (
+            <form onSubmit={onRename} className="flex items-center gap-2">
+              <Input
+                value={editName}
+                onChange={(e) => onEditNameChange(e.target.value)}
+                className="h-10"
+                autoFocus
+              />
+              <Button
+                type="submit"
+                disabled={isRenaming}
+                size="sm"
+                className="bg-hive-honey text-white hover:bg-hive-amber"
+              >
+                {isRenaming ? "Saving..." : "Save"}
+              </Button>
+              <Button type="button" variant="ghost" size="icon" onClick={onCancelEdit}>
+                <X className="h-4 w-4" />
+              </Button>
+            </form>
+          ) : (
+            <Button variant="outline" onClick={onStartEdit}>
+              <Pencil className="mr-2 h-4 w-4" />
+              Rename group
+            </Button>
+          )
+        ) : (
+          <p className="text-sm text-hive-slate">
+            Only admins can rename the group.
+          </p>
+        )}
+
+        {renameError && (
+          <p className="text-sm text-hive-danger">{renameError}</p>
+        )}
+      </section>
+
+      {(youOwe > 0 || youAreOwed > 0) && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-800">
+            Unsettled balances
+          </p>
+          <div className="mt-2 space-y-1 text-sm text-amber-900">
+            <p>You owe: ${Number(youOwe).toFixed(2)}</p>
+            <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
+          </div>
+          <p className="mt-2 text-xs text-amber-700">
+            It is recommended to clear all dues before leaving the group.
+          </p>
+        </div>
+      )}
+
+      <section className="pt-2 space-y-3">
+        <Button
+          variant="outline"
+          onClick={onLeave}
+          className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Leave group
+        </Button>
+
+        {isAdmin && (
+          <Button
+            variant="outline"
+            onClick={onDelete}
+            disabled={isDeleting}
+            className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            {isDeleting ? "Deleting..." : "Delete group"}
+          </Button>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer, toast }) {
+  const [editingNickname, setEditingNickname] = useState(null);
+  const [nicknameValue, setNicknameValue] = useState("");
+  const [localNicknames, setLocalNicknames] = useState({});
+
+  async function handleSaveNickname() {
+    const result = await updateNickname(nicknameValue);
+    if (result.error) { toast.error("Failed", result.error); return; }
+    setLocalNicknames((prev) => ({ ...prev, [currentUserId]: nicknameValue.trim() || null }));
+    toast.success("Saved", nicknameValue ? `Nickname set to "${nicknameValue}"` : "Nickname removed");
+    setEditingNickname(null);
+  }
+
   return (
     <div className="divide-y divide-gray-100">
       {members.map((m) => {
-        const initials = (m.profiles?.full_name || m.profiles?.email || "?")
+        const nickname = m.user_id in localNicknames ? localNicknames[m.user_id] : m.nickname;
+        const initials = (nickname || m.profiles?.full_name || m.profiles?.email || "?")
           .slice(0, 2)
           .toUpperCase();
         const isCurrentUser = m.user_id === currentUserId;
         const memberName = m.profiles?.full_name || m.profiles?.email;
+        const displayName = nickname || memberName;
         const isOnline = onlineUsers.has(m.user_id);
+        const isEditingThis = editingNickname === m.user_id;
 
         return (
           <div
@@ -231,10 +359,35 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
                 />
               </div>
               <div className="min-w-0">
-                <span className="text-sm font-medium text-hive-navy truncate block">
-                  {memberName}
-                  {isCurrentUser && <span className="text-hive-slate font-normal"> (you)</span>}
-                </span>
+                {isEditingThis ? (
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      value={nicknameValue}
+                      onChange={(e) => setNicknameValue(e.target.value)}
+                      placeholder="Nickname"
+                      className="h-7 text-sm w-28"
+                      autoFocus
+                      onKeyDown={(e) => { if (e.key === "Enter") handleSaveNickname(); if (e.key === "Escape") setEditingNickname(null); }}
+                    />
+                    <button onClick={handleSaveNickname} className="p-1 text-green-500 hover:text-green-600"><Check className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => setEditingNickname(null)} className="p-1 text-hive-slate hover:text-hive-navy"><X className="h-3.5 w-3.5" /></button>
+                  </div>
+                ) : (
+                  <span className="text-sm font-medium text-hive-navy truncate block">
+                    {displayName}
+                    {nickname && <span className="text-hive-slate font-normal text-xs"> ({memberName})</span>}
+                    {isCurrentUser && !nickname && <span className="text-hive-slate font-normal"> (you)</span>}
+                    {isCurrentUser && (
+                      <button
+                        onClick={() => { setEditingNickname(m.user_id); setNicknameValue(nickname || ""); }}
+                        className="ml-1.5 inline-flex text-hive-slate hover:text-hive-honey transition-colors"
+                        title="Edit nickname"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                    )}
+                  </span>
+                )}
                 <span className={cn("text-xs", m.role === "admin" ? "text-hive-honey font-medium" : "text-hive-slate")}>
                   {m.role === "admin" ? "Admin" : "Member"}
                 </span>
@@ -277,11 +430,14 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
       >
         <span className="text-sm text-hive-slate">Code</span>
         <div className="flex items-center gap-2">
-          <code className="font-mono text-sm font-semibold text-hive-navy">{inviteCode}</code>
-          {copied
-            ? <Check className="h-4 w-4 text-green-500" />
-            : <Copy className="h-4 w-4 text-hive-slate" />
-          }
+          <code className="font-mono text-sm font-semibold text-hive-navy">
+            {inviteCode}
+          </code>
+          {copied ? (
+            <Check className="h-4 w-4 text-green-500" />
+          ) : (
+            <Copy className="h-4 w-4 text-hive-slate" />
+          )}
         </div>
       </button>
 
@@ -303,73 +459,10 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
         </div>
       </button>
 
-      <div className="pt-2">
-        <p className="text-xs text-hive-slate mb-2">Or invite by email</p>
+      <div>
+        <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
         <InviteForm />
       </div>
     </div>
   );
-}
-
-function SettingsTab({
-  isAdmin, isEditing, editName, renameError, isRenaming, isDeleting,
-  onStartEdit, onCancelEdit, onEditNameChange, onRename, onLeave, onDelete,
-}) {
-  return (
-    <div className="space-y-3">
-      {isAdmin && (
-        <div className="rounded-lg bg-gray-50 overflow-hidden">
-          {isEditing ? (
-            <form onSubmit={onRename} className="flex items-center gap-2 p-3">
-              <Input
-                value={editName}
-                onChange={(e) => onEditNameChange(e.target.value)}
-                className="h-9 flex-1"
-                autoFocus
-              />
-              <Button type="submit" disabled={isRenaming} size="sm" className="h-9 bg-hive-honey text-white hover:bg-hive-amber">
-                {isRenaming ? "..." : "Save"}
-              </Button>
-              <button type="button" className="p-1.5 text-hive-slate hover:text-hive-navy" onClick={onCancelEdit}>
-                <X className="h-4 w-4" />
-              </button>
-            </form>
-          ) : (
-            <button
-              onClick={onStartEdit}
-              className="flex w-full items-center justify-between px-4 py-3 text-sm text-hive-navy hover:bg-gray-100 transition-colors"
-            >
-              <span className="flex items-center gap-2">
-                <Pencil className="h-3.5 w-3.5 text-hive-slate" />
-                Edit group name
-              </span>
-              <span className="text-hive-slate text-xs">&rsaquo;</span>
-            </button>
-          )}
-          {renameError && (
-            <p className="text-xs text-red-500 px-4 pb-2" role="alert">{renameError}</p>
-          )}
-        </div>
-      )}
-
-      <button
-        onClick={onLeave}
-        className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-500 hover:bg-red-50 transition-colors"
-      >
-        <LogOut className="h-3.5 w-3.5" />
-        Leave group
-      </button>
-
-      {isAdmin && (
-        <button
-          onClick={onDelete}
-          disabled={isDeleting}
-          className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          {isDeleting ? "Deleting..." : "Delete group"}
-        </button>
-      )}
-    </div>
-  );
-}
+};
