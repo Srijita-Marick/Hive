@@ -16,7 +16,7 @@ export function ShoppingListForm({ users = [], userId }) {
   const [isLoading, setIsLoading] = useState(false);
   const [shareOption, setShareOption] = useState("all"); // "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
-
+  
   function toggleUser(id) {
     setSelectedUsers((prev) =>
       prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id]
@@ -45,7 +45,15 @@ export function ShoppingListForm({ users = [], userId }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(newOpen) => {
+        setOpen(newOpen);
+        if (newOpen) {
+          // Reset form state when opening
+          setSelectedUsers([]);
+          setShareOption("all");
+          setError("");
+        }
+      }}>
       <DialogTrigger asChild>
         <Button className="bg-hive-honey text-white hover:bg-hive-amber">
           <Plus className="mr-2 h-4 w-4" />
@@ -77,7 +85,7 @@ export function ShoppingListForm({ users = [], userId }) {
 
           <div className="space-y-2">
             <Label htmlFor="quantity">Quantity</Label>
-            <Input id="quantity" name="quantity" type="number" step="1" min="1" placeholder="1" required />
+            <Input id="quantity" name="quantity" type="number" step="1" min="1" defaultValue="1" required />
           </div>
 
           <div className="space-y-2">
