@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User, Building, UserPlus, MessageSquare } from "lucide-react";
+import { Home, DollarSign, CheckSquare, Calendar, Settings, LogOut, Users, User, Building, MessageSquare } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -22,7 +22,6 @@ const NAV_LINKS = [
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.GROUP, label: "Group", icon: Users },
-  { href: ROUTES.SUBLETTER, label: "Subletter", icon: UserPlus },
   { href: ROUTES.SUBLET, label: "Sublet", icon: Building },
   { href: ROUTES.CHAT, label: "Chat", icon: MessageSquare },
 ];
@@ -34,35 +33,41 @@ export function Navbar() {
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? "?";
   const onlineUsers = useGlobalPresence();
   const isOnline = user ? onlineUsers.has(user.id) : false;
+  const onlineCount = onlineUsers.size;
 
   return (
-    <nav className="hidden lg:flex items-center justify-between bg-hive-navy px-8 py-3">
-      <div className="flex items-center gap-10">
-        <Link href={ROUTES.HOME} className="group flex items-center gap-2">
+    <nav className="hidden lg:flex items-center justify-between bg-hive-navy px-6 py-2.5 shadow-md">
+      <div className="flex items-center gap-8">
+        <Link href={ROUTES.HOME} className="group flex items-center gap-3">
           <span className="text-2xl font-serif font-bold tracking-tight text-amber-400 group-hover:text-amber-300 transition-colors">
             Hive
           </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-blue-400 opacity-60" />
+          {onlineCount > 0 && (
+            <span className="flex items-center gap-1.5 rounded-full bg-slate-700/50 px-2.5 py-0.5 text-xs text-slate-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+              {onlineCount} online
+            </span>
+          )}
         </Link>
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
           {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-            const isActive = pathname === href;
+            const isActive = pathname === href || (href !== ROUTES.HOME && pathname.startsWith(href));
             return (
               <Link
                 key={href}
                 href={href}
                 className={cn(
-                  "relative flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200",
+                  "relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                   isActive
-                    ? "text-white"
-                    : "text-slate-400 hover:text-blue-300"
+                    ? "text-white bg-slate-700/40"
+                    : "text-slate-400 hover:text-white hover:bg-slate-700/20"
                 )}
               >
                 <Icon className="h-4 w-4" />
                 {label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-amber-400" />
+                  <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-amber-400" />
                 )}
               </Link>
             );
@@ -72,14 +77,14 @@ export function Navbar() {
 
       <DropdownMenu>
         <DropdownMenuTrigger className="outline-none">
-          <div className="relative">
-            <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-amber-400/40 hover:ring-amber-400 transition-all">
+          <div className="relative group">
+            <Avatar className="h-9 w-9 cursor-pointer ring-2 ring-slate-600 group-hover:ring-amber-400/60 transition-all">
               <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-500 text-hive-navy text-xs font-semibold">
                 {initials}
               </AvatarFallback>
             </Avatar>
             <span className={cn(
-              "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-hive-navy",
+              "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-hive-navy transition-colors",
               isOnline ? "bg-green-500" : "bg-gray-400"
             )} />
           </div>
