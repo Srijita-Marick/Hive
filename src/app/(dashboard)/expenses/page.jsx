@@ -74,6 +74,21 @@ export default async function ExpensesPage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
     .neq("user_id", user.id);
+  
+  const { data: allUnsettled } = await supabase
+    .from("expense_splits")
+    .select(`
+      amount,
+      user_id,
+      expenses!inner(paid_by, group_id)
+    `)
+    .eq("is_settled", false)
+    .eq("expenses.group_id", profile.group_id);
+
+  const { data: members } = await supabase
+    .from("profiles")
+    .select("id, full_name, email")
+    .eq("group_id", profile.group_id);
 
   const expensesList = expenses ?? [];
   const myUnsettledList = myUnsettled ?? [];
