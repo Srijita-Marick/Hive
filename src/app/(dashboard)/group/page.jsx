@@ -37,12 +37,14 @@ export default async function GroupPage({ searchParams }) {
 
   return (
     <PageWrapper title="Group">
-      <GroupDetails
-        group={group}
-        members={members || []}
-        currentUserId={user.id}
-        isAdmin={currentMember?.role === "admin"}
-      />
+    <GroupDetails
+  group={group}
+  members={members}
+  currentUserId={user.id}
+  isAdmin={isAdmin}
+  youOwe={youOwe}
+  youAreOwed={youAreOwed}
+    />
     </PageWrapper>
   );
 }
