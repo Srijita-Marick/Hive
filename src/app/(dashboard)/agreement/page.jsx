@@ -4,6 +4,7 @@ import { getAgreementData, signAgreement } from "./actions";
 import { AddRuleForm } from "@/components/agreement/add-rule-form";
 import { AddSectionForm } from "@/components/agreement/add-section-form";
 import { DeleteSectionButton } from "@/components/agreement/delete-section-button";
+import { DeleteRuleButton } from "@/components/agreement/delete-rule-button";
 import { PrintButton } from "@/components/agreement/print-button";
 
 export default async function RoommateAgreementPage({ searchParams }) {
@@ -17,12 +18,45 @@ export default async function RoommateAgreementPage({ searchParams }) {
     );
   }
 
-  const { groupId, currentUserId, members, sections, rules, signatures } = result;
+  const {
+    groupId,
+    currentUserId,
+    members,
+    sections,
+    rules,
+    signatures,
+    sectionDeleteRequests,
+    sectionDeleteVotes,
+    ruleDeleteRequests,
+    ruleDeleteVotes,
+  } = result;
+
+  // Build lookup maps for delete requests and votes
+  // section delete: sectionId → { request, votes[] }
+  const sectionDeleteMap = {};
+  for (const req of sectionDeleteRequests) {
+    sectionDeleteMap[req.section_id] = {
+      request: req,
+      votes: sectionDeleteVotes.filter((v) => v.request_id === req.id),
+    };
+  }
+
+  // rule delete: ruleId → { request, votes[] }
+  const ruleDeleteMap = {};
+  for (const req of ruleDeleteRequests) {
+    ruleDeleteMap[req.rule_id] = {
+      request: req,
+      votes: ruleDeleteVotes.filter((v) => v.request_id === req.id),
+    };
+  }
+
+  // Member name lookup
+  const memberNameById = Object.fromEntries(
+    members.map((m) => [m.id, m.full_name])
+  );
 
   const { section: sectionParam } = await searchParams;
 
-  // Default to "tenants" or first DB section
-  const firstSectionId = sections[0]?.id ?? null;
   const activeSection =
     sectionParam === "tenants"
       ? "tenants"
@@ -65,7 +99,6 @@ export default async function RoommateAgreementPage({ searchParams }) {
 
         {/* Tab bar */}
         <div className="flex border-b border-border overflow-x-auto">
-          {/* Tenants tab is always first */}
           <Link
             href="?section=tenants"
             className={`px-4 py-2.5 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px ${
@@ -77,7 +110,6 @@ export default async function RoommateAgreementPage({ searchParams }) {
             Tenants
           </Link>
 
-          {/* Dynamic sections from DB */}
           {sections.map((s) => (
             <Link
               key={s.id}
@@ -89,6 +121,10 @@ export default async function RoommateAgreementPage({ searchParams }) {
               }`}
             >
               {s.label}
+              {/* Show a pending-delete indicator on the tab itself */}
+              {sectionDeleteMap[s.id] && (
+                <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-hive-honey align-middle" />
+              )}
             </Link>
           ))}
         </div>
@@ -96,14 +132,16 @@ export default async function RoommateAgreementPage({ searchParams }) {
         {/* Section content */}
         <div className="bg-white rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-hive-navy">
-              {activeSectionLabel}
-            </h3>
+            <h3 className="font-semibold text-hive-navy">{activeSectionLabel}</h3>
             {activeSection !== "tenants" && (
               <DeleteSectionButton
                 sectionId={activeSection}
                 sectionLabel={activeSectionLabel}
                 ruleCount={sectionRules.length}
+                members={members}
+                currentUserId={currentUserId}
+                deleteRequest={sectionDeleteMap[activeSection]?.request ?? null}
+                votes={sectionDeleteMap[activeSection]?.votes ?? []}
               />
             )}
           </div>
@@ -122,9 +160,7 @@ export default async function RoommateAgreementPage({ searchParams }) {
                     {m.full_name?.[0]?.toUpperCase() ?? "?"}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-hive-navy">
-                      {m.full_name}
-                    </p>
+                    <p className="text-sm font-medium text-hive-navy">{m.full_name}</p>
                     <p className="text-xs text-hive-slate">{m.email}</p>
                   </div>
                 </div>
@@ -135,16 +171,29 @@ export default async function RoommateAgreementPage({ searchParams }) {
               {sectionRules.length === 0 ? (
                 <p className="text-sm text-hive-slate">No rules added yet.</p>
               ) : (
-                sectionRules.map((rule) => (
-                  <div
-                    key={rule.id}
-                    className="bg-white border border-border rounded-lg px-4 py-3"
-                  >
-                    <p className="text-sm text-hive-charcoal">{rule.content}</p>
-                  </div>
-                ))
+                sectionRules.map((rule) => {
+                  const ruleDelete = ruleDeleteMap[rule.id] ?? null;
+                  return (
+                    <div
+                      key={rule.id}
+                      className={`bg-white border rounded-lg px-4 py-3 flex items-start gap-3 ${
+                        ruleDelete ? "border-hive-honey/40 bg-hive-wax/20" : "border-border"
+                      }`}
+                    >
+                      <p className="text-sm text-hive-charcoal flex-1">{rule.content}</p>
+                      <DeleteRuleButton
+                        ruleId={rule.id}
+                        ruleContent={rule.content}
+                        createdBy={rule.created_by}
+                        creatorName={memberNameById[rule.created_by] ?? "a roommate"}
+                        currentUserId={currentUserId}
+                        deleteRequest={ruleDelete?.request ?? null}
+                      />
+                    </div>
+                  );
+                })
               )}
-              <div className="pt-2">
+              <div className="pt-2 flex justify-end">
                 <AddRuleForm groupId={groupId} section={activeSection} />
               </div>
             </div>
@@ -153,12 +202,10 @@ export default async function RoommateAgreementPage({ searchParams }) {
 
         {/* Digital Signatures */}
         <div className="bg-white rounded-xl border border-border p-5">
-          <h3 className="font-semibold text-hive-navy mb-1">
-            Digital Signatures
-          </h3>
+          <h3 className="font-semibold text-hive-navy mb-1">Digital Signatures</h3>
           <p className="text-xs text-hive-slate mb-4">
-            By signing with your full legal name, you agree to the terms of
-            this roommate agreement.
+            By signing with your full legal name, you agree to the terms of this
+            roommate agreement.
           </p>
           <div>
             {members.map((m) => {
