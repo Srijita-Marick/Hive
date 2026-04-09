@@ -158,6 +158,10 @@ export default async function ExpensesPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
+          <BalanceBreakdown
+          youOwePeople={youOwePeople}
+          oweYouPeople={oweYouPeople}
+        />
         </div>
 
         {expensesList.length > 0 && (
