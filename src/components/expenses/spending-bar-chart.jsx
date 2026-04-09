@@ -23,7 +23,7 @@ export default function SpendingBarChart({ data, title = "Spending by category" 
             <XAxis dataKey="name" tickLine={false} axisLine={false} />
             <YAxis tickLine={false} axisLine={false} />
             <Tooltip />
-            <Bar dataKey="total" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="total" fill="#f59e0b" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
