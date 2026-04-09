@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createExpenseSchema } from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
 
 export async function createExpense(formData) {
   const auth = await requireGroupMember();
@@ -89,3 +91,50 @@ export async function settleExpense(splitId) {
   return { success: true };
 }
 ;
+
+export async function settleUpWithUser(otherUserId) {
+  const supabase = await createSupabaseServer();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { error: "Not authenticated" };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.group_id) return { error: "No group found" };
+
+  // find all unsettled splits where current user owes otherUserId
+  const { data: splits, error: fetchError } = await supabase
+    .from("expense_splits")
+    .select("id, user_id, expenses!inner(id, paid_by, group_id)")
+    .eq("user_id", user.id)
+    .eq("is_settled", false)
+    .eq("expenses.group_id", profile.group_id)
+    .eq("expenses.paid_by", otherUserId);
+
+  if (fetchError) return { error: fetchError.message };
+
+  if (!splits?.length) {
+    return { error: "No unsettled balances found" };
+  }
+
+  const splitIds = splits.map((split) => split.id);
+
+  const { error: updateError } = await supabase
+    .from("expense_splits")
+    .update({ is_settled: true })
+    .in("id", splitIds);
+
+  if (updateError) return { error: updateError.message };
+
+  revalidatePath("/expenses");
+  revalidatePath("/group");
+
+  return { success: true };
+};
