@@ -21,7 +21,6 @@ const NAV_LINKS = [
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
   { href: ROUTES.GROUP, label: "Group", icon: Users },
-  { href: ROUTES.SUBLET, label: "Sublet", icon: Building },
   { href: ROUTES.SUBLETTER, label: "Subletter", icon: UserPlus },
   { href: ROUTES.CHAT, label: "Chat", icon: MessageSquare },
 ];

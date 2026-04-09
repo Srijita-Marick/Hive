@@ -31,9 +31,6 @@ export function ChatForm({ members, currentUserId }) {
     formData.append("members", JSON.stringify(selectedMembers));
 
     if (isDM) {
-      //const dmMember = members.find((m) => m.user_id === selectedMembers[0]);
-      //const dmName = dmMember?.profiles?.full_name || dmMember?.profiles?.email || "Unknown";
-      //formData.set("name", dmName);
       formData.set("type", "direct");
     } else {
       formData.set("type", "group");
