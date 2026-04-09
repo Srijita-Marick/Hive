@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireGroupMember } from "@/lib/auth";
+import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 import { sendSubletterInvite } from "@/lib/email";
 
 export async function createSubletter(formData) {
@@ -118,5 +118,52 @@ export async function deleteMoveOutTask(taskId) {
   if (error) return { error: error.message };
 
   revalidatePath("/subletter/checklist");
+  return { success: true };
+}
+
+export async function joinSubletterByCode(formData) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
+
+  const inviteCode = formData.get("inviteCode")?.toString().trim();
+
+  if (!inviteCode) {
+    return { error: "Invite code is required" };
+  }
+
+  const { data: subletter, error: lookupError } = await auth.supabase
+    .from("subletters")
+    .select("*")
+    .eq("invite_code", inviteCode)
+    .single();
+
+  if (lookupError || !subletter) {
+    return { error: "Invalid invite code" };
+  }
+
+  if (subletter.subletter_id) {
+    return { error: "This invite code has already been used" };
+  }
+
+  const { error: updateError } = await auth.supabase
+    .from("subletters")
+    .update({
+      subletter_id: auth.user.id,
+      status: "active",
+    })
+    .eq("id", subletter.id);
+
+  if (updateError) {
+    return { error: updateError.message };
+  }
+
+  await auth.supabase
+    .from("profiles")
+    .update({ group_id: subletter.group_id })
+    .eq("id", auth.user.id);
+
+  revalidatePath("/subletter");
+  revalidatePath("/subletter/checklist");
+
   return { success: true };
 }
