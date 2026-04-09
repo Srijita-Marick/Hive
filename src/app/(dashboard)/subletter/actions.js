@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireGroupMember } from "@/lib/auth";
+import { sendSubletterInvite } from "@/lib/email";
 
 export async function createSubletter(formData) {
-  const auth = await requireGroupMember();
+  const auth = await requireGroupMember("group_id, full_name, email");
   if (auth.error) return auth;
 
   const fullName = formData.get("fullName")?.toString().trim();
@@ -13,6 +14,12 @@ export async function createSubletter(formData) {
   if (!fullName) return { error: "Full name is required" };
 
   const inviteCode = `SUB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+  const { data: group } = await auth.supabase
+    .from("groups")
+    .select("name")
+    .eq("id", auth.profile.group_id)
+    .single();
 
   const { error } = await auth.supabase.from("subletters").insert({
     group_id: auth.profile.group_id,
@@ -24,6 +31,20 @@ export async function createSubletter(formData) {
   });
 
   if (error) return { error: error.message };
+
+  if (email) {
+    try {
+      await sendSubletterInvite({
+        to: email,
+        inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
+        subletterName: fullName,
+        groupName: group?.name || "your group",
+        inviteCode,
+      });
+    } catch {
+      return { error: "Subletter created, but failed to send email invite." };
+    }
+  }
 
   revalidatePath("/subletter");
   return { success: true };

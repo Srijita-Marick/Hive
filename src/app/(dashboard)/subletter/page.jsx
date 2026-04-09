@@ -17,7 +17,7 @@ export default async function SubletterPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("group_id")
+    .select("group_id, full_name, email")
     .eq("id", user.id)
     .single();
 
@@ -42,16 +42,28 @@ export default async function SubletterPage() {
     );
   }
 
+  const { data: group } = await supabase
+    .from("groups")
+    .select("name")
+    .eq("id", profile.group_id)
+    .single();
+
   const { data: subletters } = await supabase
     .from("subletters")
     .select("*")
     .eq("group_id", profile.group_id)
     .order("created_at", { ascending: false });
 
+  const latestSubletter = subletters?.[0] || null;
+
   return (
     <PageWrapper title="Subletter">
       <div className="space-y-6">
-        <InvitePanel />
+        <InvitePanel
+          latestSubletter={latestSubletter}
+          groupName={group?.name || "your group"}
+          inviterName={profile.full_name || profile.email || "A roommate"}
+        />
         <SubletterList subletters={subletters || []} />
       </div>
     </PageWrapper>
