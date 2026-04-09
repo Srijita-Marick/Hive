@@ -1,7 +1,7 @@
 import AddTaskForm from "./add-task-form";
 import ReleaseDateForm from "./release-date-form";
 
-export default function ChecklistHeader({ subletterName }) {
+export default function ChecklistHeader({ subletterName, checklistId }) {
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div>
@@ -15,7 +15,7 @@ export default function ChecklistHeader({ subletterName }) {
 
       <div className="flex gap-3">
         <ReleaseDateForm />
-        <AddTaskForm />
+        <AddTaskForm checklistId={checklistId} />
       </div>
     </div>
   );

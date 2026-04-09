@@ -12,7 +12,7 @@ export default async function SubletterChecklistPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("group_id, full_name, email")
+    .select("group_id")
     .eq("id", user.id)
     .single();
 
@@ -22,16 +22,28 @@ export default async function SubletterChecklistPage() {
     .eq("primary_tenant_id", user.id)
     .order("created_at", { ascending: false });
 
-  const activeSubletter = subletters?.[0] || null;
+  const activeSubletter = subletters?.[0];
 
-  const pending = [];
-  const completed = [];
+  const { data: checklist } = await supabase
+    .from("move_out_checklists")
+    .select("*")
+    .eq("subletter_id", activeSubletter?.id)
+    .single();
+
+  const { data: tasks } = await supabase
+    .from("move_out_tasks")
+    .select("*")
+    .eq("checklist_id", checklist?.id);
+
+  const pending = tasks?.filter((t) => t.status === "pending") || [];
+  const completed = tasks?.filter((t) => t.status === "completed") || [];
 
   return (
     <PageWrapper title="Move-Out Checklist">
       <div className="space-y-6">
         <ChecklistHeader
           subletterName={activeSubletter?.full_name || "Subletter"}
+          checklistId={checklist?.id}
         />
 
         <ChecklistTabs

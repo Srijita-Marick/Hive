@@ -1,45 +1,40 @@
 "use client";
 
-import {
-  updateMoveOutTaskStatus,
-  deleteMoveOutTask,
-} from "@/app/(dashboard)/subletter/actions";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ChecklistTaskCard from "./checklist-task-card";
+import EmptyState from "./empty-state";
 
-export default function ChecklistTaskCard({ task }) {
-  const assignedName =
-    task.profiles?.full_name || task.profiles?.email || "Unassigned";
-
+export default function ChecklistTabs({ pending, completed }) {
   return (
-    <Card>
-      <CardContent className="space-y-3 p-4">
-        <div>
-          <h3 className="font-semibold text-hive-navy">{task.title}</h3>
-          <p className="text-sm text-hive-slate">Assigned to: {assignedName}</p>
-          <p className="text-sm text-hive-slate">
-            Due: {task.due_date || "No due date"}
-          </p>
-        </div>
+    <Tabs defaultValue="assigned">
+      <TabsList>
+        <TabsTrigger value="assigned">
+          Assigned ({pending.length})
+        </TabsTrigger>
+        <TabsTrigger value="completed">
+          Completed ({completed.length})
+        </TabsTrigger>
+      </TabsList>
 
-        <div className="flex gap-2">
-          {task.status !== "completed" && (
-            <form
-              action={updateMoveOutTaskStatus.bind(null, task.id, "completed")}
-            >
-              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
-                Mark Complete
-              </Button>
-            </form>
-          )}
+      <TabsContent value="assigned" className="space-y-4 pt-4">
+        {pending.length ? (
+          pending.map((task) => (
+            <ChecklistTaskCard key={task.id} task={task} />
+          ))
+        ) : (
+          <EmptyState message="No tasks assigned yet." />
+        )}
+      </TabsContent>
 
-          <form action={deleteMoveOutTask.bind(null, task.id)}>
-            <Button type="submit" variant="outline">
-              Remove
-            </Button>
-          </form>
-        </div>
-      </CardContent>
-    </Card>
+      <TabsContent value="completed" className="space-y-4 pt-4">
+        {completed.length ? (
+          completed.map((task) => (
+            <ChecklistTaskCard key={task.id} task={task} />
+          ))
+        ) : (
+          <EmptyState message="No completed tasks yet." />
+        )}
+      </TabsContent>
+    </Tabs>
   );
 }
