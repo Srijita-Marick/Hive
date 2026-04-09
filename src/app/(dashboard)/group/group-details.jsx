@@ -9,7 +9,7 @@ import {
   Pencil, ShieldCheck, Trash2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
+import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup, updateNickname } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 import { usePresence } from "@/hooks/use-presence";
 import { useToast } from "@/hooks/use-toast";
@@ -165,6 +165,7 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
               onlineUsers={onlineUsers}
               onRemove={handleRemove}
               onTransfer={handleTransferAdmin}
+              toast={toast}
             />
           )}
 
@@ -200,16 +201,28 @@ export function GroupDetails({ group, members, currentUserId, isAdmin }) {
   );
 }
 
-function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer }) {
+function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer, toast }) {
+  const [editingNickname, setEditingNickname] = useState(null);
+  const [nicknameValue, setNicknameValue] = useState("");
+
+  async function handleSaveNickname() {
+    const result = await updateNickname(nicknameValue);
+    if (result.error) { toast.error("Failed", result.error); return; }
+    toast.success("Saved", nicknameValue ? `Nickname set to "${nicknameValue}"` : "Nickname removed");
+    setEditingNickname(null);
+  }
+
   return (
     <div className="divide-y divide-gray-100">
       {members.map((m) => {
-        const initials = (m.profiles?.full_name || m.profiles?.email || "?")
+        const initials = (m.nickname || m.profiles?.full_name || m.profiles?.email || "?")
           .slice(0, 2)
           .toUpperCase();
         const isCurrentUser = m.user_id === currentUserId;
         const memberName = m.profiles?.full_name || m.profiles?.email;
+        const displayName = m.nickname || memberName;
         const isOnline = onlineUsers.has(m.user_id);
+        const isEditingThis = editingNickname === m.user_id;
 
         return (
           <div
@@ -231,10 +244,35 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
                 />
               </div>
               <div className="min-w-0">
-                <span className="text-sm font-medium text-hive-navy truncate block">
-                  {memberName}
-                  {isCurrentUser && <span className="text-hive-slate font-normal"> (you)</span>}
-                </span>
+                {isEditingThis ? (
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      value={nicknameValue}
+                      onChange={(e) => setNicknameValue(e.target.value)}
+                      placeholder="Nickname"
+                      className="h-7 text-sm w-28"
+                      autoFocus
+                      onKeyDown={(e) => { if (e.key === "Enter") handleSaveNickname(); if (e.key === "Escape") setEditingNickname(null); }}
+                    />
+                    <button onClick={handleSaveNickname} className="p-1 text-green-500 hover:text-green-600"><Check className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => setEditingNickname(null)} className="p-1 text-hive-slate hover:text-hive-navy"><X className="h-3.5 w-3.5" /></button>
+                  </div>
+                ) : (
+                  <span className="text-sm font-medium text-hive-navy truncate block">
+                    {displayName}
+                    {m.nickname && <span className="text-hive-slate font-normal text-xs"> ({memberName})</span>}
+                    {isCurrentUser && !m.nickname && <span className="text-hive-slate font-normal"> (you)</span>}
+                    {isCurrentUser && (
+                      <button
+                        onClick={() => { setEditingNickname(m.user_id); setNicknameValue(m.nickname || ""); }}
+                        className="ml-1.5 inline-flex text-hive-slate hover:text-hive-honey transition-colors"
+                        title="Edit nickname"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                    )}
+                  </span>
+                )}
                 <span className={cn("text-xs", m.role === "admin" ? "text-hive-honey font-medium" : "text-hive-slate")}>
                   {m.role === "admin" ? "Admin" : "Member"}
                 </span>

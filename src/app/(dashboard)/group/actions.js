@@ -219,3 +219,21 @@ export async function removeMember(memberId) {
   revalidatePath("/group");
   return { success: true };
 }
+
+export async function updateNickname(nickname) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const trimmed = nickname?.trim() || null;
+
+  const { error } = await auth.supabase
+    .from("group_members")
+    .update({ nickname: trimmed })
+    .eq("group_id", auth.profile.group_id)
+    .eq("user_id", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/group");
+  return { success: true };
+}
