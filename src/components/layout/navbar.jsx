@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useGlobalPresence } from "@/components/providers/presence-provider";
 
 const NAV_LINKS = [
   { href: ROUTES.HOME, label: "Home", icon: Home },
@@ -31,6 +32,8 @@ export function Navbar() {
   const { user, signOut } = useAuth();
 
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? "?";
+  const onlineUsers = useGlobalPresence();
+  const isOnline = user ? onlineUsers.has(user.id) : false;
 
   return (
     <nav className="hidden lg:flex items-center justify-between bg-hive-navy px-8 py-3">
@@ -69,11 +72,17 @@ export function Navbar() {
 
       <DropdownMenu>
         <DropdownMenuTrigger className="outline-none">
-          <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-amber-400/40 hover:ring-amber-400 transition-all">
-            <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-500 text-hive-navy text-xs font-semibold">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <div className="relative">
+            <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-amber-400/40 hover:ring-amber-400 transition-all">
+              <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-500 text-hive-navy text-xs font-semibold">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            <span className={cn(
+              "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-hive-navy",
+              isOnline ? "bg-green-500" : "bg-gray-400"
+            )} />
+          </div>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem asChild>
