@@ -354,12 +354,11 @@ function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
         </div>
       </button>
 
-        {/* Email invite */}
-        <div>
-          <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
-          <InviteForm />
-        </div>
-      </section>
+      {/* Email invite */}
+      <div>
+        <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
+        <InviteForm />
+      </div>
 
       {/* Members section */}
       <section>
