@@ -78,12 +78,17 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
           if (onEventAdded) onEventAdded(result.event);
       }
     return (
-    <Dialog open={open} onOpenChange={(isOpen) => {
-        setOpen(isOpen);
-        if (isOpen) setError(""); 
+    <Dialog open={open} onOpenChange={(newOpen) => {
+        setOpen(newOpen);
+        if (newOpen) {
+          // Reset form state when opening
+          setSelectedUsers([]);
+          setShareOption("all");
+          setError("");
+        }
       }}>
       <DialogTrigger asChild>
-        <Button className="bg-hive-honey text-white hover:bg-hive-amber mt-4">
+        <Button className="bg-hive-honey text-white hover:bg-hive-amber mt-2">
           <Plus className="mr-2 h-4 w-4" />
           New Event
         </Button>
