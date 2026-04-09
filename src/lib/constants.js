@@ -30,6 +30,17 @@ export const EXPENSE_CATEGORIES = [
   "Entertainment",
   "Other",
 ];
+export const SHOPPING_CATEGORIES = [
+  "Groceries",
+  "Cleaning",
+  "Appliances",
+  "Furniture",
+  "Kitchen",
+  "Entertainment",
+  "Pets",
+  "Kids",
+  "Other"
+];
 export const CALENDAR_RECURRENCES = [
   "Daily",
   "Weekly",
