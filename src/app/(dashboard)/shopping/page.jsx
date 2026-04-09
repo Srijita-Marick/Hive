@@ -55,9 +55,8 @@ export default async function ShoppingPage() {
     full_name: m.profiles?.full_name || "",
     email: m.profiles?.email || ""
   }));
-  const to_buy = shopping_items?.filter((s) => s.isBought === false) || [];
-  const bought = shopping_items?.filter((s) => s.isBought === true) || [];
-
+  const to_buy = shopping_items?.filter((s) => s.is_bought === false) || [];
+  const bought = shopping_items?.filter((s) => s.is_bought === true) || [];
   return (
     <PageWrapper title="Shopping List">
       <div className="space-y-6">
@@ -75,7 +74,7 @@ export default async function ShoppingPage() {
           ].map(({ value, items }) => (
             <TabsContent key={value} value={value} className="space-y-3">
               {items.length ? (
-                items.map((s) => <ItemCard key={s.id} chore={s} currentUserId={user.id} />)
+                items.map((s) => <ItemCard key={s.id} item={s} currentUserId={user.id} />)
               ) : (
                 <p className="text-sm text-hive-slate">Nothing to buy here.</p>
               )}
