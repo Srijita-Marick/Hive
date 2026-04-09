@@ -213,6 +213,106 @@ async function handleLeave() {
   );
 }
 
+function SettingsTab({
+  isAdmin,
+  isEditing,
+  editName,
+  renameError,
+  isRenaming,
+  isDeleting,
+  youOwe,
+  youAreOwed,
+  onStartEdit,
+  onCancelEdit,
+  onEditNameChange,
+  onRename,
+  onLeave,
+  onDelete,
+}) {
+  return (
+    <div className="space-y-4">
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold text-hive-navy">Group settings</h3>
+
+        {isAdmin ? (
+          isEditing ? (
+            <form onSubmit={onRename} className="flex items-center gap-2">
+              <Input
+                value={editName}
+                onChange={(e) => onEditNameChange(e.target.value)}
+                className="h-10"
+                autoFocus
+              />
+              <Button
+                type="submit"
+                disabled={isRenaming}
+                size="sm"
+                className="bg-hive-honey text-white hover:bg-hive-amber"
+              >
+                {isRenaming ? "Saving..." : "Save"}
+              </Button>
+              <Button type="button" variant="ghost" size="icon" onClick={onCancelEdit}>
+                <X className="h-4 w-4" />
+              </Button>
+            </form>
+          ) : (
+            <Button variant="outline" onClick={onStartEdit}>
+              <Pencil className="mr-2 h-4 w-4" />
+              Rename group
+            </Button>
+          )
+        ) : (
+          <p className="text-sm text-hive-slate">
+            Only admins can rename the group.
+          </p>
+        )}
+
+        {renameError && (
+          <p className="text-sm text-hive-danger">{renameError}</p>
+        )}
+      </section>
+
+      {(youOwe > 0 || youAreOwed > 0) && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-800">
+            Unsettled balances
+          </p>
+          <div className="mt-2 space-y-1 text-sm text-amber-900">
+            <p>You owe: ${Number(youOwe).toFixed(2)}</p>
+            <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
+          </div>
+          <p className="mt-2 text-xs text-amber-700">
+            It is recommended to clear all dues before leaving the group.
+          </p>
+        </div>
+      )}
+
+      <section className="pt-2 space-y-3">
+        <Button
+          variant="outline"
+          onClick={onLeave}
+          className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Leave group
+        </Button>
+
+        {isAdmin && (
+          <Button
+            variant="outline"
+            onClick={onDelete}
+            disabled={isDeleting}
+            className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            {isDeleting ? "Deleting..." : "Delete group"}
+          </Button>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, onTransfer, toast }) {
   const [editingNickname, setEditingNickname] = useState(null);
   const [nicknameValue, setNicknameValue] = useState("");
