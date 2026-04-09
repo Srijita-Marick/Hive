@@ -32,7 +32,7 @@ export default async function GroupPage({ searchParams }) {
   if (!group) {
     return (
       <PageWrapper>
-        <GroupNoMembership error="Group not found" />
+        <GroupNoMembership />
       </PageWrapper>
     );
   }
