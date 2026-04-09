@@ -1,7 +1,24 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
 
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { settleUpWithUser } from "@/app/(dashboard)/expenses/actions";
 export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
-  return (
+  const [loadingId, setLoadingId] = useState(null);
+
+  async function handleSettle(personId) {
+    setLoadingId(personId);
+
+    const result = await settleUpWithUser(personId);
+
+    setLoadingId(null);
+
+    if (result?.error) {
+      alert(result.error);
+    }
+  }
+return (
     <Card>
       <CardHeader>
         <CardTitle className="font-serif text-hive-navy">
@@ -20,10 +37,21 @@ export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
                   key={person.id}
                   className="flex items-center justify-between rounded-lg border p-3"
                 >
-                  <span className="text-sm text-hive-navy">{person.name}</span>
-                  <span className="font-semibold text-hive-danger">
-                    ${person.amount.toFixed(2)}
-                  </span>
+                  <div>
+                    <span className="block text-sm text-hive-navy">{person.name}</span>
+                    <span className="font-semibold text-hive-danger">
+                      ${person.amount.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    onClick={() => handleSettle(person.id)}
+                    disabled={loadingId === person.id}
+                    className="bg-hive-honey text-white hover:bg-hive-amber"
+                  >
+                    {loadingId === person.id ? "Settling..." : "Settle up"}
+                  </Button>
                 </div>
               ))}
             </div>
