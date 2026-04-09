@@ -39,13 +39,16 @@ export default async function ShoppingPage() {
       </PageWrapper>
     );
   }
-
-  const { data: shopping_items} = await supabase
-    .from("shopping_items")
-    .select("*")
-    .eq("group_id", profile.group_id)
-    .order("created_at", { ascending: false });
-
+  const {data: sharedwith} = await supabase
+  .from("shopping_item_visibility")
+    .select("item_id, user_id")
+    .eq("user_id", user.id);
+  const sharedIds = sharedwith.map(row => row.item_id);
+  const { data: shopping_items } = await supabase
+  .from("shopping_items")
+  .select("*")
+  .in("id", sharedIds)
+  .order("created_at", { ascending: false });
   const { data: members } = await supabase
     .from("group_members")
     .select("user_id, profiles!group_members_user_id_fkey(full_name, email)")
