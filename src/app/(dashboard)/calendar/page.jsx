@@ -182,12 +182,12 @@ export default function CalendarPage() {
                 isEmpty ? (
                   <div
                     key={index}
-                     className="w-full h-full border border-hive-amber bg-white aspect-square flex justify-center items-center"
+                     className="w-full h-full border border-hive-honey bg-white aspect-square flex justify-center items-center"
                   />
                 ) : (
                   <button
                     key={index}
-                    className="w-full h-full border hover:bg-hive-wax border-hive-amber aspect-square flex flex-col items-left p-1 bg-white cursor-pointer overflow-hidden text-xs md:text-[16px]"
+                    className="w-full h-full border hover:bg-hive-wax border-hive-honey aspect-square flex flex-col items-left p-1 bg-white cursor-pointer overflow-hidden text-xs md:text-[16px]"
                     onClick={() => handleClick(day, dayEvents)}
                   >
                     <div className="flex justify-start items-start">

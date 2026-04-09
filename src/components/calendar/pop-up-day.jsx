@@ -26,7 +26,6 @@ export function DayPopup({
 
   selectedEvent,
   setSelectedEvent,
-
   onEventAdded,
   onDeleteEvent,
   onTagAdded,
@@ -60,9 +59,13 @@ export function DayPopup({
         </div>
 
         {/* EVENTS */}
-        <Card className=" mx-auto w-[83%] max-h-[240px] overflow-y-auto">
-          <CardContent className="flex flex-col gap-3">
-
+        <div className="w-[83%] mx-auto">
+            <div className="text-hive-amber text-2xl font-semibold text-center font-serif">
+                Events
+            </div>
+        </div>
+        <Card className=" mx-auto w-[83%] max-h-[280px] flex items-center overflow-y-auto">
+          <CardContent className="flex flex-col gap-3 ">
             {popupEvents.length > 0 ? (
               popupEvents.map((e) => {
                 const tag = tags.find((t) => t.id === e.tag_id);
@@ -90,36 +93,35 @@ export function DayPopup({
                           <Trash2 className="h-4 w-4" />
                         </button>
                       )}
-                       <div className="flex flex-wrap justify-center gap-4 mt-1 text-sm text-center">
-                                            <div>Start Date: {e.start_date}</div>
-                                            <div>End Date: {e.end_date}</div>
-
-                                            {(e.start_time || e.end_time) && (
-                                              <>
-                                                {e.start_time && 
-                                                  <div> Start Time:{" "}
-                                                    {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
-                                                      hour: "numeric",
-                                                      minute: "2-digit",
-                                                    })}
-                                                  </div>}
-                                                {e.end_time && 
-                                                  <div> End Time:{" "}
-                                                    {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
-                                                      hour: "numeric",
-                                                      minute: "2-digit",
-                                                    })}
-                                                  </div>}
-                                              </>
-                                            )}
-                                            {!e.start_time && !e.end_time && <div>Time: All Day</div>}
-                                          </div>
+                       <div className="flex flex-col  justify-center gap-4 mt-1 text-sm text-center">
+                            <div>Start Date: {e.start_date}</div>
+                            <div>End Date: {e.end_date}</div>
+                            {(e.start_time || e.end_time) && (
+                                <>
+                                    {e.start_time && 
+                                        <div> Start Time:{" "}
+                                            {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                            })}
+                                        </div>}
+                                    {e.end_time && 
+                                        <div> End Time:{" "}
+                                            {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                            })}
+                                        </div>}
+                            </>
+                            )}
+                            {!e.start_time && !e.end_time && <div>Time: All Day</div>}
+                        </div>
                     </CardContent>
                   </Card>
                 );
               })
             ) : (
-              <div className="text-black text-center text-sm">
+              <div className="w-[83%] text-black flex text-center justify-center">
                 No events scheduled for this day.
               </div>
             )}
@@ -138,23 +140,23 @@ export function DayPopup({
 
         {/* TAGS */}
         <div className="flex justify-center mt-4">
-          <Card className="w-[83%] max-w-lg ">
+          <Card className="w-[83%]  ">
             <CardContent>
 
-              <div className="pb-2 text-hive-amber text-2xl font-semibold text-center font-serif">
+              <div className="p-0 text-hive-amber text-2xl font-semibold text-center font-serif">
                 Tags
               </div>
 
-              <div className="flex flex-col items-center w-full max-h-[120px] overflow-y-auto">
+              <div className="flex flex-col items-center w-full max-h-[60] md:max-h-[95px] overflow-y-auto">
                 {tags.length === 0 ? (
-                  <div className="w-full text-center text-xs mt-2 px-6 py-1 bg-hive-danger text-white rounded-4xl">
+                  <div className="w-full text-center text-xs mt-2 px-6 py-0.5 bg-hive-danger text-white rounded-4xl">
                     No tags yet
                   </div>
                 ) : (
                   tags.map((tag) => (
                     <Badge
                       key={tag.id}
-                      className="text-lg mt-5 px-6 py-1 text-white rounded-4xl w-[95%] flex justify-between items-center"
+                      className=" text-sm md:text-md mt-3 md:mt-4 px-6 py-0.2 md:px-6 md:py-0.5 text-white rounded-4xl w-[95%] flex justify-between items-center"
                       style={{ backgroundColor: tag.colour }}
                     >
                       {tag.name}
