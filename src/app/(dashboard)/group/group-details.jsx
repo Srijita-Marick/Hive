@@ -12,7 +12,14 @@ import {
 import { leaveGroup, removeMember, renameGroup, transferAdmin, deleteGroup } from "./actions";
 import { InviteForm } from "@/components/group/invite-form";
 
-export function GroupDetails({ group, members, currentUserId, isAdmin }) {
+export function GroupDetails({
+  group,
+  members,
+  currentUserId,
+  isAdmin,
+  youOwe = 0,
+  youAreOwed = 0,
+}) {
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
