@@ -7,6 +7,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { deleteSublet } from "../actions";
 import DeleteButton from "./delete-button";
 import ImageCarousel from "./image-carousel";
+import { startDirectChatWithUser } from "@/app/(dashboard)/chat/action";
 
 function formatDate(dateString) {
   if (!dateString) return "N/A";
@@ -124,6 +125,14 @@ export default async function SubletDetailsPage({ params }) {
               </section>
             </div>
           </div>
+
+          {!isOwner && (
+            <form action={startDirectChatWithUser.bind(null, sublet.posted_by)}>
+              <Button className="rounded-full bg-hive-honey px-6 text-white hover:bg-hive-amber">
+                Message Seller
+              </Button>
+            </form>
+          )}
 
           {isOwner && (
             <div className="flex gap-3 pt-2">

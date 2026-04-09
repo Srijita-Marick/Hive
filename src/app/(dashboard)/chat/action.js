@@ -134,3 +134,79 @@ export async function leaveChat(conversationId) {
   redirect("/chat")
   return { success: true };
 }
+
+export async function startDirectChatWithUser(otherUserId) {
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return { error: auth.error };
+
+  const currentUserId = auth.user.id;
+
+  if (!otherUserId || otherUserId === currentUserId) {
+    return { error: "Invalid user" };
+  }
+
+  const { data: profile } = await auth.supabase
+    .from("profiles")
+    .select("group_id")
+    .eq("id", currentUserId)
+    .single();
+
+  const currentGroupId = profile?.group_id || null;
+
+  let convoQuery = auth.supabase
+    .from("conversations")
+    .select("id, type");
+
+  if (currentGroupId) {
+    convoQuery = convoQuery.eq("group_id", currentGroupId);
+  } else {
+    convoQuery = convoQuery.is("group_id", null);
+  }
+
+  const { data: directConvos } = await convoQuery.eq("type", "direct");
+
+  if (directConvos?.length) {
+    for (const convo of directConvos) {
+      const { data: participants } = await auth.supabase
+        .from("conversation_participants")
+        .select("user_id")
+        .eq("conversation_id", convo.id);
+
+      if (participants && participants.length === 2) {
+        const ids = participants.map((p) => p.user_id);
+        if (ids.includes(currentUserId) && ids.includes(otherUserId)) {
+          redirect(`/chat?conversation=${convo.id}`);
+        }
+      }
+    }
+  }
+
+  const { data: conversation, error: convError } = await auth.supabase
+    .from("conversations")
+    .insert({
+      name: null,
+      type: "direct",
+      group_id: currentGroupId,
+    })
+    .select()
+    .single();
+
+  if (convError) {
+    return { error: convError.message };
+  }
+
+  const { error: participantError } = await auth.supabase
+    .from("conversation_participants")
+    .insert([
+      { conversation_id: conversation.id, user_id: currentUserId },
+      { conversation_id: conversation.id, user_id: otherUserId },
+    ]);
+
+  if (participantError) {
+    return { error: participantError.message };
+  }
+
+  revalidatePath("/chat");
+  redirect(`/chat?conversation=${conversation.id}`);
+}
+
