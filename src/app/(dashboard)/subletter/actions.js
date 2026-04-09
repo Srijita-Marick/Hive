@@ -1,0 +1,101 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireGroupMember } from "@/lib/auth";
+
+export async function createSubletter(formData) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const fullName = formData.get("fullName")?.toString().trim();
+  const email = formData.get("email")?.toString().trim() || null;
+
+  if (!fullName) return { error: "Full name is required" };
+
+  const inviteCode = `SUB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+  const { error } = await auth.supabase.from("subletters").insert({
+    group_id: auth.profile.group_id,
+    primary_tenant_id: auth.user.id,
+    full_name: fullName,
+    email,
+    invite_code: inviteCode,
+    status: "active",
+  });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter");
+  return { success: true };
+}
+
+export async function deleteSubletter(subletterId) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("subletters")
+    .delete()
+    .eq("id", subletterId)
+    .eq("primary_tenant_id", auth.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter");
+  revalidatePath("/subletter/checklist");
+  return { success: true };
+}
+
+export async function createMoveOutTask(formData) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const checklistId = formData.get("checklistId");
+  const title = formData.get("title")?.toString().trim();
+  const dueDate = formData.get("dueDate") || null;
+
+  if (!title) return { error: "Task title is required" };
+
+  const { error } = await auth.supabase.from("move_out_tasks").insert({
+    checklist_id: checklistId,
+    title,
+    due_date: dueDate,
+    assigned_to: auth.user.id,
+    status: "pending",
+  });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter/checklist");
+  return { success: true };
+}
+
+export async function updateMoveOutTaskStatus(taskId, status) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("move_out_tasks")
+    .update({ status })
+    .eq("id", taskId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter/checklist");
+  return { success: true };
+}
+
+export async function deleteMoveOutTask(taskId) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const { error } = await auth.supabase
+    .from("move_out_tasks")
+    .delete()
+    .eq("id", taskId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter/checklist");
+  return { success: true };
+}
