@@ -1,21 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { createChoreSchema } from "@/lib/validators";
+import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 
 export async function createChore(formData) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.group_id) return { error: "Not in a group" };
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
 
   const result = createChoreSchema.safeParse({
     title: formData.get("title"),
@@ -24,16 +15,14 @@ export async function createChore(formData) {
     dueDate: formData.get("dueDate") || undefined,
   });
 
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
+  if (!result.success) return { error: result.error.issues[0].message };
 
-  const { error } = await supabase.from("chores").insert({
-    group_id: profile.group_id,
+  const { error } = await auth.supabase.from("chores").insert({
+    group_id: auth.profile.group_id,
     title: result.data.title,
     description: result.data.description || null,
     assigned_to: result.data.assignedTo || null,
-    created_by: user.id,
+    created_by: auth.user.id,
     due_date: result.data.dueDate || null,
   });
 
@@ -45,11 +34,10 @@ export async function createChore(formData) {
 }
 
 export async function updateChore(choreId, updates) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("chores")
     .update(updates)
     .eq("id", choreId);
@@ -62,15 +50,14 @@ export async function updateChore(choreId, updates) {
 }
 
 export async function deleteChore(choreId) {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated" };
+  const auth = await getAuthenticatedUser();
+  if (auth.error) return auth;
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("chores")
     .delete()
     .eq("id", choreId)
-    .eq("created_by", user.id);
+    .eq("created_by", auth.user.id);
 
   if (error) return { error: error.message };
 

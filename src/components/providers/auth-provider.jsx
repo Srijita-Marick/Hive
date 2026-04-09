@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { App as CapApp } from "@capacitor/app";
 
 const AuthContext = createContext(null);
 
@@ -31,8 +32,16 @@ export function AuthProvider({ children }) {
       setUser(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+    const deepLinkListener = CapApp.addListener("appUrlOpen", ({ url }) => {
+      const path = new URL(url).pathname + new URL(url).search;
+      if (path) router.push(path);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      deepLinkListener.then((l) => l.remove());
+    };
+  }, [router]);
 
   async function signOut() {
     await supabase.auth.signOut();

@@ -39,9 +39,20 @@ yarn-error.log*
 # docker submission (contains secrets)
 documents/docker-submission/
 
+# superpowers brainstorm
+.superpowers/
+
+# capacitor
+android/
+out/
+
+# firebase
+firebase-debug.log
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.env*.local

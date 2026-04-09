@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useAuth } from "@/components/providers/auth-provider";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase/client";
 import { updateProfile } from "./actions";
 
 function PreferenceSlider({
@@ -38,7 +39,11 @@ function PreferenceSlider({
 }
 
 export function SettingsForm({ profile, group, stats }) {
-  const { signOut } = useAuth();
+  const router = useRouter();
+  async function signOut() {
+    await supabase.auth.signOut();
+    router.push("/login");
+  }
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

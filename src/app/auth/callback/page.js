@@ -56,7 +56,7 @@ function CallbackHandler() {
           { invite: inviteCode }
         );
         if (joinError) {
-          console.error("Failed to join group:", joinError.message);
+          console.warn("Failed to join group");
         }
         router.replace("/group");
       } else {

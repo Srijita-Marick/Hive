@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const authRequiredRoutes = ["/home", "/expenses", "/chores", "/calendar", "/group", "/settings"];
+const authRequiredRoutes = ["/home", "/expenses", "/chores", "/calendar", "/group", "/settings", "/profile"];
 const guestOnlyRoutes = ["/login"];
 
 function isAuthRequired(pathname) {
