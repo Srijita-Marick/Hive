@@ -1,11 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="0%" stop-color="#fbbf24"/>
       <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
   </defs>
-  <path d="M16 2l12 7v14l-12 7L4 23V9z" fill="url(#g)" stroke="#b45309" stroke-width="1"/>
-  <path d="M16 8l6 3.5v7L16 22l-6-3.5v-7z" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.9"/>
-  <path d="M16 12l3 1.75v3.5L16 19l-3-1.75v-3.5z" fill="#fff" opacity="0.85"/>
+  <!-- Top row -->
+  <path d="M16 1.5l4.5 2.6v5.2L16 11.9l-4.5-2.6V4.1z" fill="url(#g)" stroke="#b45309" stroke-width="0.6"/>
+  <!-- Middle left -->
+  <path d="M7.5 6.4L12 3.8v5.2L7.5 11.6 3 9V3.8z" fill="url(#g)" stroke="#b45309" stroke-width="0.6" opacity="0.7"/>
+  <!-- Middle right -->
+  <path d="M24.5 6.4L29 3.8v5.2l-4.5 2.6L20 9V3.8z" fill="url(#g)" stroke="#b45309" stroke-width="0.6" opacity="0.7"/>
+  <!-- Center left -->
+  <path d="M7.5 15.5L12 12.9v5.2l-4.5 2.6L3 18.1v-5.2z" fill="url(#g)" stroke="#b45309" stroke-width="0.6"/>
+  <!-- Center -->
+  <path d="M16 10.6l4.5 2.6v5.2L16 21l-4.5-2.6v-5.2z" fill="#f59e0b" stroke="#b45309" stroke-width="0.6"/>
+  <!-- Center right -->
+  <path d="M24.5 15.5L29 12.9v5.2l-4.5 2.6L20 18.1v-5.2z" fill="url(#g)" stroke="#b45309" stroke-width="0.6"/>
+  <!-- Bottom left -->
+  <path d="M7.5 24.6L12 22v5.2l-4.5 2.6L3 27.2V22z" fill="url(#g)" stroke="#b45309" stroke-width="0.6" opacity="0.7"/>
+  <!-- Bottom -->
+  <path d="M16 19.7l4.5 2.6v5.2L16 30.1l-4.5-2.6v-5.2z" fill="url(#g)" stroke="#b45309" stroke-width="0.6"/>
+  <!-- Bottom right -->
+  <path d="M24.5 24.6L29 22v5.2l-4.5 2.6L20 27.2V22z" fill="url(#g)" stroke="#b45309" stroke-width="0.6" opacity="0.7"/>
+  <!-- Center highlight -->
+  <path d="M16 13l2.5 1.5v3L16 19l-2.5-1.5v-3z" fill="#fef3c7" opacity="0.6"/>
 </svg>
