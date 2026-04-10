@@ -5,7 +5,9 @@ import SubletForm from "@/components/sublet/sublet-form";
 export default function CreateSubletPage() {
   return (
     <PageWrapper title="Create Sublet">
-      <SubletForm createSubletAction={createSublet} />
+      <div className="pb-5">
+        <SubletForm createSubletAction={createSublet} />
+      </div>
     </PageWrapper>
   );
 }
