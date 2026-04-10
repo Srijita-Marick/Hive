@@ -126,6 +126,15 @@ export async function settleAmountWithUser(otherUserId, settleAmount) {
 
   if (!profile?.group_id) return { error: "No group found" };
 
+  const { data: otherMember } = await supabase
+    .from("group_members")
+    .select("user_id")
+    .eq("group_id", profile.group_id)
+    .eq("user_id", otherUserId)
+    .single();
+
+  if (!otherMember) return { error: "User is not in your group" };
+
   const { data: splits, error: fetchError } = await supabase
     .from("expense_splits")
     .select("id, amount, settled_amount, expenses!inner(id, paid_by, group_id)")
@@ -165,6 +174,23 @@ export async function settleAmountWithUser(otherUserId, settleAmount) {
 
     remainingToApply -= payment;
   }
+
+  const appliedAmount = amountToSettle - remainingToApply;
+
+  if (appliedAmount <= 0) {
+    return { error: "No settlement could be applied" };
+  }
+
+  const { error: settlementError } = await supabase
+    .from("expense_settlements")
+    .insert({
+      group_id: profile.group_id,
+      paid_by: user.id,
+      received_by: otherUserId,
+      amount: appliedAmount,
+    });
+
+  if (settlementError) return { error: settlementError.message };
 
   revalidatePath("/expenses");
   revalidatePath("/group");
