@@ -11,6 +11,7 @@ import { ROUTES } from "@/lib/constants";
 import SpendingBarChart from "@/components/expenses/spending-bar-chart";
 import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
 import { BalanceBreakdown } from "@/components/expenses/balance-breakdown";
+import { getRemainingSplitAmount, sumCurrency } from "@/lib/currency";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
@@ -79,19 +80,14 @@ export default async function ExpensesPage() {
   const myUnsettledList = myUnsettled ?? [];
   const othersUnsettledList = othersUnsettled ?? [];
 
-const youOwe = myUnsettledList
-  .filter((split) => split.expenses.paid_by !== user.id)
-  .reduce(
-    (sum, split) =>
-      sum + (Number(split.amount || 0) - Number(split.settled_amount || 0)),
-    0
+  const youOwe = sumCurrency(
+    myUnsettledList
+      .filter((split) => split.expenses.paid_by !== user.id)
+      .map((split) => getRemainingSplitAmount(split))
   );
 
-  const youAreOwed = othersUnsettledList
-      .reduce(
-    (sum, split) =>
-      sum + (Number(split.amount || 0) - Number(split.settled_amount || 0)),
-    0
+  const youAreOwed = sumCurrency(
+    othersUnsettledList.map((split) => getRemainingSplitAmount(split))
   );
 
   const categoryData = sumByCategory(expensesList);
@@ -102,8 +98,7 @@ const youOwe = myUnsettledList
 
   for (const split of myUnsettledList) {
     const payerId = split.expenses.paid_by;
-    const amount =
-      Number(split.amount || 0) - Number(split.settled_amount || 0);
+    const amount = getRemainingSplitAmount(split);
 
     if (!payerId || payerId === user.id) continue;
     if (amount <= 0) continue;
@@ -124,8 +119,7 @@ const youOwe = myUnsettledList
 
   for (const split of othersUnsettledList) {
     const debtorId = split.user_id;
-    const amount =
-      Number(split.amount || 0) - Number(split.settled_amount || 0);
+    const amount = getRemainingSplitAmount(split);
 
     if (!debtorId || debtorId === user.id) continue;
     if (amount <= 0) continue;

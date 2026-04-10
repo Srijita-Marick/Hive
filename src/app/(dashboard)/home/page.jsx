@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/constants";
+import { getRemainingSplitAmount, sumCurrency } from "@/lib/currency";
 
 export default async function HomePage() {
   const supabase = await createSupabaseServer();
@@ -56,12 +57,11 @@ export default async function HomePage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
-  const youOwe = (myUnsettledSplits || [])
-    .filter((s) => s.expenses.paid_by !== user.id)
-    .reduce(
-      (sum, s) => sum + (Number(s.amount || 0) - Number(s.settled_amount || 0)),
-      0
-    );
+  const youOwe = sumCurrency(
+    (myUnsettledSplits || [])
+      .filter((s) => s.expenses.paid_by !== user.id)
+      .map((s) => getRemainingSplitAmount(s))
+  );
 
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
@@ -71,11 +71,9 @@ export default async function HomePage() {
     .eq("expenses.group_id", profile.group_id)
     .neq("user_id", user.id);
 
-  const youAreOwed = (othersUnsettled || [])
-    .reduce(
-      (sum, s) => sum + (Number(s.amount || 0) - Number(s.settled_amount || 0)),
-      0
-    );
+  const youAreOwed = sumCurrency(
+    (othersUnsettled || []).map((s) => getRemainingSplitAmount(s))
+  );
 
   const { data: upcomingChores } = await supabase
     .from("chores")
