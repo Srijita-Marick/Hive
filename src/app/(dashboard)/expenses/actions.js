@@ -64,8 +64,7 @@ export async function createExpense(formData) {
         is_settled: userId === auth.user.id,
       }));
 
-        await auth.supabase.from("expense_splits").insert(splits);
-      }
+      await auth.supabase.from("expense_splits").insert(splits);
     }
   }
 
