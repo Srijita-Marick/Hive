@@ -7,8 +7,10 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 
 
 export async function createExpense(formData) {
-  const auth = await requireGroupMember();
+  const auth = await requireGroupMember("group_id, full_name, email");
   if (auth.error) return auth;
+  const currentUserName =
+    auth.profile.full_name || auth.profile.email || auth.user.email || "Unknown";
 
   const result = createExpenseSchema.safeParse({
     description: formData.get("description"),
@@ -28,12 +30,13 @@ export async function createExpense(formData) {
       amount: result.data.amount,
       category: result.data.category,
       paid_by: auth.user.id,
+      paid_by_name: currentUserName,
       split_type: result.data.splitType,
     })
     .select()
     .single();
 
-  if (expenseError) return { error: expenseError.message }
+  if (expenseError) return { error: expenseError.message };
 
   if (result.data.splitType === "equal") {
     let memberIds = [];
@@ -61,7 +64,8 @@ export async function createExpense(formData) {
         is_settled: userId === auth.user.id,
       }));
 
-      await auth.supabase.from("expense_splits").insert(splits);
+        await auth.supabase.from("expense_splits").insert(splits);
+      }
     }
   }
 
@@ -102,7 +106,6 @@ export async function settleExpense(splitId) {
   revalidatePath("/home");
   return { success: true };
 }
-;
 
 export async function settleAmountWithUser(otherUserId, settleAmount) {
   const supabase = await createSupabaseServer();

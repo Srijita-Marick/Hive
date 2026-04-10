@@ -64,14 +64,14 @@ export default async function ExpensesPage() {
 
   const { data: myUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, expenses!inner(paid_by, paid_by_name, group_id, profiles(full_name, email))")
     .eq("user_id", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, user_id, user_name, profiles(full_name, email), expenses!inner(paid_by, paid_by_name, group_id)")
     .eq("expenses.paid_by", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
@@ -117,38 +117,51 @@ const youOwe = myUnsettledList
   const categoryData = sumByCategory(expensesList);
   const topItemsData = topExpensesByTitle(expensesList, 5);
 
-    const memberMap = new Map(
-    (members ?? []).map((member) => [
-      member.id,
-      member.full_name || member.email || "Unknown",
-    ])
-  );
-
   const youOwePeopleMap = new Map();
   const oweYouPeopleMap = new Map();
 
-  for (const split of allUnsettled ?? []) {
+  for (const split of myUnsettledList) {
     const payerId = split.expenses.paid_by;
-    const debtorId = split.user_id;
     const amount =
-  Number(split.amount || 0) - Number(split.settled_amount || 0);
+      Number(split.amount || 0) - Number(split.settled_amount || 0);
 
-    if (!payerId || !debtorId || payerId === debtorId) continue;
+    if (!payerId || payerId === user.id) continue;
     if (amount <= 0) continue;
 
-    if (debtorId === user.id && payerId !== user.id) {
-      youOwePeopleMap.set(
-        payerId,
-        (youOwePeopleMap.get(payerId) || 0) + amount
-      );
-    }
+    const payerName =
+      split.expenses?.paid_by_name ||
+      split.expenses?.profiles?.full_name ||
+      split.expenses?.profiles?.email ||
+      "Unknown";
 
-    if (payerId === user.id && debtorId !== user.id) {
-      oweYouPeopleMap.set(
-        debtorId,
-        (oweYouPeopleMap.get(debtorId) || 0) + amount
-      );
-    }
+    const existing = youOwePeopleMap.get(payerId);
+    youOwePeopleMap.set(payerId, {
+      id: payerId,
+      name: existing?.name || payerName,
+      amount: (existing?.amount || 0) + amount,
+    });
+  }
+
+  for (const split of othersUnsettledList) {
+    const debtorId = split.user_id;
+    const amount =
+      Number(split.amount || 0) - Number(split.settled_amount || 0);
+
+    if (!debtorId || debtorId === user.id) continue;
+    if (amount <= 0) continue;
+
+    const debtorName =
+      split.user_name ||
+      split.profiles?.full_name ||
+      split.profiles?.email ||
+      "Unknown";
+
+    const existing = oweYouPeopleMap.get(debtorId);
+    oweYouPeopleMap.set(debtorId, {
+      id: debtorId,
+      name: existing?.name || debtorName,
+      amount: (existing?.amount || 0) + amount,
+    });
   }
 
   const youOwePeople = Array.from(youOwePeopleMap.entries()).map(
