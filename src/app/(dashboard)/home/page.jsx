@@ -51,25 +51,31 @@ export default async function HomePage() {
 
   const { data: myUnsettledSplits } = await supabase
     .from("expense_splits")
-    .select("amount, expense_id, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, expense_id, expenses!inner(paid_by, group_id)")
     .eq("user_id", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
   const youOwe = (myUnsettledSplits || [])
     .filter((s) => s.expenses.paid_by !== user.id)
-    .reduce((sum, s) => sum + Number(s.amount), 0);
+    .reduce(
+      (sum, s) => sum + (Number(s.amount || 0) - Number(s.settled_amount || 0)),
+      0
+    );
 
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, user_id, expense_id, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, user_id, expense_id, expenses!inner(paid_by, group_id)")
     .eq("expenses.paid_by", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
     .neq("user_id", user.id);
 
   const youAreOwed = (othersUnsettled || [])
-    .reduce((sum, s) => sum + Number(s.amount), 0);
+    .reduce(
+      (sum, s) => sum + (Number(s.amount || 0) - Number(s.settled_amount || 0)),
+      0
+    );
 
   const { data: upcomingChores } = await supabase
     .from("chores")
