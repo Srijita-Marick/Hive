@@ -38,6 +38,15 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
     let startTime = e.target.start_time.value;
     let endTime = e.target.end_time.value;
     let recurrence = e.target.recurrence.value;
+
+    if (recurrence === "none") {
+      recurrence = null;
+    }
+    formData.delete("recurrence");
+
+  if (recurrence) {
+    formData.append("recurrence", recurrence);
+  }
     formData.delete("sharedWith");
     sharedWithArray.forEach(id => formData.append("sharedWith", id));
     if (new Date(endDate) < new Date(startDate)) {
@@ -144,6 +153,9 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
                   <SelectValue placeholder="Select recurrence rule" />
                 </SelectTrigger>
                 <SelectContent>
+                   <SelectItem value="none">
+                     None
+                  </SelectItem>
                   {CALENDAR_RECURRENCES.map((rec) => (
                     <SelectItem key={rec} value={rec}>
                       {rec}

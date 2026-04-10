@@ -1,13 +1,9 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
-import { deleteEvent, fetchUsers} from "@/app/(dashboard)/calendar/actions";
-import { CALENDAR_RECURRENCES } from "@/lib/constants";
+import { fetchUsers} from "@/app/(dashboard)/calendar/actions";
 import { fetchVisibleTo} from "@/app/(dashboard)/calendar/actions";
 import { Trash2 } from "lucide-react";
 export function EventDetails({ tags = [], currentUserId, event, onDelete, onClose  }) {
