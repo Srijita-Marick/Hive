@@ -160,7 +160,7 @@ export default function CalendarPage() {
                 {currentDate.toLocaleDateString("en-CA", { month: "long" })}
               </span>
 
-              <span className="text-[42px]">
+              <span className="text-[30px] md:text-[42px]">
                 {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
               </span>
             </div>
