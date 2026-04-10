@@ -124,7 +124,7 @@ const upcomingEvents = Object.entries(eventsByDay)
   return (
     <CachedPage cacheKey="home" data={cacheData}>
     <PageWrapper title={greeting}>
-      <div className="space-y-6 mb-4">
+      <div className="space-y-6 mb-4 pb-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
             <CardContent className="flex items-center justify-between p-4">

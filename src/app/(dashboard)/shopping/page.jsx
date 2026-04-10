@@ -23,20 +23,22 @@ export default async function ShoppingPage() {
   if (!profile?.group_id) {
     return (
       <PageWrapper title="Shopping List">
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-            <CheckSquare className="h-12 w-12 text-hive-slate" />
-            <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
-            <p className="text-sm text-hive-slate">
-              Join a group to start managing shopping lists.
-            </p>
-            <Link href={ROUTES.GROUP}>
-              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
-                Set up your group
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="pb-20">
+          <Card>
+            <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+              <CheckSquare className="h-12 w-12 text-hive-slate" />
+              <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
+              <p className="text-sm text-hive-slate">
+                Join a group to start managing shopping lists.
+              </p>
+              <Link href={ROUTES.GROUP}>
+                <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                  Set up your group
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       </PageWrapper>
     );
   }
@@ -64,7 +66,7 @@ export default async function ShoppingPage() {
   return (
     <CachedPage cacheKey="shopping" data={{ shopping_items, members }}>
     <PageWrapper title="Shopping List">
-      <div className="space-y-6">
+      <div className="space-y-6 pb-5">
         <div className="flex justify-end">
           <ShoppingListForm users={users} userId={user.id} />
         </div>

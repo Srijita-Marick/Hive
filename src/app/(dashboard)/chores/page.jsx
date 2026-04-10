@@ -59,7 +59,7 @@ export default async function ChoresPage() {
   return (
     <CachedPage cacheKey="chores" data={{ chores, members }}>
       <PageWrapper title="Chores">
-        <div className="space-y-6">
+        <div className="space-y-6 pb-5">
         <div className="flex justify-end">
           <ChoreForm members={members || []} />
         </div>

@@ -71,7 +71,7 @@ export default async function SubletterPage({ searchParams }) {
   if (!profile?.group_id && !isSubletter && !isPrimaryTenant) {
     return (
       <PageWrapper title="Subletter">
-        <div className="space-y-6">
+        <div className="space-y-6 pb-5">
           <InvitePanel
             latestSubletter={null}
             canInvite={false}
@@ -108,7 +108,7 @@ export default async function SubletterPage({ searchParams }) {
 
     return (
       <PageWrapper title="Subletter">
-        <div className="space-y-6">
+        <div className="space-y-6 pb-5">
           <PersonCard
             title="Primary Tenant"
             fullName={primaryTenantProfile?.full_name}
@@ -141,7 +141,7 @@ export default async function SubletterPage({ searchParams }) {
   return (
     <CachedPage cacheKey="subletter" data={{ createdSubletters, profile }}>
     <PageWrapper title="Subletter">
-      <div className="space-y-6">
+      <div className="space-y-6 pb-5">
         <InvitePanel
           latestSubletter={activeSubletter || createdSubletters?.[0] || null}
           canInvite={true}
