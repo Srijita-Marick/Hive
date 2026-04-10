@@ -8,6 +8,7 @@ import { ChoreCard } from "@/components/chores/chore-card";
 import { ChoreForm } from "@/components/chores/chore-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ROUTES } from "@/lib/constants";
+import { CachedPage } from "@/components/providers/cached-page";
 
 export default async function ChoresPage() {
   const supabase = await createSupabaseServer();
@@ -56,6 +57,7 @@ export default async function ChoresPage() {
   const completed = chores?.filter((c) => c.status === "completed") || [];
 
   return (
+    <CachedPage cacheKey="chores" data={{ chores, members }}>
     <PageWrapper title="Chores">
       <div className="space-y-6">
         <div className="flex justify-end">
@@ -83,5 +85,6 @@ export default async function ChoresPage() {
         </Tabs>
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }
