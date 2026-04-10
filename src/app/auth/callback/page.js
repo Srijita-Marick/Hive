@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
@@ -22,57 +22,27 @@ function clearInviteCode() {
 function CallbackHandler() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const didFinishRef = useRef(false);
 
   useEffect(() => {
-    async function handleAuthCallback() {
-      const error = searchParams.get("error");
-      const inviteCode = getInviteCode(searchParams);
+    let subscription;
+    let timeoutId;
 
-      if (error) {
-        router.replace(`/login?error=${encodeURIComponent(error)}`);
-        return;
-      }
+    async function finish(session, inviteCode) {
+      if (didFinishRef.current) return;
+      didFinishRef.current = true;
 
-      // Try to get the current session first
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      if (subscription) subscription.unsubscribe();
+      if (timeoutId) clearTimeout(timeoutId);
 
-      if (!session) {
-        // If session is not already available, try exchanging code if present
-        const code = searchParams.get("code");
-
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-
-          if (exchangeError) {
-            router.replace("/login?error=auth_failed");
-            return;
-          }
-        }
-      }
-
-      // Re-check session after possible exchange
-      const {
-        data: { session: finalSession },
-      } = await supabase.auth.getSession();
-
-      if (!finalSession) {
-        router.replace("/login?error=missing_session");
-        return;
-      }
-
-      if (inviteCode) {
+      if (inviteCode && session) {
         clearInviteCode();
-
         const { error: joinError } = await supabase.rpc("join_group_by_invite", {
           invite: inviteCode,
         });
-
         if (joinError) {
           console.warn("Failed to join group", joinError);
         }
-
         router.replace("/group");
         return;
       }
@@ -80,7 +50,65 @@ function CallbackHandler() {
       router.replace("/home");
     }
 
+    async function handleAuthCallback() {
+      const urlError = searchParams.get("error");
+      const inviteCode = getInviteCode(searchParams);
+
+      if (urlError) {
+        router.replace(`/login?error=${encodeURIComponent(urlError)}`);
+        return;
+      }
+
+      // Subscribe first so we never miss the SIGNED_IN event
+      const subResult = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN" && session) {
+          finish(session, inviteCode);
+        }
+      });
+      subscription = subResult.data.subscription;
+
+      // If Supabase already stored a session (from URL hash or previous login), use it
+      const { data: existing } = await supabase.auth.getSession();
+      if (existing.session) {
+        finish(existing.session, inviteCode);
+        return;
+      }
+
+      // PKCE flow — explicitly exchange ?code= for a session
+      const code = searchParams.get("code");
+      if (code) {
+        const { data: exchanged, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+        if (exchangeError) {
+          if (subscription) subscription.unsubscribe();
+          if (timeoutId) clearTimeout(timeoutId);
+          router.replace("/login?error=auth_failed");
+          return;
+        }
+        if (exchanged?.session) {
+          finish(exchanged.session, inviteCode);
+          return;
+        }
+      }
+
+      // Fallback: wait up to 6s for onAuthStateChange to fire
+      timeoutId = setTimeout(async () => {
+        if (didFinishRef.current) return;
+        const { data: late } = await supabase.auth.getSession();
+        if (late.session) {
+          finish(late.session, inviteCode);
+        } else {
+          if (subscription) subscription.unsubscribe();
+          router.replace("/login?error=missing_session");
+        }
+      }, 6000);
+    }
+
     handleAuthCallback();
+
+    return () => {
+      if (subscription) subscription.unsubscribe();
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [searchParams, router]);
 
   return <p className="text-sm text-hive-slate">Signing in...</p>;
