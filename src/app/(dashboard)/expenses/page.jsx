@@ -81,15 +81,28 @@ export default async function ExpensesPage() {
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
-  const { data: members } = await supabase
-    .from("profiles")
-    .select("id, full_name, email")
-    .eq("group_id", profile.group_id);
-
-
   const expensesList = expenses ?? [];
   const myUnsettledList = myUnsettled ?? [];
   const othersUnsettledList = othersUnsettled ?? [];
+  const allUnsettledList = allUnsettled ?? [];
+
+  const relatedUserIds = Array.from(
+    new Set([
+      user.id,
+      ...expensesList.map((expense) => expense.paid_by).filter(Boolean),
+      ...allUnsettledList.map((split) => split.user_id).filter(Boolean),
+      ...allUnsettledList
+        .map((split) => split.expenses?.paid_by)
+        .filter(Boolean),
+    ])
+  );
+
+  const { data: relatedProfiles } = relatedUserIds.length
+    ? await supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .in("id", relatedUserIds)
+    : { data: [] };
 
 const youOwe = myUnsettledList
   .filter((split) => split.expenses.paid_by !== user.id)
@@ -109,8 +122,8 @@ const youOwe = myUnsettledList
   const categoryData = sumByCategory(expensesList);
   const topItemsData = topExpensesByTitle(expensesList, 5);
 
-    const memberMap = new Map(
-    (members ?? []).map((member) => [
+  const memberMap = new Map(
+    (relatedProfiles ?? []).map((member) => [
       member.id,
       member.full_name || member.email || "Unknown",
     ])
@@ -119,7 +132,7 @@ const youOwe = myUnsettledList
   const youOwePeopleMap = new Map();
   const oweYouPeopleMap = new Map();
 
-  for (const split of allUnsettled ?? []) {
+  for (const split of allUnsettledList) {
     const payerId = split.expenses.paid_by;
     const debtorId = split.user_id;
     const amount =
