@@ -10,17 +10,30 @@ export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
   const [loadingId, setLoadingId] = useState(null);
   const [amounts, setAmounts] = useState({});
 
-  async function handleSettle(personId) {
-    setLoadingId(personId);
+async function handleSettle(personId, maxAmount) {
+  const value = amounts[personId];
 
-    const result = await settleAmountWithUser(personId, value);
-    setLoadingId(null);
-
-    if (result?.error) {
-      alert(result.error);
-    }
-    setAmounts((prev) => ({ ...prev, [personId]: "" }));
+  if (!value || Number(value) <= 0) {
+    alert("Enter a valid amount.");
+    return;
   }
+
+  if (Number(value) > maxAmount) {
+    alert("You cannot settle more than the remaining balance.");
+    return;
+  }
+
+  setLoadingId(personId);
+  const result = await settleAmountWithUser(personId, value);
+  setLoadingId(null);
+
+  if (result?.error) {
+    alert(result.error);
+    return;
+  }
+
+  setAmounts((prev) => ({ ...prev, [personId]: "" }));
+}
 return (
     <Card>
       <CardHeader>
@@ -62,7 +75,7 @@ return (
                     />
                     <Button
                       size="sm"
-                      onClick={() => handleSettle(person.id)}
+                      onClick={() => handleSettle(person.id, person.amount)}
                       disabled={loadingId === person.id}
                       className="bg-hive-honey text-white hover:bg-hive-amber"
                     >
