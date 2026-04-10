@@ -11,6 +11,7 @@ import { ROUTES } from "@/lib/constants";
 import SpendingBarChart from "@/components/expenses/spending-bar-chart";
 import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
 import { BalanceBreakdown } from "@/components/expenses/balance-breakdown";
+import { SettlementHistory } from "@/components/expenses/settlement-history";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
@@ -86,6 +87,12 @@ export default async function ExpensesPage() {
     .select("id, full_name, email")
     .eq("group_id", profile.group_id);
 
+  const { data: settlements } = await supabase
+    .from("expense_settlements")
+    .select("id, paid_by, received_by, amount, created_at")
+    .eq("group_id", profile.group_id)
+    .order("created_at", { ascending: false });
+
 
   const expensesList = expenses ?? [];
   const myUnsettledList = myUnsettled ?? [];
@@ -159,6 +166,8 @@ const youOwe = myUnsettledList
     })
   );
 
+  const settlementsList = settlements ?? [];
+
   return (
     <PageWrapper title="Expenses">
       <div className="space-y-6">
@@ -170,6 +179,12 @@ const youOwe = myUnsettledList
           oweYouPeople={oweYouPeople}
         />
         </div>
+
+        <SettlementHistory
+          settlements={settlementsList}
+          currentUserId={user.id}
+          memberMap={memberMap}
+        />
 
         {expensesList.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">
