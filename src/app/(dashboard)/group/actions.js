@@ -164,19 +164,28 @@ export async function transferAdmin(memberId) {
   const auth = await requireAdmin();
   if (auth.error) return auth;
 
-  const { error: promoteError } = await auth.supabase
-    .from("group_members")
-    .update({ role: ROLES.ADMIN })
-    .eq("group_id", auth.profile.group_id)
-    .eq("user_id", memberId);
+  if (!memberId || memberId === auth.user.id) {
+    return { error: "Invalid member selected" };
+  }
 
-  if (promoteError) return { error: promoteError.message };
+  const { error } = await auth.supabase.rpc("transfer_group_admin", {
+    group_id: auth.profile.group_id,
+    current_admin_id: auth.user.id,
+    new_admin_id: memberId,
+  });
 
-  await auth.supabase
-    .from("group_members")
-    .update({ role: ROLES.MEMBER })
-    .eq("group_id", auth.profile.group_id)
-    .eq("user_id", auth.user.id);
+  if (error) {
+    if (error.code === "MY001") {
+      return { error: "Only the current admin can transfer admin access" };
+    }
+    if (error.code === "MY002") {
+      return { error: "Selected member is not in the group" };
+    }
+    if (error.code === "MY003") {
+      return { error: "You cannot transfer admin to yourself" };
+    }
+    return { error: error.message };
+  }
 
   revalidatePath("/group");
   return { success: true };
