@@ -10,30 +10,45 @@ export default async function SubletterChecklistPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", user.id)
-    .single();
-
-  const { data: subletters } = await supabase
+  const { data: createdSubletters } = await supabase
     .from("subletters")
     .select("*")
     .eq("primary_tenant_id", user.id)
+    .eq("status", "active")
     .order("created_at", { ascending: false });
 
-  const activeSubletter = subletters?.[0];
-
-  const { data: checklist } = await supabase
-    .from("move_out_checklists")
+  const { data: joinedSubletter } = await supabase
+    .from("subletters")
     .select("*")
-    .eq("subletter_id", activeSubletter?.id)
-    .single();
+    .eq("subletter_id", user.id)
+    .maybeSingle();
 
-  const { data: tasks } = await supabase
-    .from("move_out_tasks")
-    .select("*")
-    .eq("checklist_id", checklist?.id);
+  const isPrimaryTenant = (createdSubletters?.length || 0) > 0;
+  const isSubletter = !!joinedSubletter;
+
+  const activeSubletter = isPrimaryTenant
+    ? createdSubletters?.[0] || null
+    : joinedSubletter;
+
+  let checklist = null;
+
+  if (activeSubletter) {
+    const { data } = await supabase
+      .from("move_out_checklists")
+      .select("*")
+      .eq("subletter_id", activeSubletter.id)
+      .maybeSingle();
+
+    checklist = data;
+  }
+
+  const { data: tasks } = checklist
+    ? await supabase
+        .from("move_out_tasks")
+        .select("*")
+        .eq("checklist_id", checklist.id)
+        .order("created_at", { ascending: false })
+    : { data: [] };
 
   const pending = tasks?.filter((t) => t.status === "pending") || [];
   const completed = tasks?.filter((t) => t.status === "completed") || [];
@@ -43,13 +58,16 @@ export default async function SubletterChecklistPage() {
       <div className="space-y-6">
         <ChecklistHeader
           subletterName={activeSubletter?.full_name || "Subletter"}
-          checklistId={checklist?.id}
+          checklistId={checklist?.id || null}
+          releaseDate={checklist?.release_date || null}
+          isPrimaryTenant={isPrimaryTenant}
+          subletterRecordId={activeSubletter?.id || null}
         />
 
         <ChecklistTabs
           pending={pending}
           completed={completed}
-          isPrimaryTenant={true}
+          isPrimaryTenant={isPrimaryTenant}
         />
       </div>
     </PageWrapper>
