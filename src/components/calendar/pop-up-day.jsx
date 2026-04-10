@@ -85,15 +85,15 @@ export function DayPopup({
                             </div>
 
                             {userId === e.created_by && (
-                                <button
-                                className="absolute right-2 top-1/2 -translate-y-1/2 hover:text-hive-danger"
+                                <Button
+                                className="absolute right-2 top-1/2 -translate-y-1/2 hover:text-hive-danger bg-transparent hover:bg-hive-wax"
                                 onClick={async (ev) => {
                                     ev.stopPropagation();
                                     await onDeleteEvent(e);
                                 }}
                                 >
                                 <Trash2 className="h-4 w-4" />
-                                </button>
+                                </Button>
                             )}
                             <div className="flex flex-col  justify-center gap-4 mt-1 text-sm text-center">
                                     <div>Start Date: {e.start_date}</div>
@@ -135,6 +135,7 @@ export function DayPopup({
                 tags={tags}
                 currentUserId={userId}
                 event={selectedEvent}
+                onDelete={onDeleteEvent}
                 onClose={() => setSelectedEvent(null)}
               />
             )}
@@ -167,7 +168,7 @@ export function DayPopup({
 
                       {userId === tag.created_by && (
                         <Button
-                          className="ml-4 bg-transparent hover:text-hive-danger"
+                          className="ml-4 bg-transparent hover:text-hive-danger hover:bg-hive-wax"
                           onClick={async (e) => {
                             e.stopPropagation();
                             await onDeleteTag(tag);
