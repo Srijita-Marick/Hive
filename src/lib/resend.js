@@ -5,11 +5,9 @@ const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 export async function sendEmail({ to, subject, html }) {
   if (!resend) {
-    console.warn("[email disabled] Missing RESEND_API_KEY. Would send:", {
-      to,
-      subject,
-    });
-    return { data: null, error: null };
+    const message = "RESEND_API_KEY is not configured";
+    console.error("[email]", message, { to, subject });
+    throw new Error(message);
   }
 
   const result = await resend.emails.send({
@@ -19,6 +17,11 @@ export async function sendEmail({ to, subject, html }) {
     html,
   });
 
-  console.log("RESEND RESULT:", result);
+  if (result.error) {
+    console.error("[email] Resend API error:", result.error, { to, subject });
+    throw new Error(result.error.message || "Failed to send email");
+  }
+
+  console.log("[email] sent", { to, subject, id: result.data?.id });
   return result;
 }

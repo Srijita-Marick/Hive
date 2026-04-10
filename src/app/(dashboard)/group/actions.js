@@ -133,8 +133,9 @@ export async function sendInviteEmail(formData) {
       groupName: group.name,
       inviteCode: group.invite_code,
     });
-  } catch {
-    return { error: "Failed to send email. Try again later." };
+  } catch (err) {
+    console.error("sendInviteEmail failed:", err);
+    return { error: err?.message || "Failed to send email. Try again later." };
   }
 
   return { success: true };
