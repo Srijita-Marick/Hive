@@ -4,19 +4,20 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { settleUpWithUser } from "@/app/(dashboard)/expenses/actions";
+import { settleAmountWithUser } from "@/app/(dashboard)/expenses/actions";
 export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
   const [loadingId, setLoadingId] = useState(null);
 
   async function handleSettle(personId) {
     setLoadingId(personId);
 
-    const result = await settleUpWithUser(personId);
-
+    const result = await settleAmountWithUser(personId, value);
     setLoadingId(null);
 
     if (result?.error) {
       alert(result.error);
     }
+    setAmounts((prev) => ({ ...prev, [personId]: "" }));
   }
 return (
     <Card>
@@ -43,15 +44,29 @@ return (
                       ${person.amount.toFixed(2)}
                     </span>
                   </div>
-
-                  <Button
-                    size="sm"
-                    onClick={() => handleSettle(person.id)}
-                    disabled={loadingId === person.id}
-                    className="bg-hive-honey text-white hover:bg-hive-amber"
-                  >
-                    {loadingId === person.id ? "Settling..." : "Settle up"}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Enter amount"
+                      value={amounts[person.id] || ""}
+                      onChange={(e) =>
+                        setAmounts((prev) => ({
+                          ...prev,
+                          [person.id]: e.target.value,
+                        }))
+                      }
+                    />
+                    <Button
+                      size="sm"
+                      onClick={() => handleSettle(person.id)}
+                      disabled={loadingId === person.id}
+                      className="bg-hive-honey text-white hover:bg-hive-amber"
+                    >
+                      {loadingId === person.id ? "Settling..." : "Settle"}
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>

@@ -94,8 +94,18 @@ export async function leaveGroup() {
     .update({ group_id: null })
     .eq("id", auth.user.id);
 
+  await auth.supabase
+    .from("subletters")
+    .update({
+      subletter_id: null,
+      status: "pending",
+    })
+    .eq("subletter_id", auth.user.id);
+
   revalidatePath("/group");
   revalidatePath("/home");
+  revalidatePath("/subletter");
+  revalidatePath("/subletter/checklist");
   return { success: true };
 }
 

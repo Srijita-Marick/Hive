@@ -95,9 +95,13 @@ export default async function ExpensesPage() {
   const myUnsettledList = myUnsettled ?? [];
   const othersUnsettledList = othersUnsettled ?? [];
 
-  const youOwe = myUnsettledList
-    .filter((split) => split.expenses.paid_by !== user.id)
-    .reduce((sum, split) => sum + Number(split.amount), 0);
+const youOwe = myUnsettledList
+  .filter((split) => split.expenses.paid_by !== user.id)
+  .reduce(
+    (sum, split) =>
+      sum + (Number(split.amount || 0) - Number(split.settled_amount || 0)),
+    0
+  );
 
   const youAreOwed = othersUnsettledList
     .reduce((sum, split) => sum + Number(split.amount), 0);
