@@ -58,7 +58,7 @@ export default async function RoommateAgreementPage() {
   return (
     <CachedPage cacheKey="agreement" data={{ sections, rules, signatures, members, deleteRequests }}>
     <PageWrapper title="Roommate Agreement">
-      <div className="space-y-4">
+      <div className="space-y-4 pb-5">
         <AgreementAutoRefresh />
 
         {/* Pending rule deletion approval banner */}
