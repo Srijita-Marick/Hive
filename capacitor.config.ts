@@ -5,10 +5,11 @@ const devUrl = process.env.CAP_DEV_URL;
 const config: CapacitorConfig = {
   appId: 'com.hive.roommates',
   appName: 'Hive',
-  webDir: '.next',
+  webDir: 'public',
   server: {
     url: devUrl || 'https://hive-roomies.com',
     cleartext: !!devUrl,
+    errorPath: '/offline.html',
   },
   ios: {
     contentInset: 'never',

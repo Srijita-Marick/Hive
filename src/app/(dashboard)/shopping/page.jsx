@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { ItemCard } from "@/components/shopping/item-card";
 import { ShoppingListForm } from "@/components/shopping/shopping-list-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -61,6 +62,7 @@ export default async function ShoppingPage() {
   const to_buy = shopping_items?.filter((s) => s.is_bought === false) || [];
   const bought = shopping_items?.filter((s) => s.is_bought === true) || [];
   return (
+    <CachedPage cacheKey="shopping" data={{ shopping_items, members }}>
     <PageWrapper title="Shopping List">
       <div className="space-y-6">
         <div className="flex justify-end">
@@ -86,5 +88,6 @@ export default async function ShoppingPage() {
         </Tabs>
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

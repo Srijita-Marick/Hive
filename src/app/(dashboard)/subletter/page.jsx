@@ -3,6 +3,7 @@ import { Users, ClipboardList } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import InvitePanel from "@/components/subletter/invite-panel";
 import SubletterList from "@/components/subletter/subletter-list";
@@ -138,6 +139,7 @@ export default async function SubletterPage({ searchParams }) {
   }
 
   return (
+    <CachedPage cacheKey="subletter" data={{ createdSubletters, profile }}>
     <PageWrapper title="Subletter">
       <div className="space-y-6">
         <InvitePanel
@@ -156,5 +158,6 @@ export default async function SubletterPage({ searchParams }) {
         />
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

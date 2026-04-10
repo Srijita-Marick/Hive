@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Hive - Offline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f5ec;
+      color: #1e293b;
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .header {
+      background: #1e293b;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-family: Georgia, serif; font-size: 20px; font-weight: bold; color: #fbbf24; }
+    .offline-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: #f59e0b; color: white; font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .offline-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: white;
+    }
+    .content { padding: 16px; max-width: 640px; margin: 0 auto; }
+    .tabs {
+      display: flex; gap: 4px; overflow-x: auto; padding: 8px 0;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      white-space: nowrap; cursor: pointer; border: none;
+      background: white; color: #64748b; border: 1px solid #e2e8f0;
+    }
+    .tab.active { background: #1e293b; color: white; border-color: #1e293b; }
+    .card {
+      background: white; border-radius: 12px; padding: 16px;
+      margin-top: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #1e293b; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .item:last-child { border-bottom: none; }
+    .item-label { color: #1e293b; }
+    .item-value { color: #64748b; font-size: 13px; }
+    .amount-owe { color: #ef4444; font-weight: 600; }
+    .amount-owed { color: #22c55e; font-weight: 600; }
+    .empty { text-align: center; color: #94a3b8; padding: 24px; font-size: 14px; }
+    .retry-btn {
+      display: block; margin: 20px auto; padding: 12px 24px;
+      background: #f59e0b; color: white; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .retry-btn:active { background: #d97706; }
+    #page-content { display: none; }
+    #no-cache { text-align: center; padding: 60px 20px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="logo">Hive</span>
+    <span class="offline-badge">Offline</span>
+  </div>
+
+  <div class="content">
+    <div class="tabs" id="tabs"></div>
+    <div id="page-content"></div>
+    <div id="no-cache">
+      <p style="font-size:40px;margin-bottom:12px;">&#128274;</p>
+      <p style="font-size:16px;font-weight:600;color:#1e293b;">No cached data</p>
+      <p style="margin-top:6px;">Visit the app while online first to cache your data.</p>
+    </div>
+    <button class="retry-btn" onclick="window.location.reload()">Try again</button>
+  </div>
+
+  <script>
+    const CACHE_PREFIX = "hive_cache_";
+    const PAGES = [
+      { key: "home", label: "Home" },
+      { key: "expenses", label: "Expenses" },
+      { key: "chores", label: "Chores" },
+      { key: "group", label: "Group" },
+      { key: "shopping", label: "Shopping" },
+      { key: "profile", label: "Profile" },
+    ];
+
+    function readCache(key) {
+      try {
+        const raw = localStorage.getItem(CACHE_PREFIX + key);
+        if (!raw) return null;
+        return JSON.parse(raw).data;
+      } catch { return null; }
+    }
+
+    function renderHome(data) {
+      if (!data) return '<div class="empty">No home data cached</div>';
+      let html = '';
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
+      html += '<div class="card"><div class="item"><span>You owe</span><span class="amount-owe">$' + (data.youOwe || 0).toFixed(2) + '</span></div></div>';
+      html += '<div class="card"><div class="item"><span>You are owed</span><span class="amount-owed">$' + (data.youAreOwed || 0).toFixed(2) + '</span></div></div>';
+      html += '</div>';
+      if (data.recentExpenses?.length) {
+        html += '<div class="card"><div class="card-title">Recent Expenses</div>';
+        data.recentExpenses.forEach(function(e) {
+          html += '<div class="item"><span class="item-label">' + e.description + '</span><span class="item-value">$' + Number(e.amount).toFixed(2) + '</span></div>';
+        });
+        html += '</div>';
+      }
+      if (data.upcomingChores?.length) {
+        html += '<div class="card"><div class="card-title">Upcoming Chores</div>';
+        data.upcomingChores.forEach(function(c) {
+          html += '<div class="item"><span class="item-label">' + c.title + '</span><span class="item-value">' + (c.due_date || 'No date') + '</span></div>';
+        });
+        html += '</div>';
+      }
+      return html;
+    }
+
+    function renderExpenses(data) {
+      if (!data) return '<div class="empty">No expenses data cached</div>';
+      let html = '';
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
+      html += '<div class="card"><div class="item"><span>You owe</span><span class="amount-owe">$' + (data.youOwe || 0).toFixed(2) + '</span></div></div>';
+      html += '<div class="card"><div class="item"><span>You are owed</span><span class="amount-owed">$' + (data.youAreOwed || 0).toFixed(2) + '</span></div></div>';
+      html += '</div>';
+      if (data.expensesList?.length) {
+        html += '<div class="card"><div class="card-title">All Expenses</div>';
+        data.expensesList.forEach(function(e) {
+          html += '<div class="item"><span class="item-label">' + e.description + '</span><span class="item-value">$' + Number(e.amount).toFixed(2) + '</span></div>';
+        });
+        html += '</div>';
+      }
+      return html;
+    }
+
+    function renderChores(data) {
+      if (!data?.chores) return '<div class="empty">No chores data cached</div>';
+      let html = '<div class="card"><div class="card-title">Chores</div>';
+      data.chores.forEach(function(c) {
+        html += '<div class="item"><span class="item-label">' + c.title + '</span><span class="item-value">' + c.status + '</span></div>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function renderGroup(data) {
+      if (!data?.group) return '<div class="empty">No group data cached</div>';
+      let html = '<div class="card"><div class="card-title">' + data.group.name + '</div>';
+      html += '<div class="item"><span>Members</span><span class="item-value">' + (data.membersList?.length || 0) + '</span></div>';
+      html += '<div class="item"><span>You owe</span><span class="amount-owe">$' + (data.youOwe || 0).toFixed(2) + '</span></div>';
+      html += '<div class="item"><span>You are owed</span><span class="amount-owed">$' + (data.youAreOwed || 0).toFixed(2) + '</span></div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderShopping(data) {
+      if (!data?.shopping_items) return '<div class="empty">No shopping data cached</div>';
+      let html = '<div class="card"><div class="card-title">Shopping List</div>';
+      data.shopping_items.forEach(function(item) {
+        html += '<div class="item"><span class="item-label">' + item.name + '</span><span class="item-value">' + (item.status || '') + '</span></div>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function renderProfile(data) {
+      if (!data?.profile) return '<div class="empty">No profile data cached</div>';
+      let html = '<div class="card"><div class="card-title">Profile</div>';
+      html += '<div class="item"><span>Name</span><span class="item-value">' + (data.profile.full_name || 'Not set') + '</span></div>';
+      html += '<div class="item"><span>Email</span><span class="item-value">' + (data.profile.email || '') + '</span></div>';
+      if (data.group) html += '<div class="item"><span>Group</span><span class="item-value">' + data.group.name + '</span></div>';
+      html += '</div>';
+      return html;
+    }
+
+    const renderers = { home: renderHome, expenses: renderExpenses, chores: renderChores, group: renderGroup, shopping: renderShopping, profile: renderProfile };
+
+    let availablePages = PAGES.filter(function(p) { return readCache(p.key) !== null; });
+    let activePage = availablePages.length > 0 ? availablePages[0].key : null;
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = availablePages.map(function(p) {
+        return '<button class="tab' + (p.key === activePage ? ' active' : '') + '" onclick="switchTab(\'' + p.key + '\')">' + p.label + '</button>';
+      }).join('');
+    }
+
+    function renderPage() {
+      const contentEl = document.getElementById('page-content');
+      const noCacheEl = document.getElementById('no-cache');
+      if (!activePage) {
+        contentEl.style.display = 'none';
+        noCacheEl.style.display = 'block';
+        return;
+      }
+      noCacheEl.style.display = 'none';
+      contentEl.style.display = 'block';
+      const data = readCache(activePage);
+      contentEl.innerHTML = renderers[activePage](data);
+    }
+
+    function switchTab(key) {
+      activePage = key;
+      renderTabs();
+      renderPage();
+    }
+
+    renderTabs();
+    renderPage();
+  </script>
+</body>
+</html>
