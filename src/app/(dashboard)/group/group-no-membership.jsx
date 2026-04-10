@@ -39,7 +39,7 @@ export function GroupNoMembership({ error: urlError }) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-5">
       {urlError && (
         <div className="rounded-lg bg-hive-danger/10 px-4 py-3 text-sm text-hive-danger">
           {urlError}

@@ -38,20 +38,22 @@ export default async function ExpensesPage() {
   if (!profile?.group_id) {
     return (
       <PageWrapper title="Expenses">
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-            <DollarSign className="h-12 w-12 text-hive-slate" />
-            <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
-            <p className="text-sm text-hive-slate">
-              Join a group to start tracking expenses.
-            </p>
-            <Link href={ROUTES.GROUP}>
-              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
-                Set up your group
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="space-y-8 pb-5">
+          <Card>
+            <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+              <DollarSign className="h-12 w-12 text-hive-slate" />
+              <h2 className="text-lg font-semibold text-hive-navy">No group yet</h2>
+              <p className="text-sm text-hive-slate">
+                Join a group to start tracking expenses.
+              </p>
+              <Link href={ROUTES.GROUP}>
+                <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                  Set up your group
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       </PageWrapper>
     );
   }
@@ -178,7 +180,7 @@ const oweYouPeople = Array.from(oweYouPeopleMap.values());
   return (
     <CachedPage cacheKey="expenses" data={{ expensesList, youOwe, youAreOwed, categoryData, topItemsData }}>
     <PageWrapper title="Expenses">
-      <div className="space-y-8">
+      <div className="space-y-8 pb-5">
         <div className="flex items-center justify-between"> </div>
         <div className="space-y-6">
           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />

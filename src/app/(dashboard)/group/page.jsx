@@ -71,7 +71,7 @@ export default async function GroupPage({ searchParams }) {
 
   return (
     <CachedPage cacheKey="group" data={{ group, membersList, youOwe, youAreOwed }}>
-    <PageWrapper title="Group">
+    <PageWrapper className="pb-5" title="Group">
     <GroupDetails
   group={group}
   members={membersList}

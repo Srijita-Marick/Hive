@@ -88,7 +88,7 @@ export function SettingsForm({ profile, group, stats }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 pb-24">
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 pt-6 pb-5">
       <form id="settings-form" onSubmit={handleSubmit} className="space-y-8">
         {/* PROFILE */}
         <Card>

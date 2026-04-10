@@ -121,7 +121,7 @@ export default async function ProfilePage() {
 
   return (
     <CachedPage cacheKey="profile" data={{ profile, group, stats }}>
-    <div className="mx-auto w-full max-w-4xl space-y-8 pb-12">
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 pt-6 pb-5">
       <Card className="shadow-sm">
         <CardHeader>
           <CardTitle className="font-serif text-hive-navy">Profile</CardTitle>

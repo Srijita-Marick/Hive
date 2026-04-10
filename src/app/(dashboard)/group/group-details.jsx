@@ -124,7 +124,7 @@ async function handleLeave() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-8">
+    <div className="mx-auto max-w-lg space-y-8 pb-5">
       <ConfirmDialog {...dialogProps} />
 
       {/* Header */}
