@@ -57,6 +57,16 @@ CREATE TABLE expense_splits (
   paid BOOLEAN DEFAULT false
 );
 
+-- Settlement history
+CREATE TABLE expense_settlements (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  paid_by UUID NOT NULL REFERENCES profiles(id),
+  received_by UUID NOT NULL REFERENCES profiles(id),
+  amount NUMERIC(10,2) NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- Chores
 CREATE TABLE chores (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
