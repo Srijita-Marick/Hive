@@ -10,13 +10,25 @@ export default async function GroupPage({ searchParams }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return <PageWrapper><p className="text-sm text-hive-slate">Not signed in.</p></PageWrapper>;
 
-  const { data: profile } = await supabase
+    const { data: profile } = await supabase
     .from("profiles")
     .select("group_id")
     .eq("id", user.id)
     .single();
 
-  if (!profile?.group_id) {
+  let groupId = profile?.group_id || null;
+
+  if (!groupId) {
+    const { data: membership } = await supabase
+      .from("group_members")
+      .select("group_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    groupId = membership?.group_id || null;
+  }
+
+  if (!groupId) {
     return (
       <PageWrapper>
         <GroupNoMembership error={params?.error} />
@@ -27,7 +39,7 @@ export default async function GroupPage({ searchParams }) {
   const { data: group } = await supabase
     .from("groups")
     .select("*")
-    .eq("id", profile.group_id)
+    .eq("id", groupId)
     .single();
 
   if (!group) {
@@ -38,11 +50,18 @@ export default async function GroupPage({ searchParams }) {
     );
   }
 
-  const { data: members } = await supabase
-    .from("group_members")
-    .select("*, profiles(id, email, full_name, avatar_url)")
-    .eq("group_id", profile.group_id);
-
+    const { data: members } = await supabase
+  .from("group_members")
+  .select(`
+    *,
+    profiles!group_members_user_id_fkey (
+      id,
+      email,
+      full_name,
+      avatar_url
+    )
+  `)
+  .eq("group_id", groupId);
   const membersList = members ?? [];
   const currentMembership = membersList.find((m) => m.user_id === user.id);
   const isAdmin = currentMembership?.role === "admin";
@@ -69,18 +88,16 @@ export default async function GroupPage({ searchParams }) {
   const youAreOwed = (othersUnsettled || [])
     .reduce((sum, s) => sum + Number(s.amount || 0), 0);
 
-  return (
-    <CachedPage cacheKey="group" data={{ group, membersList, youOwe, youAreOwed }}>
+    return (
     <PageWrapper className="pb-5" title="Group">
-    <GroupDetails
-  group={group}
-  members={membersList}
-  currentUserId={user.id}
-  isAdmin={isAdmin}
-  youOwe={youOwe}
-  youAreOwed={youAreOwed}
-    />
+      <GroupDetails
+        group={group}
+        members={membersList}
+        currentUserId={user.id}
+        isAdmin={isAdmin}
+        youOwe={youOwe}
+        youAreOwed={youAreOwed}
+      />
     </PageWrapper>
-    </CachedPage>
   );
 }
