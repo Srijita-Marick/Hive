@@ -13,6 +13,15 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
   );
 
+  // Mark conversation as read — called on mount and whenever a new message arrives
+  async function markAsRead() {
+    await supabase
+      .from("conversation_participants")
+      .update({ last_read_at: new Date().toISOString() })
+      .eq("conversation_id", conversationId)
+      .eq("user_id", currentUserId);
+  }
+
   useEffect(() => {
     setMessages(initialMessages || []);
   }, [conversationId]);
@@ -20,6 +29,11 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Mark as read on mount (conversation opened)
+  useEffect(() => {
+    markAsRead();
+  }, [conversationId]);
 
   useEffect(() => {
     const channel = supabase
@@ -37,6 +51,12 @@ export function MessageFeed({ initialMessages, conversationId, conversationName,
             if (prev.find((m) => m.id === payload.new.id)) return prev;
             return [...prev, payload.new];
           });
+
+          // If the new message is from someone else, mark as read immediately
+          // so sendMessage knows we're active and skips the email notification
+          if (payload.new.sender_id !== currentUserId) {
+            markAsRead();
+          }
         }
       )
       .subscribe();
