@@ -178,6 +178,59 @@ export async function deleteSubletter(subletterId) {
   return { success: true };
 }
 
+export async function createMoveOutChecklist(formData) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const subletterRecordId = formData.get("subletterRecordId");
+
+  if (!subletterRecordId) {
+    return { error: "Subletter is required" };
+  }
+
+  const { data: existingChecklist } = await auth.supabase
+    .from("move_out_checklists")
+    .select("id")
+    .eq("subletter_id", subletterRecordId)
+    .maybeSingle();
+
+  if (!existingChecklist) {
+    const { error } = await auth.supabase
+      .from("move_out_checklists")
+      .insert({
+        subletter_id: subletterRecordId,
+        created_by: auth.user.id,
+      });
+
+    if (error) return { error: error.message };
+  }
+
+  revalidatePath("/subletter/checklist");
+  redirect("/subletter/checklist");
+}
+
+export async function updateReleaseDate(formData) {
+  const auth = await requireGroupMember();
+  if (auth.error) return auth;
+
+  const checklistId = formData.get("checklistId");
+  const releaseDate = formData.get("releaseDate") || null;
+
+  if (!checklistId) {
+    return { error: "Checklist is required" };
+  }
+
+  const { error } = await auth.supabase
+    .from("move_out_checklists")
+    .update({ release_date: releaseDate })
+    .eq("id", checklistId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/subletter/checklist");
+  return { success: true };
+}
+
 export async function createMoveOutTask(formData) {
   const auth = await requireGroupMember();
   if (auth.error) return auth;
