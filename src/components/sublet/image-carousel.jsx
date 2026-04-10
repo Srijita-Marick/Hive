@@ -9,7 +9,7 @@ export default function ImageCarousel({ images = [], title = "Sublet image" }) {
 
   if (!images.length) {
     return (
-      <div className="flex h-72 w-full items-center justify-center rounded-xl bg-slate-100 text-sm text-hive-slate">
+      <div className="flex h-72 w-full items-center justify-center rounded-xl text-sm text-hive-slate">
         No image available
       </div>
     );
@@ -25,11 +25,11 @@ export default function ImageCarousel({ images = [], title = "Sublet image" }) {
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden rounded-xl">
+      <div className="relative rounded-xl">
         <img
           src={images[currentIndex]}
           alt={`${title} ${currentIndex + 1}`}
-          className="h-80 w-full object-cover md:h-[28rem]"
+          className="mx-auto h-auto max-h-[32rem] w-full rounded-xl object-contain"
         />
 
         {images.length > 1 && (

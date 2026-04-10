@@ -3,7 +3,6 @@ import { Users, ClipboardList } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
-import { CachedPage } from "@/components/providers/cached-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import InvitePanel from "@/components/subletter/invite-panel";
 import SubletterList from "@/components/subletter/subletter-list";
@@ -14,17 +13,19 @@ function PersonCard({ title, fullName, email, fallbackLetter = "U" }) {
   const letter = (fullName || email || fallbackLetter).charAt(0).toUpperCase();
 
   return (
-    <Card className="rounded-2xl shadow-sm">
-      <CardContent className="space-y-4 p-6">
-        <h2 className="text-2xl font-semibold text-hive-navy">{title}</h2>
+    <Card className="inline-block rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <CardContent className="space-y-4 p-5 pr-8">
+        <h2 className="font-serif text-2xl font-bold tracking-tight text-hive-navy">
+          {title}
+        </h2>
 
         <div className="flex items-center gap-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-hive-navy">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-base font-semibold text-hive-navy">
             {letter}
           </div>
 
           <div>
-            <p className="font-medium text-hive-navy">
+            <p className="text-base font-semibold text-hive-navy">
               {fullName || "Unknown user"}
             </p>
             <p className="text-sm text-hive-slate">{email || ""}</p>
@@ -70,7 +71,7 @@ export default async function SubletterPage({ searchParams }) {
 
   if (!profile?.group_id && !isSubletter && !isPrimaryTenant) {
     return (
-      <PageWrapper title="Subletter">
+      <PageWrapper>
         <div className="space-y-6 pb-5">
           <InvitePanel
             latestSubletter={null}
@@ -78,14 +79,15 @@ export default async function SubletterPage({ searchParams }) {
             inviteCodeFromUrl={inviteFromUrl}
           />
 
-          <Card>
+          <Card className="rounded-3xl border border-slate-200 bg-white shadow-sm">
             <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
               <Users className="h-12 w-12 text-hive-slate" />
               <h2 className="text-lg font-semibold text-hive-navy">
                 No group yet
               </h2>
               <p className="text-sm text-hive-slate">
-                Join a group to create subletter invites, or use an invite code to join as a subletter.
+                Join a group to create subletter invites, or use an invite code
+                to join as a subletter.
               </p>
               <Link href={ROUTES.GROUP}>
                 <Button className="bg-hive-honey text-white hover:bg-hive-amber">
@@ -107,8 +109,8 @@ export default async function SubletterPage({ searchParams }) {
       .maybeSingle();
 
     return (
-      <PageWrapper title="Subletter">
-        <div className="space-y-6 pb-5">
+      <PageWrapper>
+        <div className="inline-flex flex-col space-y-6 pb-5">
           <PersonCard
             title="Primary Tenant"
             fullName={primaryTenantProfile?.full_name}
@@ -123,10 +125,10 @@ export default async function SubletterPage({ searchParams }) {
             fallbackLetter="S"
           />
 
-          <Card className="rounded-2xl shadow-sm">
-            <CardContent className="p-6">
+          <Card className="inline-block rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <CardContent className="p-5">
               <Link href="/subletter/checklist">
-                <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+                <Button className="rounded-full bg-hive-honey px-6 text-white hover:bg-hive-amber">
                   <ClipboardList className="mr-2 h-4 w-4" />
                   View Move-Out Checklist
                 </Button>
@@ -139,8 +141,7 @@ export default async function SubletterPage({ searchParams }) {
   }
 
   return (
-    <CachedPage cacheKey="subletter" data={{ createdSubletters, profile }}>
-    <PageWrapper title="Subletter">
+    <PageWrapper>
       <div className="space-y-6 pb-5">
         <InvitePanel
           latestSubletter={activeSubletter || createdSubletters?.[0] || null}
@@ -148,16 +149,19 @@ export default async function SubletterPage({ searchParams }) {
           inviteCodeFromUrl={inviteFromUrl}
         />
 
-        <PrimaryTenantCard
-          fullName={profile.full_name || "Primary Tenant"}
-          email={profile.email}
-        />
+        <div className="inline-flex flex-col space-y-8">
+          <PrimaryTenantCard
+            fullName={profile?.full_name || "Primary Tenant"}
+            email={profile?.email}
+          />
 
-        <SubletterList
-          subletters={(createdSubletters || []).filter((s) => s.status === "active")}
-        />
+          <SubletterList
+            subletters={(createdSubletters || []).filter(
+              (s) => s.status === "active"
+            )}
+          />
+        </div>
       </div>
     </PageWrapper>
-    </CachedPage>
   );
 }
