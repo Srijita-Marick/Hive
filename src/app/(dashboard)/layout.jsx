@@ -8,7 +8,7 @@ export default function DashboardLayout({ children }) {
       <Navbar />
       <MobileHeader />
       <OfflineBanner />
-      <main>{children}</main>
+      <main className="pt-[72px] lg:pt-[64px]">{children}</main>
     </div>
   );
 }
