@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { sendChatNotificationEmail } from "@/lib/emails/chat-notification";
+import { randomUUID } from "crypto";
 
 export async function createChat(formData) {
   const auth = await getAuthenticatedUser();
@@ -199,37 +200,44 @@ export async function startDirectChatWithUser(otherUserId) {
     return { error: "Invalid user" };
   }
 
-  const { data: directConvos } = await auth.supabase
-    .from("conversations")
-    .select("id, type, group_id")
-    .eq("type", "direct")
-    .is("group_id", null);
+  // Try to find an existing marketplace direct chat
+  const { data: participantRows, error: participantLookupError } = await auth.supabase
+    .from("conversation_participants")
+    .select("conversation_id, user_id")
+    .eq("user_id", currentUserId);
 
-  if (directConvos?.length) {
-    for (const convo of directConvos) {
-      const { data: participants } = await auth.supabase
+  if (participantLookupError) {
+    return { error: participantLookupError.message };
+  }
+
+  if (participantRows?.length) {
+    for (const row of participantRows) {
+      const { data: participants, error: participantError } = await auth.supabase
         .from("conversation_participants")
         .select("user_id")
-        .eq("conversation_id", convo.id);
+        .eq("conversation_id", row.conversation_id);
+
+      if (participantError) continue;
 
       if (participants && participants.length === 2) {
         const ids = participants.map((p) => p.user_id);
         if (ids.includes(currentUserId) && ids.includes(otherUserId)) {
-          redirect(`/chat?conversation=${convo.id}`);
+          redirect(`/chat?conversation=${row.conversation_id}`);
         }
       }
     }
   }
 
-  const { data: conversation, error: convError } = await auth.supabase
+  const conversationId = randomUUID();
+
+  const { error: convError } = await auth.supabase
     .from("conversations")
     .insert({
+      id: conversationId,
       name: null,
       type: "direct",
       group_id: null,
-    })
-    .select()
-    .single();
+    });
 
   if (convError) {
     return { error: convError.message };
@@ -238,8 +246,8 @@ export async function startDirectChatWithUser(otherUserId) {
   const { error: participantError } = await auth.supabase
     .from("conversation_participants")
     .insert([
-      { conversation_id: conversation.id, user_id: currentUserId },
-      { conversation_id: conversation.id, user_id: otherUserId },
+      { conversation_id: conversationId, user_id: currentUserId },
+      { conversation_id: conversationId, user_id: otherUserId },
     ]);
 
   if (participantError) {
@@ -247,5 +255,5 @@ export async function startDirectChatWithUser(otherUserId) {
   }
 
   revalidatePath("/chat");
-  redirect(`/chat?conversation=${conversation.id}`);
+  redirect(`/chat?conversation=${conversationId}`);
 }
