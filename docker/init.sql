@@ -54,6 +54,8 @@ CREATE TABLE expense_splits (
   expense_id UUID NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES profiles(id),
   amount NUMERIC(10,2) NOT NULL,
+  settled_amount NUMERIC(10,2) NOT NULL DEFAULT 0,
+  is_settled BOOLEAN NOT NULL DEFAULT false,
   paid BOOLEAN DEFAULT false
 );
 
@@ -146,13 +148,22 @@ INSERT INTO expenses (id, group_id, paid_by, description, amount, category, spli
   ('e1e2e3e4-0000-0000-0000-000000000001', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Groceries', 90.00, 'Groceries', 'equal'),
   ('e1e2e3e4-0000-0000-0000-000000000002', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Internet bill', 75.00, 'Utilities', 'equal');
 
-INSERT INTO expense_splits (expense_id, user_id, amount) VALUES
-  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 30.00),
-  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 30.00),
-  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 30.00),
-  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000001', 25.00),
-  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000002', 25.00),
-  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000003', 25.00);
+INSERT INTO expense_splits (expense_id, user_id, amount, settled_amount, is_settled) VALUES
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 30.00, 30.00, true),
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 30.00, 0.00, false),
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 30.00, 0.00, false),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000001', 25.00, 10.00, false),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000002', 25.00, 25.00, true),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'd1e2f3a4-0000-0000-0000-000000000003', 25.00, 0.00, false);
+
+INSERT INTO expense_settlements (group_id, paid_by, received_by, amount, created_at) VALUES
+  (
+    'a1b2c3d4-0000-0000-0000-000000000001',
+    'd1e2f3a4-0000-0000-0000-000000000001',
+    'd1e2f3a4-0000-0000-0000-000000000002',
+    10.00,
+    now() - interval '2 days'
+  );
 
 INSERT INTO chores (group_id, title, description, assigned_to, status, due_date, created_by) VALUES
   ('a1b2c3d4-0000-0000-0000-000000000001', 'Clean kitchen', 'Wipe counters and mop floor', 'd1e2f3a4-0000-0000-0000-000000000002', 'pending', CURRENT_DATE + 2, 'd1e2f3a4-0000-0000-0000-000000000001'),
