@@ -77,7 +77,7 @@ export default async function ExpensesPage() {
   
   const { data: allUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, settled_amount, user_id, profiles(full_name, email), expenses!inner(paid_by, group_id, profiles(full_name, email))")
+    .select("amount, settled_amount, user_id, user_name, profiles(full_name, email), expenses!inner(paid_by, paid_by_name, group_id, profiles(full_name, email))")
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
@@ -107,14 +107,17 @@ const youOwe = myUnsettledList
   const payerNameMap = new Map(
     expensesList.map((expense) => [
       expense.paid_by,
-      expense.profiles?.full_name || expense.profiles?.email || "Unknown",
+      expense.paid_by_name ||
+        expense.profiles?.full_name ||
+        expense.profiles?.email ||
+        "Unknown",
     ])
   );
 
   const debtorNameMap = new Map(
     allUnsettledList.map((split) => [
       split.user_id,
-      split.profiles?.full_name || split.profiles?.email || "Unknown",
+      split.user_name || split.profiles?.full_name || split.profiles?.email || "Unknown",
     ])
   );
 
@@ -150,6 +153,7 @@ const youOwe = myUnsettledList
       id,
       name:
         payerNameMap.get(id) ||
+        allUnsettledList.find((split) => split.expenses?.paid_by === id)?.expenses?.paid_by_name ||
         allUnsettledList.find((split) => split.expenses?.paid_by === id)?.expenses?.profiles?.full_name ||
         allUnsettledList.find((split) => split.expenses?.paid_by === id)?.expenses?.profiles?.email ||
         "Unknown",

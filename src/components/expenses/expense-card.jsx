@@ -9,7 +9,11 @@ import { format } from "date-fns";
 
 export function ExpenseCard({ expense, currentUserId }) {
   const isOwner = expense.paid_by === currentUserId;
-  const paidByName = expense.profiles?.full_name || expense.profiles?.email || "Unknown";
+  const paidByName =
+    expense.paid_by_name ||
+    expense.profiles?.full_name ||
+    expense.profiles?.email ||
+    "Unknown";
 
   async function handleDelete() {
     await deleteExpense(expense.id);
