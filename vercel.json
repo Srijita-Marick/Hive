@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/chores",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/expenses",
+      "schedule": "0 10 * * 1"
+    },
+    {
+      "path": "/api/cron/events",
+      "schedule": "0 18 * * *"
+    }
+  ]
+}
