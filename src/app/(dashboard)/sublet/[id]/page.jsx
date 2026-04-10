@@ -46,7 +46,7 @@ export default async function SubletDetailsPage({ params }) {
     "User";
 
   return (
-    <PageWrapper title="Sublet Details">
+    <PageWrapper>
       <div className="mx-auto max-w-5xl space-y-8 pb-5">
         <div>
           <Link href="/sublet">
