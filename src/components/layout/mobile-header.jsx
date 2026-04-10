@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building, UserPlus } from "lucide-react";
+import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building, UserPlus, ListTodo } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useGlobalPresence } from "@/components/providers/presence-provider";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { ROUTES } from "@/lib/constants";
 const MAIN_LINKS = [
   { href: ROUTES.HOME, label: "Home", icon: Home },
   { href: ROUTES.EXPENSES, label: "Expenses", icon: DollarSign },
+  { href: ROUTES.SHOPPING, label: "Shopping List", icon: ListTodo},
   { href: ROUTES.CHORES, label: "Chores", icon: CheckSquare },
   { href: ROUTES.CALENDAR, label: "Calendar", icon: Calendar },
 ];

@@ -47,8 +47,6 @@ export function ItemCard({ item, currentUserId }) {
   
       loadVisibleUsers();
     }, [item.id, item.created_by]);
-console.log(selectedUsers);
-console.log(item.bought_by)
   return (
     <>
       <Card>
