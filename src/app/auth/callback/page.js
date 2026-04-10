@@ -74,6 +74,26 @@ function CallbackHandler() {
         return;
       }
 
+      // Signup / email confirmation flow — ?token_hash=xxx&type=signup|magiclink|recovery|invite|email_change
+      const tokenHash = searchParams.get("token_hash");
+      const type = searchParams.get("type");
+      if (tokenHash && type) {
+        const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type,
+        });
+        if (verifyError) {
+          if (subscription) subscription.unsubscribe();
+          if (timeoutId) clearTimeout(timeoutId);
+          router.replace("/login?error=auth_failed");
+          return;
+        }
+        if (verified?.session) {
+          finish(verified.session, inviteCode);
+          return;
+        }
+      }
+
       // PKCE flow — explicitly exchange ?code= for a session
       const code = searchParams.get("code");
       if (code) {
