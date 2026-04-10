@@ -67,7 +67,7 @@ export default async function SubletDetailsPage({ params }) {
           />
 
           <div className="space-y-3">
-            <h1 className="font-serif text-5xl font-bold tracking-tight text-hive-navy">
+            <h1 className="font-serif text-3xl md:text-4xl font-bold tracking-tight text-hive-navy">
               {sublet.title}
             </h1>
             <p className="text-4xl font-bold text-hive-navy">
@@ -75,48 +75,51 @@ export default async function SubletDetailsPage({ params }) {
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="space-y-6">
-              <section className="space-y-2">
-                <h2 className="text-2xl font-semibold text-hive-navy">
-                  Description
-                </h2>
-                <p className="text-lg leading-relaxed text-slate-700">
-                  {sublet.description || "No description provided."}
-                </p>
-              </section>
+          <div className="space-y-4">
+  <section className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <h2 className="text-lg font-semibold text-hive-navy">Description</h2>
+    <div className="grid transition-all duration-300 ease-in-out group-hover:grid-rows-[1fr] grid-rows-[0fr]">
+      <div className="overflow-hidden">
+        <p className="pt-3 text-base leading-relaxed text-slate-700">
+          {sublet.description || "No description provided."}
+        </p>
+      </div>
+    </div>
+  </section>
 
-              <section className="space-y-2">
-                <h2 className="text-2xl font-semibold text-hive-navy">
-                  City
-                </h2>
-                <p className="text-lg text-slate-700">
-                  {sublet.city || "N/A"}
-                </p>
-              </section>
-            </div>
+  <section className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <h2 className="text-lg font-semibold text-hive-navy">Availability</h2>
+    <div className="grid transition-all duration-300 ease-in-out group-hover:grid-rows-[1fr] grid-rows-[0fr]">
+      <div className="overflow-hidden">
+        <p className="pt-3 text-base text-slate-700">
+          {formatDate(sublet.available_from)} to {formatDate(sublet.available_to)}
+        </p>
+      </div>
+    </div>
+  </section>
 
-            <div className="space-y-6">
-              <section className="space-y-2">
-                <h2 className="text-2xl font-semibold text-hive-navy">
-                  Availability
-                </h2>
-                <p className="text-lg text-slate-700">
-                  {formatDate(sublet.available_from)} to{" "}
-                  {formatDate(sublet.available_to)}
-                </p>
-              </section>
+  <section className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <h2 className="text-lg font-semibold text-hive-navy">City</h2>
+    <div className="grid transition-all duration-300 ease-in-out group-hover:grid-rows-[1fr] grid-rows-[0fr]">
+      <div className="overflow-hidden">
+        <p className="pt-3 text-base text-slate-700">
+          {sublet.city || "N/A"}
+        </p>
+      </div>
+    </div>
+  </section>
 
-              <section className="space-y-2">
-                <h2 className="text-2xl font-semibold text-hive-navy">
-                  Posted by
-                </h2>
-                <p className="text-lg text-slate-700">
-                  {postedByName}
-                </p>
-              </section>
-            </div>
-          </div>
+  <section className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <h2 className="text-lg font-semibold text-hive-navy">Posted by</h2>
+    <div className="grid transition-all duration-300 ease-in-out group-hover:grid-rows-[1fr] grid-rows-[0fr]">
+      <div className="overflow-hidden">
+        <p className="pt-3 text-base text-slate-700">
+          {postedByName}
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
 
           {!isOwner && (
             <form action={startDirectChatWithUser.bind(null, sublet.posted_by)}>
