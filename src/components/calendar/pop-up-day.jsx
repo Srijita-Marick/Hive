@@ -3,12 +3,10 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TagForm } from "./tag-form";
 import { EventForm } from "@/components/calendar/event-form";
 import { EventDetails } from "@/components/calendar/event-details";
-import { format, isSameDay } from "date-fns";
+import { format} from "date-fns";
 export function DayPopup({
   open,
   onClose,
@@ -28,8 +26,6 @@ export function DayPopup({
   setSelectedEvent,
   onEventAdded,
   onDeleteEvent,
-  onTagAdded,
-  onDeleteTag, 
 }) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>

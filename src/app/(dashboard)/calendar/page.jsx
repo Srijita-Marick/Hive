@@ -1,7 +1,6 @@
 "use client"
 import Link from "next/link";
 import { Calendar } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Circle } from "lucide-react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
@@ -11,11 +10,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { fetchTags, getUser, haveGroup, fetchUsers, deleteTag, fetchMonthlyEvents, deleteEvent} from "@/app/(dashboard)/calendar/actions";
 import {groupEventsByDay} from "@/app/(dashboard)/calendar/util_functions";
 import { TagForm } from "@/components/calendar/tag-form";
-import { EventForm } from "@/components/calendar/event-form";
-import { EventDetails } from "@/components/calendar/event-details";
+import { TagDetails } from "@/components/calendar/tag-details";
 import { DayPopup } from "@/components/calendar/pop-up-day";
 import { ROUTES } from "@/lib/constants";
-import { Trash2 } from "lucide-react";
+
+
 export default function CalendarPage() {
   const [tags, setTags] = useState([]);
   const [events, setEvents] = useState([])
@@ -115,7 +114,31 @@ export default function CalendarPage() {
     );
   }
   return (
-    <PageWrapper title="Calendar">
+    <PageWrapper className="m-0" title="Calendar">
+      <div className="space-y-6 pb-5">
+        <div className="flex flex-row justify-end gap-4">
+          <TagForm  onTagAdded={ async () => {
+            const result = await fetchTags();
+            if (!result.error) setTags(result.data);
+          }} />
+          <TagDetails tags={tags}  userId={userId} onDeleteTag={async (tag) => {
+              await deleteTag(tag.id);
+              const tagResult = await fetchTags();
+              if (!tagResult.error) setTags(tagResult.data);
+                setTags(prev => prev.filter(t => t.id !== tag.id));
+              const eventResult = await fetchMonthlyEvents(
+                currentDate.getFullYear(),
+                currentDate.getMonth()
+              );
+              if (!eventResult.error) setEvents(eventResult.data);
+                setPopupEvents(prev => prev.filter(e => e.tag_id !== tag.id));
+              if (selectedEvent?.tag_id === tag.id) {
+                setSelectedEvent(null);
+              }
+            }}/>
+        </div>
+          
+      </div>
        <div className="mb-4 flex flex-col items-center text-center ">
         {( 
           <>
@@ -148,7 +171,7 @@ export default function CalendarPage() {
                   )
                 }
               >
-                <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px]" />
+                <ArrowBigRight className="w-5 h-5 md:w-[25px] md:h-[25px] " />
               </button>
             </div>
             <div className="grid grid-cols-7 border border-hive-navy rounded w-full max-w-5xl mx-auto  overflow-x-auto">
@@ -261,35 +284,17 @@ export default function CalendarPage() {
         }}
 
         onDeleteEvent={async (e) => {
-  await deleteEvent(e.id);
+          await deleteEvent(e.id);
 
-  setEvents(prev => prev.filter(ev => ev.id !== e.id));
-  setPopupEvents(prev => prev.filter(ev => ev.id !== e.id));
+          setEvents(prev => prev.filter(ev => ev.id !== e.id));
+          setPopupEvents(prev => prev.filter(ev => ev.id !== e.id));
 
-  setSelectedEvent(prev => (prev?.id === e.id ? null : prev));
-}}
+          setSelectedEvent(prev => (prev?.id === e.id ? null : prev));
+        }}
 
         onSelectEvent={setSelectedEvent}
         selectedEvent={selectedEvent}
         setSelectedEvent={setSelectedEvent}
-        onTagAdded={async () => {
-          const result = await fetchTags();
-          if (!result.error) setTags(result.data);
-        }}
-        onDeleteTag={async (tag) => {
-          await deleteTag(tag.id);
-          const tagResult = await fetchTags();
-          if (!tagResult.error) setTags(tagResult.data);
-          const eventResult = await fetchMonthlyEvents(
-            currentDate.getFullYear(),
-            currentDate.getMonth()
-          );
-          if (!eventResult.error) setEvents(eventResult.data);
-          setPopupEvents(prev => prev.filter(e => e.tag_id !== tag.id));
-          if (selectedEvent?.tag_id === tag.id) {
-            setSelectedEvent(null);
-          }
-        }}
       />
     </PageWrapper>
   );
