@@ -14,7 +14,6 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
   const [isLoading, setIsLoading] = useState(false);
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
-
   function toggleUser(userId) {
     setSelectedUsers((prev) =>
       prev.includes(userId)
