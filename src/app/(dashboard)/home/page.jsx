@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/constants";
+import { CachedPage } from "@/components/providers/cached-page";
 
 export default async function HomePage() {
   const supabase = await createSupabaseServer();
@@ -118,7 +119,10 @@ const upcomingEvents = Object.entries(eventsByDay)
   .filter(e => e.occurrenceDate >= todayStr)
   .sort((a, b) => new Date(a.occurrenceDate) - new Date(b.occurrenceDate))
   .slice(0, 3);
+  const cacheData = { youOwe, youAreOwed, recentExpenses, upcomingChores, upcomingItems, upcomingEvents };
+
   return (
+    <CachedPage cacheKey="home" data={cacheData}>
     <PageWrapper title={greeting}>
       <div className="space-y-6 mb-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -245,5 +249,6 @@ const upcomingEvents = Object.entries(eventsByDay)
         </Card>
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

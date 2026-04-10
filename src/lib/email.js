@@ -30,26 +30,3 @@ export async function sendGroupInvite({ to, inviterName, groupName, inviteCode }
   });
 }
 
-export async function sendSubletterInvite({
-  to,
-  inviterName,
-  subletterName,
-  groupName,
-  inviteCode,
-}) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hive-roomies.com";
-
-  const html = loadTemplate("subletter-invite", {
-    inviterName,
-    subletterName,
-    groupName,
-    inviteCode,
-    appUrl,
-  });
-
-  return sendEmail({
-    to,
-    subject: `${inviterName} invited you to be a subletter on Hive`,
-    html,
-  });
-}

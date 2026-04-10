@@ -3,6 +3,7 @@ import { Users, ClipboardList } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import InvitePanel from "@/components/subletter/invite-panel";
 import SubletterList from "@/components/subletter/subletter-list";
@@ -34,8 +35,10 @@ function PersonCard({ title, fullName, email, fallbackLetter = "U" }) {
   );
 }
 
-export default async function SubletterPage() {
+export default async function SubletterPage({ searchParams }) {
   const supabase = await createSupabaseServer();
+  const params = await searchParams;
+  const inviteFromUrl = params?.invite || "";
 
   const {
     data: { user },
@@ -52,8 +55,9 @@ export default async function SubletterPage() {
     .select("*")
     .eq("primary_tenant_id", user.id)
     .order("created_at", { ascending: false });
-  
-  const activeSubletter = createdSubletters?.find((s) => s.status === "active") || null;
+
+  const activeSubletter =
+    createdSubletters?.find((s) => s.status === "active") || null;
 
   const { data: joinedSubletter } = await supabase
     .from("subletters")
@@ -68,7 +72,11 @@ export default async function SubletterPage() {
     return (
       <PageWrapper title="Subletter">
         <div className="space-y-6">
-          <InvitePanel latestSubletter={null} canInvite={false} />
+          <InvitePanel
+            latestSubletter={null}
+            canInvite={false}
+            inviteCodeFromUrl={inviteFromUrl}
+          />
 
           <Card>
             <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
@@ -131,11 +139,13 @@ export default async function SubletterPage() {
   }
 
   return (
+    <CachedPage cacheKey="subletter" data={{ createdSubletters, profile }}>
     <PageWrapper title="Subletter">
       <div className="space-y-6">
         <InvitePanel
           latestSubletter={activeSubletter || createdSubletters?.[0] || null}
           canInvite={true}
+          inviteCodeFromUrl={inviteFromUrl}
         />
 
         <PrimaryTenantCard
@@ -143,8 +153,11 @@ export default async function SubletterPage() {
           email={profile.email}
         />
 
-        <SubletterList subletters={(createdSubletters || []).filter((s) => s.status === "active")} />
+        <SubletterList
+          subletters={(createdSubletters || []).filter((s) => s.status === "active")}
+        />
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

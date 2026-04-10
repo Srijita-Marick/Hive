@@ -12,6 +12,7 @@ import SpendingBarChart from "@/components/expenses/spending-bar-chart";
 import { sumByCategory, topExpensesByTitle } from "@/lib/expenses-analytics";
 import { BalanceBreakdown } from "@/components/expenses/balance-breakdown";
 import { SettlementHistory } from "@/components/expenses/settlement-history";
+import { CachedPage } from "@/components/providers/cached-page";
 
 export default async function ExpensesPage() {
   const supabase = await createSupabaseServer();
@@ -169,6 +170,7 @@ const youOwe = myUnsettledList
   const settlementsList = settlements ?? [];
 
   return (
+    <CachedPage cacheKey="expenses" data={{ expensesList, youOwe, youAreOwed, categoryData, topItemsData }}>
     <PageWrapper title="Expenses">
       <div className="space-y-6">
         <div className="flex items-center justify-between"> </div>
@@ -228,5 +230,6 @@ const youOwe = myUnsettledList
         </div>
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

@@ -1,6 +1,7 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { CachedPage } from "@/components/providers/cached-page";
 
 function prefLabel(value, labels = ["No", "Occasionally", "Regularly"]) {
   return labels[value ?? 0] ?? labels[0];
@@ -119,6 +120,7 @@ export default async function ProfilePage() {
   const prefs = profile?.preferences || {};
 
   return (
+    <CachedPage cacheKey="profile" data={{ profile, group, stats }}>
     <div className="mx-auto w-full max-w-4xl space-y-8 pb-12">
       <Card className="shadow-sm">
         <CardHeader>
@@ -254,5 +256,6 @@ export default async function ProfilePage() {
         </CardContent>
       </Card>
     </div>
+    </CachedPage>
   );
 }

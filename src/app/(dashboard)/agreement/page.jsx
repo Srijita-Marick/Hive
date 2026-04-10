@@ -1,4 +1,5 @@
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { getAgreementData, signAgreement } from "./actions";
 import { AddRuleForm } from "@/components/agreement/add-rule-form";
 import { AddSectionForm } from "@/components/agreement/add-section-form";
@@ -55,8 +56,9 @@ export default async function RoommateAgreementPage() {
   }
 
   return (
+    <CachedPage cacheKey="agreement" data={{ sections, rules, signatures, members, deleteRequests }}>
     <PageWrapper title="Roommate Agreement">
-      <div className="space-y-4">
+      <div className="space-y-4 pb-5">
         <AgreementAutoRefresh />
 
         {/* Pending rule deletion approval banner */}
@@ -242,5 +244,6 @@ export default async function RoommateAgreementPage() {
         </div>
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }

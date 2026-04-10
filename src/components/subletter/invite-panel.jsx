@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, SendHorizonal, KeyRound } from "lucide-react";
+import { Copy, Check, KeyRound } from "lucide-react";
 import {
-  createSubletter,
   generateSubletterInviteCode,
   joinSubletterByCode,
 } from "@/app/(dashboard)/subletter/actions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-export default function InvitePanel({ latestSubletter, canInvite = true }) {
+export default function InvitePanel({
+  latestSubletter,
+  canInvite = true,
+  inviteCodeFromUrl = "",
+}) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -66,33 +69,6 @@ export default function InvitePanel({ latestSubletter, canInvite = true }) {
                 </Button>
               </form>
             </div>
-
-            <form action={createSubletter} className="space-y-3">
-              <div>
-                <p className="mb-2 text-sm font-medium text-hive-navy">
-                  Invite by email
-                </p>
-
-                <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-                  <input
-                    name="fullName"
-                    type="text"
-                    placeholder="Full name"
-                    className="rounded-md border border-slate-300 p-2"
-                  />
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="roommate@example.com"
-                    className="rounded-md border border-slate-300 p-2"
-                  />
-                  <Button className="bg-hive-honey text-white hover:bg-hive-amber">
-                    <SendHorizonal className="mr-2 h-4 w-4" />
-                    Send Invite
-                  </Button>
-                </div>
-              </div>
-            </form>
           </div>
         )}
 
@@ -108,6 +84,7 @@ export default function InvitePanel({ latestSubletter, canInvite = true }) {
             <input
               name="inviteCode"
               type="text"
+              defaultValue={inviteCodeFromUrl}
               placeholder="Enter invite code"
               className="flex-1 rounded-md border border-slate-300 p-2"
             />

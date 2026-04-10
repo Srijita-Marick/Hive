@@ -35,55 +35,6 @@ export async function generateSubletterInviteCode() {
   redirect("/subletter");
 }
 
-export async function createSubletter(formData) {
-  const auth = await requireGroupMember("group_id, full_name, email");
-  if (auth.error) return auth;
-
-  const rawFullName = formData.get("fullName")?.toString().trim() || "";
-  const email = formData.get("email")?.toString().trim() || null;
-
-  if (!rawFullName && !email) {
-    return { error: "Enter a name or an email" };
-  }
-
-  const fullName = rawFullName || fallbackNameFromEmail(email);
-  const inviteCode = makeInviteCode();
-
-  const { data: group } = await auth.supabase
-    .from("groups")
-    .select("name")
-    .eq("id", auth.profile.group_id)
-    .single();
-
-  const { error } = await auth.supabase.from("subletters").insert({
-    group_id: auth.profile.group_id,
-    primary_tenant_id: auth.user.id,
-    full_name: fullName,
-    email,
-    invite_code: inviteCode,
-    status: "pending",
-  });
-
-  if (error) return { error: error.message };
-
-  if (email) {
-  const result = await sendSubletterInvite({
-    to: email,
-    inviterName: auth.profile.full_name || auth.profile.email || "A roommate",
-    subletterName: fullName,
-    groupName: group?.name || "your group",
-    inviteCode,
-  });
-
-  if (result?.error) {
-    return { error: "Invite created, but email failed to send." };
-  }
-}
-
-  revalidatePath("/subletter");
-  redirect("/subletter");
-}
-
 export async function joinSubletterByCode(formData) {
   const auth = await getAuthenticatedUser("group_id");
   if (auth.error) return auth;

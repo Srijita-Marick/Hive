@@ -76,8 +76,18 @@ function LoginForm() {
         )}
 
         {isSent ? (
-          <div className="rounded-md bg-hive-success/10 border border-hive-success/20 px-4 py-3 text-center text-sm text-hive-success">
-            Check your email for the magic link.
+          <div className="space-y-3">
+            <div className="rounded-md bg-hive-success/10 border border-hive-success/20 px-4 py-3 text-center text-sm text-hive-success">
+              Check your email for the magic link.
+              <div className="mt-1 text-xs text-hive-success/80">Sent to {email}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsSent(false)}
+              className="w-full text-sm text-hive-slate hover:text-hive-navy transition-colors"
+            >
+              Wrong email? Go back
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">

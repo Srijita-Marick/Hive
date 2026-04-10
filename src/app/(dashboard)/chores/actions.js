@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createChoreSchema } from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
+import { sendChoreAssignedEmail } from "@/lib/emails/chore-assigned";
 
 export async function createChore(formData) {
   const auth = await requireGroupMember();
@@ -28,6 +29,25 @@ export async function createChore(formData) {
 
   if (error) return { error: error.message };
 
+  // Send assignment email if someone was assigned
+  if (result.data.assignedTo) {
+    const { data: assignee } = await auth.supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", result.data.assignedTo)
+      .single();
+
+    if (assignee) {
+      await sendChoreAssignedEmail({
+        assigneeName: assignee.full_name,
+        assigneeEmail: assignee.email,
+        choreTitle: result.data.title,
+        choreDescription: result.data.description || null,
+        dueDate: result.data.dueDate || null,
+      });
+    }
+  }
+
   revalidatePath("/chores");
   revalidatePath("/home");
   return { success: true };
@@ -43,6 +63,31 @@ export async function updateChore(choreId, updates) {
     .eq("id", choreId);
 
   if (error) return { error: error.message };
+
+  // Send assignment email if assigned_to changed
+  if (updates.assigned_to) {
+    const { data: assignee } = await auth.supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", updates.assigned_to)
+      .single();
+
+    const { data: chore } = await auth.supabase
+      .from("chores")
+      .select("title, description, due_date")
+      .eq("id", choreId)
+      .single();
+
+    if (assignee && chore) {
+      await sendChoreAssignedEmail({
+        assigneeName: assignee.full_name,
+        assigneeEmail: assignee.email,
+        choreTitle: chore.title,
+        choreDescription: chore.description,
+        dueDate: chore.due_date,
+      });
+    }
+  }
 
   revalidatePath("/chores");
   revalidatePath("/home");
