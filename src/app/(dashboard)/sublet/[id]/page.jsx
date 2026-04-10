@@ -26,9 +26,7 @@ export default async function SubletDetailsPage({ params }) {
   const { id } = await params;
   const supabase = await createSupabaseServer();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user },} = await supabase.auth.getUser();
 
   const { data: sublet, error } = await supabase
     .from("sublets")
