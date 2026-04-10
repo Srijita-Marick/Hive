@@ -1,4 +1,5 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { CachedPage } from "@/components/providers/cached-page";
 import { SettingsForm } from "./settings-form";
 
 export default async function SettingsPage() {
@@ -85,5 +86,9 @@ export default async function SettingsPage() {
 
   const stats = { totalSpent, expensesCount, youOwe, youAreOwed };
 
-  return <SettingsForm profile={profile} group={group} stats={stats} />;
+  return (
+    <CachedPage cacheKey="settings" data={{ profile, group, stats }}>
+      <SettingsForm profile={profile} group={group} stats={stats} />
+    </CachedPage>
+  );
 }

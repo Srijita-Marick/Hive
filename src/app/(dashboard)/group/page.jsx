@@ -1,5 +1,6 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { GroupNoMembership } from "./group-no-membership";
 import { GroupDetails } from "./group-details";
 
@@ -69,6 +70,7 @@ export default async function GroupPage({ searchParams }) {
     .reduce((sum, s) => sum + Number(s.amount || 0), 0);
 
   return (
+    <CachedPage cacheKey="group" data={{ group, membersList, youOwe, youAreOwed }}>
     <PageWrapper title="Group">
     <GroupDetails
   group={group}
@@ -79,5 +81,6 @@ export default async function GroupPage({ searchParams }) {
   youAreOwed={youAreOwed}
     />
     </PageWrapper>
+    </CachedPage>
   );
 }
