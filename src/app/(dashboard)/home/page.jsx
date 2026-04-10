@@ -241,7 +241,7 @@ const upcomingEvents = Object.entries(eventsByDay)
               <ul className="space-y-2">
                 {upcomingEvents.map((e) => (
                   <li key={`${e.id}-${e.occurrenceDate}`} className="flex items-center justify-between text-sm">
-                    <span className="text-hive-navy">{e.name}</span>
+                    <span className="text-hive-navy truncate min-w-0 flex-1">{e.name}</span>
                     <span className="text-xs text-hive-slate">
                       Start Date: {e.start_date}
                     </span>

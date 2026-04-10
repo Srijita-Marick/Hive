@@ -73,7 +73,7 @@ export function DayPopup({
                             onClick={() => setSelectedEvent(e)}
                         >
                             <CardContent>
-                            <div className="text-center font-semibold text-base">
+                            <div className="text-center font-semibold text-base truncate">
                                 {e.name}
                             </div>
 
