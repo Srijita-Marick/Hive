@@ -2,12 +2,28 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { sendEmail } from "./resend";
 
-function loadTemplate(name, variables) {
+function escapeHtml(str) {
+  if (str == null) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function loadTemplate(name, variables = {}) {
   const path = join(process.cwd(), "src/lib/email-templates", `${name}.html`);
   let html = readFileSync(path, "utf-8");
 
+  // Process conditional blocks first: {{#if key}}...{{/if}}
+  html = html.replace(/\{\{#if (\w+)\}\}([\s\S]*?)\{\{\/if\}\}/g, (_, key, content) => {
+    return variables[key] ? content : "";
+  });
+
   for (const [key, value] of Object.entries(variables)) {
-    html = html.replaceAll(`{{${key}}}`, value);
+    const replacement = escapeHtml(value);
+    html = html.replaceAll(`{{${key}}}`, replacement);
   }
 
   return html;
