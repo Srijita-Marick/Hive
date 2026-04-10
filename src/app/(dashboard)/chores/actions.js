@@ -24,16 +24,53 @@ async function postGroupChoreMessage(supabase, groupId, senderId, content) {
   });
 }
 
+async function getOrCreateChoreTag(supabase, auth) {
+  const { data: existingTag } = await supabase
+    .from("calendar_tags")
+    .select("id")
+    .eq("group_id", auth.profile.group_id)
+    .eq("name", "Chore")
+    .maybeSingle();
+
+  if (existingTag?.id) return existingTag.id;
+
+  const { data: newTag, error: tagError } = await supabase
+    .from("calendar_tags")
+    .insert({
+      group_id: auth.profile.group_id,
+      created_by: auth.user.id,
+      name: "Chore",
+      colour: "#F59E0B",
+    })
+    .select("id")
+    .single();
+
+  if (tagError || !newTag) {
+    console.error("[chore tag create error]", tagError);
+    return null;
+  }
+
+  return newTag.id;
+}
+
 async function createCalendarEventForChore(supabase, auth, chore) {
   if (!chore.due_date) return;
 
-  const { data: existing } = await supabase
+  const { data: existing, error: existingError } = await supabase
     .from("calendar_events")
     .select("id")
     .eq("chore_id", chore.id)
     .maybeSingle();
 
+  if (existingError) {
+    console.error("[calendar existing lookup error]", existingError);
+    return;
+  }
+
   if (existing?.id) return;
+
+  const tagId = await getOrCreateChoreTag(supabase, auth);
+  if (!tagId) return;
 
   const { data: event, error: eventError } = await supabase
     .from("calendar_events")
@@ -47,27 +84,41 @@ async function createCalendarEventForChore(supabase, auth, chore) {
       start_time: null,
       end_time: null,
       recurrence: null,
-      tag_id: null,
+      tag_id: tagId,
       chore_id: chore.id,
     })
     .select()
     .single();
 
-  if (eventError || !event) return;
+  if (eventError || !event) {
+    console.error("[calendar event insert error]", eventError);
+    return;
+  }
 
-  const { data: members } = await supabase
+  const { data: members, error: membersError } = await supabase
     .from("group_members")
     .select("user_id")
     .eq("group_id", auth.profile.group_id);
 
+  if (membersError) {
+    console.error("[calendar visibility members error]", membersError);
+    return;
+  }
+
   if (!members?.length) return;
 
-  await supabase.from("calendar_event_visibility").insert(
-    members.map((m) => ({
-      event_id: event.id,
-      user_id: m.user_id,
-    }))
-  );
+  const { error: visibilityError } = await supabase
+    .from("calendar_event_visibility")
+    .insert(
+      members.map((m) => ({
+        event_id: event.id,
+        user_id: m.user_id,
+      }))
+    );
+
+  if (visibilityError) {
+    console.error("[calendar visibility insert error]", visibilityError);
+  }
 }
 
 async function syncCalendarEventForChore(supabase, auth, chore) {
@@ -84,6 +135,9 @@ async function syncCalendarEventForChore(supabase, auth, chore) {
     return;
   }
 
+  const tagId = await getOrCreateChoreTag(supabase, auth);
+  if (!tagId) return;
+
   if (existing?.id) {
     await supabase
       .from("calendar_events")
@@ -92,11 +146,11 @@ async function syncCalendarEventForChore(supabase, auth, chore) {
         description: chore.description || null,
         start_date: chore.due_date,
         end_date: chore.due_date,
+        tag_id: tagId,
       })
       .eq("id", existing.id);
     return;
   }
-
   await createCalendarEventForChore(supabase, auth, chore);
 }
 
