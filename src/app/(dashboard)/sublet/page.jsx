@@ -3,6 +3,7 @@ import { Home, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageWrapper } from "@/components/layout/page-wrapper";
+import { CachedPage } from "@/components/providers/cached-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import SubletCard from "./sublet-card";
 
@@ -24,6 +25,7 @@ export default async function SubletPage({ searchParams }) {
   const { data: sublets } = await query;
 
   return (
+    <CachedPage cacheKey="sublet" data={{ sublets }}>
     <PageWrapper title="Sublet">
       <div className="space-y-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -105,5 +107,6 @@ export default async function SubletPage({ searchParams }) {
         )}
       </div>
     </PageWrapper>
+    </CachedPage>
   );
 }
