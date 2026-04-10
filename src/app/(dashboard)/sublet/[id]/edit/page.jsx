@@ -28,7 +28,7 @@ export default async function EditSubletPage({ params }) {
 
   return (
     <PageWrapper title="Edit Sublet">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl pb-5">
         <Card className="border border-slate-200 shadow-lg">
           <CardContent className="space-y-6 p-6">
             <div>

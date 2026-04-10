@@ -49,7 +49,7 @@ export default async function SubletDetailsPage({ params }) {
 
   return (
     <PageWrapper title="Sublet Details">
-      <div className="mx-auto max-w-5xl space-y-8">
+      <div className="mx-auto max-w-5xl space-y-8 pb-5">
         <div>
           <Link href="/sublet">
             <Button

@@ -55,7 +55,7 @@ export default async function SubletterChecklistPage() {
 
   return (
     <PageWrapper title="Move-Out Checklist">
-      <div className="space-y-6">
+      <div className="space-y-6 pb-5">
         <ChecklistHeader
           subletterName={activeSubletter?.full_name || "Subletter"}
           checklistId={checklist?.id || null}
