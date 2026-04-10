@@ -165,16 +165,52 @@ export async function deleteSubletter(subletterId) {
   const auth = await requireGroupMember();
   if (auth.error) return auth;
 
-  const { error } = await auth.supabase
+  const { data: subletter, error: fetchError } = await auth.supabase
+    .from("subletters")
+    .select("id, group_id, subletter_id, primary_tenant_id")
+    .eq("id", subletterId)
+    .eq("primary_tenant_id", auth.user.id)
+    .single();
+
+  if (fetchError || !subletter) {
+    return { error: "Subletter not found" };
+  }
+
+  if (subletter.subletter_id) {
+    await auth.supabase
+      .from("group_members")
+      .delete()
+      .eq("group_id", subletter.group_id)
+      .eq("user_id", subletter.subletter_id);
+
+    await auth.supabase
+      .from("profiles")
+      .update({ group_id: null })
+      .eq("id", subletter.subletter_id);
+  }
+
+  const { error: deleteChecklistError } = await auth.supabase
+    .from("move_out_checklists")
+    .delete()
+    .eq("subletter_id", subletter.id);
+
+  if (deleteChecklistError) {
+    return { error: deleteChecklistError.message };
+  }
+
+  const { error: deleteSubletterError } = await auth.supabase
     .from("subletters")
     .delete()
     .eq("id", subletterId)
     .eq("primary_tenant_id", auth.user.id);
 
-  if (error) return { error: error.message };
+  if (deleteSubletterError) {
+    return { error: deleteSubletterError.message };
+  }
 
   revalidatePath("/subletter");
   revalidatePath("/subletter/checklist");
+  revalidatePath("/group");
   return { success: true };
 }
 
