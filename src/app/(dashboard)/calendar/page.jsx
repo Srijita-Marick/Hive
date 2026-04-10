@@ -162,31 +162,31 @@ export default function CalendarPage() {
               </button>
             </div>
             <div className="grid grid-cols-7 border border-hive-navy rounded w-full max-w-5xl mx-auto  overflow-x-auto">
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sun</span>
                 <span className="hidden sm:inline">Sunday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Mon</span>
                 <span className="hidden sm:inline">Monday</span>  
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Tues</span>
                 <span className="hidden sm:inline">Tuesday</span> 
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl min-w-0">
                 <span className="sm:hidden">Wed</span>
                 <span className="hidden sm:inline">Wednesday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Thurs</span>
                 <span className="hidden sm:inline">Thursday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Fri</span>
                 <span className="hidden sm:inline">Friday</span>
             </div>
-            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
+            <div className="w-full h-full border border-t-0 border-hive-navy flex justify-center items-center p-1 bg-hive-amber text-white text-center text-[12px] font-['Times_New_Roman'] sm:text-xs md:text-xl lg:text-xl truncate min-w-0">
                 <span className="sm:hidden">Sat</span>
                 <span className="hidden sm:inline">Saturday</span>
             </div>
