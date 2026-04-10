@@ -89,7 +89,7 @@ export function DayPopup({
                                 </Button>
                             )}
                             <div className="flex flex-col  justify-center gap-0 mt-1 mr-4 mb-1  text-sm text-center">
-                                    <div  className="gap-0 m-0">Date: {
+                                    <div  className="gap-0 m-0 whitespace-normal ">Date: {
                                         new Date(e.start_date).toDateString() === new Date(e.end_date).toDateString()
                                           ? format(new Date(e.start_date), "dd/MM/yy")
                                           : `${format(new Date(e.start_date), "dd/MM/yy")} - ${format(new Date(e.end_date), "dd/MM/yy")}`
