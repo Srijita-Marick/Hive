@@ -37,6 +37,7 @@ export default function CalendarPage() {
     if (!tagsResult.error) setTags(tagsResult.data);
   }
   useEffect(() => {
+    if (!hasGroup) return;
     async function getData() {
       await loadTags();
       const id = await getUser();   // fetch user ID from server function
@@ -159,7 +160,7 @@ export default function CalendarPage() {
                 {currentDate.toLocaleDateString("en-CA", { month: "long" })}
               </span>
 
-              <span className="text-[42px]">
+              <span className="text-[30px] md:text-[42px]">
                 {currentDate.toLocaleDateString("en-CA", { year: "numeric" })}
               </span>
             </div>
@@ -240,10 +241,12 @@ export default function CalendarPage() {
                             return (
                               <div
                                 key={e.id}
-                                className={`px-1 py-0.5 rounded text-white truncate justify-center items-center ${hiddenClass} sm:text-[7px] md:text-[14px]`}
+                                className={`px-1 py-0.5 rounded text-white truncate justify-center  ${hiddenClass} sm:text-[7px] md:text-[14px]`}
                                 style={{ backgroundColor: tag ? tag.colour : "hive-honey" }}
                               >
-                                {e.name}
+                                <span className="w-full truncate text-center">
+    {e.name}
+  </span>
                               </div>
                             );
                           })}

@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Trash2, Play, CheckCircle } from "lucide-react";
 import { updateChore, deleteChore } from "@/app/(dashboard)/chores/actions";
 import { CHORE_STATUS } from "@/lib/constants";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 
 const STATUS_COLORS = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -48,7 +48,7 @@ export function ChoreCard({ chore, currentUserId }) {
             )}
             <p className="mt-1 text-xs text-hive-slate">
               Assigned to: {assigneeName}
-              {chore.due_date && ` · Due ${format(new Date(chore.due_date), "MMM d")}`}
+              {chore.due_date && ` · Due ${format(parseISO(chore.due_date), "MMM d")}`}
             </p>
           </div>
           <div className="flex items-center gap-1">
