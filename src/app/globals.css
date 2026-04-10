@@ -190,8 +190,8 @@
 }
 
 .bg-honeycomb {
-  background-color: #fbf9f2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23855300' stroke-width='1.2' stroke-opacity='0.06'/%3E%3C/svg%3E");
+  background-color: #f8f8f6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23444444' stroke-width='1' stroke-opacity='0.04'/%3E%3C/svg%3E");
   background-size: 56px 100px;
 }
 
