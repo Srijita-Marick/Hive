@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, MapPin } from "lucide-react";
+import { Home, MapPin, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageWrapper } from "@/components/layout/page-wrapper";
@@ -49,7 +49,8 @@ export default async function SubletPage({ searchParams }) {
             </div>
 
             <Link href="/sublet/create">
-              <Button className="rounded-full bg-hive-honey px-6 py-6 text-lg text-white hover:bg-hive-amber">
+              <Button className="bg-hive-honey text-white hover:bg-hive-amber">
+              <Plus className="mr-1 h-4 w-4" />
                 Create Sublet
               </Button>
             </Link>
@@ -68,7 +69,7 @@ export default async function SubletPage({ searchParams }) {
                     type="text"
                     defaultValue={params?.city || ""}
                     placeholder="Search by city, e.g. Calgary"
-                    className="w-full rounded-full border border-slate-200 bg-white py-4 pl-14 pr-4 text-lg outline-none transition focus:border-hive-honey"
+                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm outline-none transition focus:border-hive-honey"
                   />
                 </div>
               </div>
@@ -76,7 +77,7 @@ export default async function SubletPage({ searchParams }) {
               <div className="flex gap-3">
                 <Button
                   type="submit"
-                  className="rounded-full bg-hive-honey px-6 py-4 text-lg text-white hover:bg-hive-amber"
+                  className="bg-hive-honey text-white hover:bg-hive-amber"
                 >
                   Apply
                 </Button>
@@ -85,7 +86,7 @@ export default async function SubletPage({ searchParams }) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-full border-slate-200 px-6 py-4 text-lg"
+                    className="border-slate-200"
                   >
                     Clear
                   </Button>
