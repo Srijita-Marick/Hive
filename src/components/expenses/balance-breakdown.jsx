@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { settleUpWithUser } from "@/app/(dashboard)/expenses/actions";
 import { Input } from "@/components/ui/input";
 import { settleAmountWithUser } from "@/app/(dashboard)/expenses/actions";
 export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
