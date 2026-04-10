@@ -60,71 +60,75 @@ export function DayPopup({
 
         {/* EVENTS */}
         <div className="w-[83%] mx-auto">
+            
+        </div>
+        <Card className=" mx-auto w-[83%]  flex items-center ">
+          <CardContent className="flex flex-col gap-3 ">
             <div className="text-hive-amber text-2xl font-semibold text-center font-serif">
                 Events
             </div>
-        </div>
-        <Card className=" mx-auto w-[83%] max-h-[280px] flex items-center overflow-y-auto">
-          <CardContent className="flex flex-col gap-3 ">
-            {popupEvents.length > 0 ? (
-              popupEvents.map((e) => {
-                const tag = tags.find((t) => t.id === e.tag_id);
+            <div className="max-h-[240px] overflow-y-auto">
+                {popupEvents.length > 0 ? (
+                    popupEvents.map((e) => {
+                        const tag = tags.find((t) => t.id === e.tag_id);
 
-                return (
-                  <Card
-                    key={e.id}
-                    className="px-2 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer"
-                    style={{ backgroundColor: tag?.colour || "gray" }}
-                    onClick={() => setSelectedEvent(e)}
-                  >
-                    <CardContent>
-                      <div className="text-center font-semibold text-base">
-                        {e.name}
-                      </div>
-
-                      {userId === e.created_by && (
-                        <button
-                          className="absolute right-2 top-1/2 -translate-y-1/2 hover:text-hive-danger"
-                          onClick={async (ev) => {
-                            ev.stopPropagation();
-                            await onDeleteEvent(e);
-                          }}
+                        return (
+                        <Card
+                            key={e.id}
+                            className="mb-4 px-2 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer"
+                            style={{ backgroundColor: tag?.colour || "gray" }}
+                            onClick={() => setSelectedEvent(e)}
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
-                       <div className="flex flex-col  justify-center gap-4 mt-1 text-sm text-center">
-                            <div>Start Date: {e.start_date}</div>
-                            <div>End Date: {e.end_date}</div>
-                            {(e.start_time || e.end_time) && (
-                                <>
-                                    {e.start_time && 
-                                        <div> Start Time:{" "}
-                                            {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
-                                                hour: "numeric",
-                                                minute: "2-digit",
-                                            })}
-                                        </div>}
-                                    {e.end_time && 
-                                        <div> End Time:{" "}
-                                            {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
-                                                hour: "numeric",
-                                                minute: "2-digit",
-                                            })}
-                                        </div>}
-                            </>
+                            <CardContent>
+                            <div className="text-center font-semibold text-base">
+                                {e.name}
+                            </div>
+
+                            {userId === e.created_by && (
+                                <button
+                                className="absolute right-2 top-1/2 -translate-y-1/2 hover:text-hive-danger"
+                                onClick={async (ev) => {
+                                    ev.stopPropagation();
+                                    await onDeleteEvent(e);
+                                }}
+                                >
+                                <Trash2 className="h-4 w-4" />
+                                </button>
                             )}
-                            {!e.start_time && !e.end_time && <div>Time: All Day</div>}
-                        </div>
-                    </CardContent>
-                  </Card>
-                );
-              })
-            ) : (
-              <div className="w-[83%] text-black flex text-center justify-center">
-                No events scheduled for this day.
-              </div>
-            )}
+                            <div className="flex flex-col  justify-center gap-4 mt-1 text-sm text-center">
+                                    <div>Start Date: {e.start_date}</div>
+                                    <div>End Date: {e.end_date}</div>
+                                    {(e.start_time || e.end_time) && (
+                                        <>
+                                            {e.start_time && 
+                                                <div> Start Time:{" "}
+                                                    {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
+                                                        hour: "numeric",
+                                                        minute: "2-digit",
+                                                    })}
+                                                </div>}
+                                            {e.end_time && 
+                                                <div> End Time:{" "}
+                                                    {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
+                                                        hour: "numeric",
+                                                        minute: "2-digit",
+                                                    })}
+                                                </div>}
+                                    </>
+                                    )}
+                                    {!e.start_time && !e.end_time && <div>Time: All Day</div>}
+                                </div>
+                            </CardContent>
+                        </Card>
+                        );
+                    })
+                    ) : (
+                    <div className="w-[83%] text-black flex text-center justify-center">
+                        No events scheduled for this day.
+                    </div>
+                    )}
+            </div>
+            
 
             {selectedEvent && (
               <EventDetails
