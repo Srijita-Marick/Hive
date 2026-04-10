@@ -10,7 +10,11 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-export default function InvitePanel({ latestSubletter, canInvite = true }) {
+export default function InvitePanel({
+  latestSubletter,
+  canInvite = true,
+  inviteCodeFromUrl = "",
+}) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -108,6 +112,7 @@ export default function InvitePanel({ latestSubletter, canInvite = true }) {
             <input
               name="inviteCode"
               type="text"
+              defaultValue={inviteCodeFromUrl}
               placeholder="Enter invite code"
               className="flex-1 rounded-md border border-slate-300 p-2"
             />
