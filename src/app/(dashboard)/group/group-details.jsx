@@ -16,12 +16,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog, useConfirmDialog } from "@/components/ui/confirm-dialog";
 
-const TABS = [
-  { id: "members", label: "Members" },
-  { id: "invite", label: "Invite" },
-  { id: "settings", label: "Settings" },
-];
-
 export function GroupDetails({
   group,
   members,
@@ -30,7 +24,6 @@ export function GroupDetails({
   youOwe = 0,
   youAreOwed = 0,
 }) {
-  const [activeTab, setActiveTab] = useState("members");
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -131,8 +124,9 @@ async function handleLeave() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="mx-auto max-w-lg space-y-8">
       <ConfirmDialog {...dialogProps} />
+
       {/* Header */}
       <div className="text-center space-y-1 pt-2">
         <h2 className="text-2xl font-serif font-bold text-hive-navy">{group.name}</h2>
@@ -146,72 +140,56 @@ async function handleLeave() {
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="rounded-xl bg-white border border-border overflow-hidden">
-        <div className="flex" role="tablist">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex-1 py-3 text-sm font-medium transition-colors",
-                activeTab === tab.id
-                  ? "text-hive-honey bg-hive-wax/40 border-b-2 border-hive-honey"
-                  : "text-hive-slate hover:text-hive-navy border-b-2 border-transparent"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {/* Members */}
+      <section>
+        <div className="rounded-xl bg-white border border-border p-4">
+          <MembersTab
+            members={members}
+            currentUserId={currentUserId}
+            isAdmin={isAdmin}
+            onlineUsers={onlineUsers}
+            onRemove={handleRemove}
+            onTransfer={handleTransferAdmin}
+            toast={toast}
+          />
         </div>
+      </section>
 
-        {/* Tab content inside the card */}
-        <div className="p-4 max-h-[400px] overflow-y-auto" role="tabpanel">
-          {activeTab === "members" && (
-            <MembersTab
-              members={members}
-              currentUserId={currentUserId}
-              isAdmin={isAdmin}
-              onlineUsers={onlineUsers}
-              onRemove={handleRemove}
-              onTransfer={handleTransferAdmin}
-              toast={toast}
-            />
-          )}
-
-          {activeTab === "invite" && (
-            <InviteTab
-              inviteCode={group.invite_code}
-              copied={copied}
-              linkCopied={linkCopied}
-              onCopyCode={handleCopy}
-              onCopyLink={handleCopyLink}
-            />
-          )}
-
-          {activeTab === "settings" && (
-            <SettingsTab
-              isAdmin={isAdmin}
-              groupName={group.name}
-              isEditing={isEditing}
-              editName={editName}
-              renameError={renameError}
-              isRenaming={isRenaming}
-              isDeleting={isDeleting}
-              youOwe={youOwe}
-              youAreOwed={youAreOwed}
-              onStartEdit={() => setIsEditing(true)}
-              onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
-              onEditNameChange={setEditName}
-              onRename={handleRename}
-              onLeave={handleLeave}
-              onDelete={handleDelete}
-            />
-          )}
+      {/* Invite */}
+      <section>
+        <div className="rounded-xl bg-white border border-border p-4">
+          <InviteTab
+            inviteCode={group.invite_code}
+            copied={copied}
+            linkCopied={linkCopied}
+            onCopyCode={handleCopy}
+            onCopyLink={handleCopyLink}
+          />
         </div>
-      </div>
+      </section>
+
+      {/* Settings */}
+      <section>
+        <div className="rounded-xl bg-white border border-border p-4">
+          <SettingsTab
+            isAdmin={isAdmin}
+            groupName={group.name}
+            isEditing={isEditing}
+            editName={editName}
+            renameError={renameError}
+            isRenaming={isRenaming}
+            isDeleting={isDeleting}
+            youOwe={youOwe}
+            youAreOwed={youAreOwed}
+            onStartEdit={() => setIsEditing(true)}
+            onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
+            onEditNameChange={setEditName}
+            onRename={handleRename}
+            onLeave={handleLeave}
+            onDelete={handleDelete}
+          />
+        </div>
+      </section>
     </div>
   );
 }
@@ -438,45 +416,51 @@ function MembersTab({ members, currentUserId, isAdmin, onlineUsers, onRemove, on
 
 function InviteTab({ inviteCode, copied, linkCopied, onCopyCode, onCopyLink }) {
   return (
-    <div className="space-y-3">
-      <button
-        onClick={onCopyCode}
-        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
-        aria-label="Copy invite code"
-      >
-        <span className="text-sm text-hive-slate">Code</span>
-        <div className="flex items-center gap-2">
-          <code className="font-mono text-sm font-semibold text-hive-navy">
-            {inviteCode}
-          </code>
-          {copied ? (
-            <Check className="h-4 w-4 text-green-500" />
-          ) : (
-            <Copy className="h-4 w-4 text-hive-slate" />
-          )}
-        </div>
-      </button>
+    <div>
+      <div className="divide-y divide-gray-100">
+        {/* Invite code — single-line row */}
+        <button
+          onClick={onCopyCode}
+          className="flex w-full items-center justify-between gap-3 py-3 first:pt-0 text-left hover:text-hive-honey transition-colors group"
+          aria-label="Copy invite code"
+        >
+          <span className="text-sm text-hive-slate">Code</span>
+          <div className="flex items-center gap-2">
+            <code className="font-mono text-sm font-semibold text-hive-navy group-hover:text-hive-honey">
+              {inviteCode}
+            </code>
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-green-500" />
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-hive-slate group-hover:text-hive-honey" />
+            )}
+          </div>
+        </button>
 
-      <button
-        onClick={onCopyLink}
-        className="flex w-full items-center justify-between rounded-lg bg-gray-50 px-4 py-3 transition-colors active:bg-gray-100"
-        aria-label="Copy share link"
-      >
-        <span className="text-sm text-hive-slate">Link</span>
-        <div className="flex items-center gap-2">
-          {linkCopied ? (
-            <>
-              <span className="text-sm text-green-500">Copied!</span>
-              <Check className="h-4 w-4 text-green-500" />
-            </>
-          ) : (
-            <Link className="h-4 w-4 text-hive-slate" />
-          )}
-        </div>
-      </button>
+        {/* Invite link — single-line row */}
+        <button
+          onClick={onCopyLink}
+          className="flex w-full items-center justify-between gap-3 py-3 text-left hover:text-hive-honey transition-colors group"
+          aria-label="Copy share link"
+        >
+          <span className="text-sm text-hive-slate">Link</span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-hive-navy group-hover:text-hive-honey">
+              {linkCopied ? "Copied!" : "Share link"}
+            </span>
+            {linkCopied ? (
+              <Check className="h-3.5 w-3.5 text-green-500" />
+            ) : (
+              <Link className="h-3.5 w-3.5 text-hive-slate group-hover:text-hive-honey" />
+            )}
+          </div>
+        </button>
+      </div>
 
-      <div>
-        <p className="text-sm text-hive-slate mb-2">Or invite via email</p>
+      <div className="mt-4 border-t border-dashed border-gray-100 pt-4">
+        <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.25em] text-hive-slate">
+          or invite by email
+        </p>
         <InviteForm />
       </div>
     </div>
