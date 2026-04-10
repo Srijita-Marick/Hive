@@ -62,14 +62,14 @@ export default async function ExpensesPage() {
 
   const { data: myUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
     .eq("user_id", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
   const { data: othersUnsettled } = await supabase
     .from("expense_splits")
-    .select("amount, expenses!inner(paid_by, group_id)")
+    .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
     .eq("expenses.paid_by", user.id)
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id)
@@ -77,11 +77,7 @@ export default async function ExpensesPage() {
   
   const { data: allUnsettled } = await supabase
     .from("expense_splits")
-    .select(`
-      amount,
-      user_id,
-      expenses!inner(paid_by, group_id)
-    `)
+    .select("amount, settled_amount, user_id, expenses!inner(paid_by, group_id)")
     .eq("is_settled", false)
     .eq("expenses.group_id", profile.group_id);
 
@@ -104,7 +100,11 @@ const youOwe = myUnsettledList
   );
 
   const youAreOwed = othersUnsettledList
-    .reduce((sum, split) => sum + Number(split.amount), 0);
+      .reduce(
+    (sum, split) =>
+      sum + (Number(split.amount || 0) - Number(split.settled_amount || 0)),
+    0
+  );
 
   const categoryData = sumByCategory(expensesList);
   const topItemsData = topExpensesByTitle(expensesList, 5);
@@ -122,9 +122,11 @@ const youOwe = myUnsettledList
   for (const split of allUnsettled ?? []) {
     const payerId = split.expenses.paid_by;
     const debtorId = split.user_id;
-    const amount = Number(split.amount || 0);
+    const amount =
+  Number(split.amount || 0) - Number(split.settled_amount || 0);
 
     if (!payerId || !debtorId || payerId === debtorId) continue;
+    if (amount <= 0) continue;
 
     if (debtorId === user.id && payerId !== user.id) {
       youOwePeopleMap.set(
@@ -160,8 +162,9 @@ const youOwe = myUnsettledList
   return (
     <PageWrapper title="Expenses">
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
+        <div className="flex items-center justify-between"> </div>
+        <div>
+           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
           <BalanceBreakdown
           youOwePeople={youOwePeople}
           oweYouPeople={oweYouPeople}
