@@ -72,13 +72,13 @@ export function ItemCard({ item, currentUserId }) {
                 <p className="mt-1 text-sm text-hive-slate">{item.description}</p>
               )}
               <p className="mt-1 text-xs text-hive-slate">
-                Shared With: {selectedUsers.length > 0 
-                      ? selectedUsers.map(u => u.full_name).join(", ") 
-                      : "No one"}
+                Shared With: {selectedUsers.length > 0
+                    ? selectedUsers.map((u) => u.full_name || "Unnamed user").join(", ")
+                    : "No one"}
               </p>
               <p className="mt-1 text-xs text-hive-slate">
                 {item.is_bought
-                  ? `Bought by: ${selectedUsers.find(u => u.user_id === item.bought_by)?.full_name || "You"}`
+                  ? `Bought by: ${ selectedUsers.find((u) => u.user_id === item.bought_by)?.full_name || "You"}`
                   : ""}
               </p>
             </div>

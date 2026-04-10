@@ -56,10 +56,13 @@ export default async function ShoppingPage() {
     .from("group_members")
     .select("user_id, profiles!group_members_user_id_fkey(full_name, email)")
     .eq("group_id", profile.group_id);
-  const users = members.map(m => ({
+  const users = members.map((m) => ({
     user_id: m.user_id,
-    full_name: m.profiles?.full_name || "",
-    email: m.profiles?.email || ""
+    full_name:
+      m.profiles?.full_name?.trim() ||
+      m.profiles?.email?.split("@")[0] ||
+        "Unnamed user",
+    email: m.profiles?.email || "",
   }));
   const to_buy = shopping_items?.filter((s) => s.is_bought === false) || [];
   const bought = shopping_items?.filter((s) => s.is_bought === true) || [];

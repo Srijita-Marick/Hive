@@ -4,6 +4,14 @@ import { revalidatePath } from "next/cache";
 import { createShoppingItemSchema } from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 
+function getDisplayName(profile) {
+  return (
+    profile?.full_name?.trim() ||
+    profile?.email?.split("@")[0] ||
+    "Unnamed user"
+  );
+}
+
 export async function createItem(formData) {
     const auth = await requireGroupMember();
     if (auth.error) return auth;
@@ -119,10 +127,10 @@ export async function fetchVisibleTo(item_id){
   if (visibilityError) return { error: visibilityError.message };
   let all_members = (await fetchUsers()).data;
    const visibleUsers = all_members
-    .filter((member) => visibilityData.some(v => v.user_id === member.user_id))
-    .map(member => ({
-      user_id: member.user_id,
-      full_name: member.profiles?.full_name
+      .filter((member) => visibilityData.some((v) => v.user_id === member.user_id))
+      .map((member) => ({
+        user_id: member.user_id,
+        full_name: getDisplayName(member.profiles),
     }));
     return visibleUsers;
 }
