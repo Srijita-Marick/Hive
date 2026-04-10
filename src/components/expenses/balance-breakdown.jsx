@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { settleUpWithUser } from "@/app/(dashboard)/expenses/actions";
 import { Input } from "@/components/ui/input";
 import { settleAmountWithUser } from "@/app/(dashboard)/expenses/actions";
 export function BalanceBreakdown({ youOwePeople = [], oweYouPeople = [] }) {
@@ -42,8 +41,8 @@ return (
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="grid gap-6 md:grid-cols-2">
-        <div>
+      <CardContent className="grid items-start gap-8 md:grid-cols-2">
+        <div className="space-y-3">
           <p className="mb-3 text-sm font-semibold text-hive-danger">You owe</p>
 
           {youOwePeople.length ? (
@@ -90,7 +89,7 @@ return (
           )}
         </div>
 
-        <div>
+        <div className="space-y-3">
           <p className="mb-3 text-sm font-semibold text-hive-success">You are owed</p>
 
           {oweYouPeople.length ? (

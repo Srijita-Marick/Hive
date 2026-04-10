@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { updateSublet } from "../../actions";
+import SubletForm from "@/components/sublet/sublet-form";
 
 export default async function EditSubletPage({ params }) {
   const { id } = await params;

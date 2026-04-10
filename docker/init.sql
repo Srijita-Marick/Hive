@@ -41,6 +41,7 @@ CREATE TABLE expenses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
   paid_by UUID NOT NULL REFERENCES profiles(id),
+  paid_by_name TEXT,
   description TEXT NOT NULL,
   amount NUMERIC(10,2) NOT NULL,
   category TEXT NOT NULL,
@@ -53,6 +54,7 @@ CREATE TABLE expense_splits (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   expense_id UUID NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES profiles(id),
+  user_name TEXT,
   amount NUMERIC(10,2) NOT NULL,
   settled_amount NUMERIC(10,2) NOT NULL DEFAULT 0,
   is_settled BOOLEAN NOT NULL DEFAULT false,
@@ -144,9 +146,9 @@ INSERT INTO group_members (group_id, user_id, role) VALUES
   ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'member'),
   ('a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000003', 'member');
 
-INSERT INTO expenses (id, group_id, paid_by, description, amount, category, split_type) VALUES
-  ('e1e2e3e4-0000-0000-0000-000000000001', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Groceries', 90.00, 'Groceries', 'equal'),
-  ('e1e2e3e4-0000-0000-0000-000000000002', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Internet bill', 75.00, 'Utilities', 'equal');
+INSERT INTO expenses (id, group_id, paid_by, paid_by_name, description, amount, category, split_type) VALUES
+  ('e1e2e3e4-0000-0000-0000-000000000001', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 'Alice Johnson', 'Groceries', 90.00, 'Groceries', 'equal'),
+  ('e1e2e3e4-0000-0000-0000-000000000002', 'a1b2c3d4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000002', 'Bob Smith', 'Internet bill', 75.00, 'Utilities', 'equal');
 
 INSERT INTO expense_splits (expense_id, user_id, amount, settled_amount, is_settled) VALUES
   ('e1e2e3e4-0000-0000-0000-000000000001', 'd1e2f3a4-0000-0000-0000-000000000001', 30.00, 30.00, true),
