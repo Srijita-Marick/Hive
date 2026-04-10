@@ -15,6 +15,7 @@ export async function createExpense(formData) {
     amount: Number(formData.get("amount")),
     category: formData.get("category"),
     splitType: formData.get("splitType") || "equal",
+    sharedWith: formData.getAll("sharedWith"),
   });
 
   if (!result.success) return { error: result.error.issues[0].message };
@@ -35,18 +36,29 @@ export async function createExpense(formData) {
   if (expenseError) return { error: expenseError.message }
 
   if (result.data.splitType === "equal") {
-    const { data: members } = await auth.supabase
-      .from("group_members")
-      .select("user_id")
-      .eq("group_id", auth.profile.group_id);
+    let memberIds = [];
 
-    if (members?.length) {
-      const splitAmount = +(result.data.amount / members.length).toFixed(2);
-      const splits = members.map((m) => ({
+    if (result.data.sharedWith?.includes("all")) {
+      const { data: members, error: membersError } = await auth.supabase
+        .from("group_members")
+        .select("user_id")
+        .eq("group_id", auth.profile.group_id);
+
+      if (membersError) return { error: membersError.message };
+      memberIds = (members ?? []).map((member) => member.user_id);
+    } else {
+      memberIds = Array.from(
+        new Set([...(result.data.sharedWith ?? []), auth.user.id])
+      );
+    }
+
+    if (memberIds.length) {
+      const splitAmount = +(result.data.amount / memberIds.length).toFixed(2);
+      const splits = memberIds.map((userId) => ({
         expense_id: expense.id,
-        user_id: m.user_id,
+        user_id: userId,
         amount: splitAmount,
-        is_settled: m.user_id === auth.user.id,
+        is_settled: userId === auth.user.id,
       }));
 
       await auth.supabase.from("expense_splits").insert(splits);

@@ -28,6 +28,15 @@ export const createExpenseSchema = z.object({
     .max(99999, "Amount too large"),
   category: z.string().min(1, "Category is required"),
   splitType: z.enum(["equal", "custom"]),
+  sharedWith: z
+    .array(
+      z.union([
+        z.string().uuid("Invalid user ID"),
+        z.literal("all"),
+      ])
+    )
+    .optional()
+    .nullable(),
 });
 export const createShoppingItemSchema = z.object({
   name: z

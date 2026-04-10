@@ -188,7 +188,7 @@ const youOwe = myUnsettledList
         )}
 
         <div className="flex justify-end">
-          <ExpenseForm />
+          <ExpenseForm users={members ?? []} userId={user.id} />
         </div>
 
         <div className="space-y-3">
