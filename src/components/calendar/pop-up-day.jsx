@@ -95,7 +95,7 @@ export function DayPopup({
                                 <Trash2 className="h-4 w-4" />
                                 </Button>
                             )}
-                            <div className="flex flex-col  justify-center gap-4 mt-1 text-sm text-center">
+                            <div className="flex flex-col  justify-center gap-4 mt-1 mr-4 text-sm text-center">
                                     <div>Start Date: {e.start_date}</div>
                                     <div>End Date: {e.end_date}</div>
                                     {(e.start_time || e.end_time) && (
