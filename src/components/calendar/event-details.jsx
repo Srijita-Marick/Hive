@@ -15,9 +15,10 @@ export function EventDetails({ tags = [], currentUserId, event, onDelete, onClos
   const [shareOption, setShareOption] = useState("all"); //Can be "all" or "specific"
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [creator, setCreator] = useState("");
-  const eventTag = tags.find(tag => tag.id === event.tag_id);
+  const eventTag = tags.find(tag => tag.id === event?.tag_id);
   useEffect(() => {
     async function loadVisibleUsers() {
+      if(!event) return;
       const usersResult = await fetchVisibleTo(event.id);
       if (usersResult.error) {
         console.error(usersResult.error);
@@ -130,8 +131,7 @@ export function EventDetails({ tags = [], currentUserId, event, onDelete, onClos
               className="hover:text-hive-danger font-extrabold"
               onClick={async (clickEvent) => {
                 clickEvent.stopPropagation();
-                await deleteEvent(event.id);
-                onDelete(event.id);
+                onDelete(event);
                 onClose(); 
               }}
             >

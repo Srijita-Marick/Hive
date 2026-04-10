@@ -271,21 +271,13 @@ export default function CalendarPage() {
         }}
 
         onDeleteEvent={async (e) => {
-          await deleteEvent(e.id);
+  await deleteEvent(e.id);
 
-          const result = await fetchMonthlyEvents(
-            currentDate.getFullYear(),
-            currentDate.getMonth()
-          );
+  setEvents(prev => prev.filter(ev => ev.id !== e.id));
+  setPopupEvents(prev => prev.filter(ev => ev.id !== e.id));
 
-          if (!result.error) setEvents(result.data);
-
-          setPopupEvents((prev) => prev.filter((ev) => ev.id !== e.id));
-
-          if (selectedEvent?.id === e.id) {
-            setSelectedEvent(null);
-          }
-        }}
+  setSelectedEvent(prev => (prev?.id === e.id ? null : prev));
+}}
 
         onSelectEvent={setSelectedEvent}
         selectedEvent={selectedEvent}
