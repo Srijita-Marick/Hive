@@ -26,7 +26,7 @@ export default async function SubletPage({ searchParams }) {
 
   return (
     <CachedPage cacheKey="sublet" data={{ sublets }}>
-      <PageWrapper title="Sublet">
+      <PageWrapper>
       <div className="space-y-8 pb-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>

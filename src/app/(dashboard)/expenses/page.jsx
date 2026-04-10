@@ -178,21 +178,24 @@ const oweYouPeople = Array.from(oweYouPeopleMap.values());
   return (
     <CachedPage cacheKey="expenses" data={{ expensesList, youOwe, youAreOwed, categoryData, topItemsData }}>
     <PageWrapper title="Expenses">
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div className="flex items-center justify-between"> </div>
-        <div>
-           <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
+        <div className="space-y-6">
+          <BalanceSummary youOwe={youOwe} youAreOwed={youAreOwed} />
           <BalanceBreakdown
-          youOwePeople={youOwePeople}
-          oweYouPeople={oweYouPeople}
-        />
-        </div>
+            youOwePeople={youOwePeople}
+            oweYouPeople={oweYouPeople}
+          />
+      </div>
 
-        <SettlementHistory
-          settlements={settlementsList}
-          currentUserId={user.id}
-          memberMap={memberMap}
-        />
+      <div className="pt-4">
+      <SettlementHistory
+        settlements={settlementsList}
+        currentUserId={user.id}
+        memberMap={memberMap}
+      />
+      </div>
+
 
         {expensesList.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">

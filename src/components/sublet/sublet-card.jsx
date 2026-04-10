@@ -32,6 +32,12 @@ export default function SubletCard({ sublet }) {
             <p className="text-base text-slate-500">{sublet.city}</p>
           )}
 
+          {sublet.posted_by_name && (
+            <p className="text-sm text-slate-500">
+                  Posted by {sublet.posted_by_name}
+            </p>
+          )}
+
           <p className="text-3xl font-bold text-hive-navy">${sublet.price}</p>
 
           <p className="text-sm text-slate-400">

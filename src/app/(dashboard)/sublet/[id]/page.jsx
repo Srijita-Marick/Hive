@@ -26,9 +26,7 @@ export default async function SubletDetailsPage({ params }) {
   const { id } = await params;
   const supabase = await createSupabaseServer();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user },} = await supabase.auth.getUser();
 
   const { data: sublet, error } = await supabase
     .from("sublets")
@@ -48,7 +46,7 @@ export default async function SubletDetailsPage({ params }) {
     "User";
 
   return (
-    <PageWrapper title="Sublet Details">
+    <PageWrapper>
       <div className="mx-auto max-w-5xl space-y-8 pb-5">
         <div>
           <Link href="/sublet">
