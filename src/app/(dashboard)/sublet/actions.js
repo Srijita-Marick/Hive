@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function createSublet(formData) {
-  const auth = await getAuthenticatedUser();
+  const auth = await getAuthenticatedUser("group_id, full_name, email");
   if (auth.error) {
     throw new Error(`Auth error: ${auth.error}`);
   }
@@ -31,6 +31,11 @@ export async function createSublet(formData) {
   const { error } = await auth.supabase.from("sublets").insert({
     group_id: auth.profile?.group_id || null,
     posted_by: auth.user.id,
+    posted_by_name:
+      auth.profile?.full_name ||
+      auth.profile?.email?.split("@")[0] ||
+      "User",
+    posted_by_email: auth.profile?.email || null,
     title,
     description,
     price,
@@ -50,7 +55,7 @@ export async function createSublet(formData) {
 }
 
 export async function updateSublet(subletId, formData) {
-  const auth = await getAuthenticatedUser();
+  const auth = await getAuthenticatedUser("group_id, full_name, email");
   if (auth.error) {
     throw new Error(`Auth error: ${auth.error}`);
   }
@@ -76,6 +81,11 @@ export async function updateSublet(subletId, formData) {
   const { error } = await auth.supabase
     .from("sublets")
     .update({
+      posted_by_name:
+        auth.profile?.full_name ||
+        auth.profile?.email?.split("@")[0] ||
+        "User",
+      posted_by_email: auth.profile?.email || null,
       title,
       description,
       price,

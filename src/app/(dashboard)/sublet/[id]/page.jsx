@@ -40,17 +40,11 @@ export default async function SubletDetailsPage({ params }) {
     notFound();
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("full_name, email")
-    .eq("id", sublet.posted_by)
-    .maybeSingle();
-
   const isOwner = user?.id === sublet.posted_by;
 
   const postedByName =
-    profile?.full_name ||
-    profile?.email?.split("@")[0] ||
+    sublet.posted_by_name ||
+    sublet.posted_by_email?.split("@")[0] ||
     "User";
 
   return (

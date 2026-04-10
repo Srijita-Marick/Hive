@@ -116,6 +116,12 @@ const youOwe = myUnsettledList
 
   const categoryData = sumByCategory(expensesList);
   const topItemsData = topExpensesByTitle(expensesList, 5);
+  const memberMap = new Map(
+    (members ?? []).map((member) => [
+      member.id,
+      member.full_name || member.email || "Unknown",
+    ])
+  );
 
   const youOwePeopleMap = new Map();
   const oweYouPeopleMap = new Map();
@@ -163,22 +169,9 @@ const youOwe = myUnsettledList
       amount: (existing?.amount || 0) + amount,
     });
   }
+const youOwePeople = Array.from(youOwePeopleMap.values());
+const oweYouPeople = Array.from(oweYouPeopleMap.values());
 
-  const youOwePeople = Array.from(youOwePeopleMap.entries()).map(
-    ([id, amount]) => ({
-      id,
-      name: memberMap.get(id) || "Unknown",
-      amount,
-    })
-  );
-
-  const oweYouPeople = Array.from(oweYouPeopleMap.entries()).map(
-    ([id, amount]) => ({
-      id,
-      name: memberMap.get(id) || "Unknown",
-      amount,
-    })
-  );
 
   const settlementsList = settlements ?? [];
 
