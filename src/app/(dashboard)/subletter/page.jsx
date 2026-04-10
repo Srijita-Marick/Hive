@@ -52,6 +52,8 @@ export default async function SubletterPage() {
     .select("*")
     .eq("primary_tenant_id", user.id)
     .order("created_at", { ascending: false });
+  
+  const activeSubletter = createdSubletters?.find((s) => s.status === "active") || null;
 
   const { data: joinedSubletter } = await supabase
     .from("subletters")
@@ -132,7 +134,7 @@ export default async function SubletterPage() {
     <PageWrapper title="Subletter">
       <div className="space-y-6">
         <InvitePanel
-          latestSubletter={createdSubletters?.[0] || null}
+          latestSubletter={activeSubletter || createdSubletters?.[0] || null}
           canInvite={true}
         />
 
@@ -141,7 +143,7 @@ export default async function SubletterPage() {
           email={profile.email}
         />
 
-        <SubletterList subletters={createdSubletters || []} />
+        <SubletterList subletters={(createdSubletters || []).filter((s) => s.status === "active")} />
       </div>
     </PageWrapper>
   );

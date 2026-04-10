@@ -112,13 +112,24 @@ export async function joinSubletterByCode(formData) {
     return { error: "Leave your current group before joining as a subletter." };
   }
 
-  const { error: updateSubletterError } = await auth.supabase
-    .from("subletters")
-    .update({
-      subletter_id: auth.user.id,
-      status: "active",
-    })
-    .eq("id", subletter.id);
+  const { data: joiningProfile } = await auth.supabase
+  .from("profiles")
+  .select("full_name, email")
+  .eq("id", auth.user.id)
+  .single();
+
+const { error: updateSubletterError } = await auth.supabase
+  .from("subletters")
+  .update({
+    subletter_id: auth.user.id,
+    status: "active",
+    full_name:
+      joiningProfile?.full_name ||
+      joiningProfile?.email?.split("@")[0] ||
+      "Subletter",
+    email: joiningProfile?.email || null,
+  })
+  .eq("id", subletter.id);
 
   if (updateSubletterError) {
     return { error: updateSubletterError.message };
