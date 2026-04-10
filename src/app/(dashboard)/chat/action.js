@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
-
+import { sendChatNotificationEmail } from "@/lib/emails/chat-notification";
 
 export async function createChat(formData) {
   const auth = await getAuthenticatedUser();
@@ -98,6 +98,60 @@ export async function sendMessage(formData) {
 
   if (error) return { error: error.message };
 
+  // --- Email notifications ---
+  // Only email participants who haven't read the conversation in 15+ minutes.
+  // MessageFeed updates last_read_at client-side whenever a message arrives,
+  // so anyone actively watching the chat will have a fresh timestamp and be skipped.
+  const INACTIVE_MS = 15 * 60 * 1000;
+  const now = new Date();
+
+  const { data: conversation } = await auth.supabase
+    .from("conversations")
+    .select("name, type")
+    .eq("id", conversationId)
+    .single();
+
+  const { data: senderProfile } = await auth.supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", auth.user.id)
+    .single();
+
+  const senderName = senderProfile?.full_name || senderProfile?.email || "A roommate";
+
+  // Get all other participants with their last_read_at and profile
+  const { data: participants } = await auth.supabase
+    .from("conversation_participants")
+    .select("user_id, last_read_at, profiles(full_name, email)")
+    .eq("conversation_id", conversationId)
+    .neq("user_id", auth.user.id);
+
+  for (const participant of participants ?? []) {
+    const lastRead = participant.last_read_at ? new Date(participant.last_read_at) : null;
+    const isInactive = !lastRead || (now - lastRead) > INACTIVE_MS;
+
+    // Skip anyone who has been active recently — they're looking at the chat
+    if (!isInactive) continue;
+
+    const profile = participant.profiles;
+    if (!profile?.email) continue;
+
+    const conversationName =
+      conversation?.type === "direct"
+        ? senderName
+        : conversation?.name || "Group Chat";
+
+    // Fire and forget — don't block the message send on email delivery
+    sendChatNotificationEmail({
+      recipientName: profile.full_name || profile.email,
+      recipientEmail: profile.email,
+      senderName,
+      conversationName,
+      messagePreview: content.trim(),
+      conversationId,
+    }).catch((err) => console.error("[chat notification]", err));
+  }
+
   revalidatePath("/chat");
   return { success: true };
 }
@@ -131,7 +185,7 @@ export async function leaveChat(conversationId) {
   if (error) return { error: error.message };
 
   revalidatePath("/chat");
-  redirect("/chat")
+  redirect("/chat");
   return { success: true };
 }
 
@@ -191,9 +245,7 @@ export async function startDirectChatWithUser(otherUserId) {
     .select()
     .single();
 
-  if (convError) {
-    return { error: convError.message };
-  }
+  if (convError) return { error: convError.message };
 
   const { error: participantError } = await auth.supabase
     .from("conversation_participants")
@@ -202,11 +254,8 @@ export async function startDirectChatWithUser(otherUserId) {
       { conversation_id: conversation.id, user_id: otherUserId },
     ]);
 
-  if (participantError) {
-    return { error: participantError.message };
-  }
+  if (participantError) return { error: participantError.message };
 
   revalidatePath("/chat");
   redirect(`/chat?conversation=${conversation.id}`);
 }
-
