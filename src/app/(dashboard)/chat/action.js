@@ -199,25 +199,11 @@ export async function startDirectChatWithUser(otherUserId) {
     return { error: "Invalid user" };
   }
 
-  const { data: profile } = await auth.supabase
-    .from("profiles")
-    .select("group_id")
-    .eq("id", currentUserId)
-    .single();
-
-  const currentGroupId = profile?.group_id || null;
-
-  let convoQuery = auth.supabase
+  const { data: directConvos } = await auth.supabase
     .from("conversations")
-    .select("id, type");
-
-  if (currentGroupId) {
-    convoQuery = convoQuery.eq("group_id", currentGroupId);
-  } else {
-    convoQuery = convoQuery.is("group_id", null);
-  }
-
-  const { data: directConvos } = await convoQuery.eq("type", "direct");
+    .select("id, type, group_id")
+    .eq("type", "direct")
+    .is("group_id", null);
 
   if (directConvos?.length) {
     for (const convo of directConvos) {
@@ -240,12 +226,14 @@ export async function startDirectChatWithUser(otherUserId) {
     .insert({
       name: null,
       type: "direct",
-      group_id: currentGroupId,
+      group_id: null,
     })
     .select()
     .single();
 
-  if (convError) return { error: convError.message };
+  if (convError) {
+    return { error: convError.message };
+  }
 
   const { error: participantError } = await auth.supabase
     .from("conversation_participants")
@@ -254,7 +242,9 @@ export async function startDirectChatWithUser(otherUserId) {
       { conversation_id: conversation.id, user_id: otherUserId },
     ]);
 
-  if (participantError) return { error: participantError.message };
+  if (participantError) {
+    return { error: participantError.message };
+  }
 
   revalidatePath("/chat");
   redirect(`/chat?conversation=${conversation.id}`);
