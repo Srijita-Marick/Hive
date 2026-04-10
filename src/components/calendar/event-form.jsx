@@ -205,7 +205,7 @@ export function EventForm({ tags = [], users = [], userId, onEventAdded, startDa
                         : "bg-hive-honey text-white border-hive-honey"
                     }`}
                   >
-                    {user.profiles?.full_name}
+                    {user.profiles?.full_name?.trim() || user.profiles?.email?.split("@")[0] ||"Unnamed user"}
                   </button>
                 ))}
               </div>

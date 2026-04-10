@@ -4,6 +4,14 @@ import { createCalendarEventSchema, createTagSchema} from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
 import { eventOccurrences,} from "./util_functions";
 
+function getDisplayName(profile) {
+  return (
+    profile?.full_name?.trim() ||
+    profile?.email?.split("@")[0] ||
+    "Unnamed user"
+  );
+}
+
 export async function getUser(){
   const auth = await getAuthenticatedUser();
   if (auth.error) return auth;
@@ -112,11 +120,11 @@ export async function fetchVisibleTo(event_id){
   let all_members = (await fetchUsers()).data;
   if(all_members.length === visibilityData.length) return "all"
    const visibleUsers = all_members
-    .filter((member) => visibilityData.some(v => v.user_id === member.user_id))
-    .map(member => ({
-      user_id: member.user_id,
-      full_name: member.profiles?.full_name
-    }));
+      .filter((member) => visibilityData.some(v => v.user_id === member.user_id))
+      .map((member) => ({
+        user_id: member.user_id,
+        full_name: getDisplayName(member.profiles),
+  }));
     return visibleUsers;
 }
 

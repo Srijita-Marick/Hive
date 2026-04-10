@@ -34,7 +34,7 @@ export function EventDetails({ tags = [], currentUserId, event, onDelete, onClos
 
       setSelectedUsers(usersArray);
       const creatorUser = usersArray.find(u => u.user_id === event.created_by);
-      const creatorName = creatorUser?.profiles?.full_name ?? creatorUser?.full_name ?? "Unknown";
+      const creatorName = creatorUser?.profiles?.full_name?.trim() || creatorUser?.profiles?.email?.split("@")[0] || creatorUser?.full_name?.trim() ||"Unnamed user";
       setCreator(creatorName);
     }
 
