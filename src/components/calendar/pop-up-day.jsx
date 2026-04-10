@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { TagForm } from "./tag-form";
 import { EventForm } from "@/components/calendar/event-form";
 import { EventDetails } from "@/components/calendar/event-details";
-
+import { format, isSameDay } from "date-fns";
 export function DayPopup({
   open,
   onClose,
@@ -67,7 +67,7 @@ export function DayPopup({
             <div className="text-hive-amber text-2xl font-semibold text-center font-serif">
                 Events
             </div>
-            <div className="max-h-[240px] overflow-y-auto">
+            <div className="max-h-[240px] overflow-y-auto px-3">
                 {popupEvents.length > 0 ? (
                     popupEvents.map((e) => {
                         const tag = tags.find((t) => t.id === e.tag_id);
@@ -75,7 +75,7 @@ export function DayPopup({
                         return (
                         <Card
                             key={e.id}
-                            className="mb-4 px-2 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer"
+                            className="mb-4 px-4 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer"
                             style={{ backgroundColor: tag?.colour || "gray" }}
                             onClick={() => setSelectedEvent(e)}
                         >
@@ -95,29 +95,35 @@ export function DayPopup({
                                 <Trash2 className="h-4 w-4" />
                                 </Button>
                             )}
-                            <div className="flex flex-col  justify-center gap-4 mt-1 mr-4 text-sm text-center">
-                                    <div>Start Date: {e.start_date}</div>
-                                    <div>End Date: {e.end_date}</div>
-                                    {(e.start_time || e.end_time) && (
-                                        <>
-                                            {e.start_time && 
-                                                <div> Start Time:{" "}
-                                                    {new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
-                                                        hour: "numeric",
-                                                        minute: "2-digit",
-                                                    })}
-                                                </div>}
-                                            {e.end_time && 
-                                                <div> End Time:{" "}
-                                                    {new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
-                                                        hour: "numeric",
-                                                        minute: "2-digit",
-                                                    })}
-                                                </div>}
-                                    </>
-                                    )}
-                                    {!e.start_time && !e.end_time && <div>Time: All Day</div>}
-                                </div>
+                            <div className="flex flex-col  justify-center gap-0 mt-1 mr-4 mb-1  text-sm text-center">
+                                    <div  className="gap-0 m-0">Date: {
+                                        new Date(e.start_date).toDateString() === new Date(e.end_date).toDateString()
+                                          ? format(new Date(e.start_date), "dd/MM/yy")
+                                          : `${format(new Date(e.start_date), "dd/MM/yy")} - ${format(new Date(e.end_date), "dd/MM/yy")}`
+                                      }</div>
+                                      <div className="gap-0 m-0 ">
+                                         Time:{" "}
+                                            {e.start_time && e.end_time
+                                              ? `${new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
+                                                  hour: "numeric",
+                                                  minute: "2-digit",
+                                                })} - ${new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
+                                                  hour: "numeric",
+                                                  minute: "2-digit",
+                                                })}`
+                                              : e.start_time
+                                              ? `Start Time: ${new Date(`1970-01-01T${e.start_time}`).toLocaleTimeString([], {
+                                                  hour: "numeric",
+                                                  minute: "2-digit",
+                                                })}`
+                                              : e.end_time
+                                              ? `Finish Time: ${new Date(`1970-01-01T${e.end_time}`).toLocaleTimeString([], {
+                                                  hour: "numeric",
+                                                  minute: "2-digit",
+                                                })}`
+                                              : "All-day"}
+                                      </div>
+                            </div>
                             </CardContent>
                         </Card>
                         );
