@@ -38,6 +38,7 @@ export async function sendSubletterInvite({
   inviteCode,
 }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hive-roomies.com";
+  const joinUrl = `${appUrl}/subletter?invite=${inviteCode}`;
 
   const html = loadTemplate("subletter-invite", {
     inviterName,
@@ -45,6 +46,7 @@ export async function sendSubletterInvite({
     groupName,
     inviteCode,
     appUrl,
+    joinUrl,
   });
 
   return sendEmail({
