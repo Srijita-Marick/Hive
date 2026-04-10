@@ -5,8 +5,8 @@ import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { deleteSublet } from "../actions";
-import DeleteButton from "./delete-button";
-import ImageCarousel from "./image-carousel";
+import ImageCarousel from "@/components/sublet/image-carousel";
+import DeleteButton from "@/components/sublet/delete-button";
 import { startDirectChatWithUser } from "@/app/(dashboard)/chat/action";
 
 function formatDate(dateString) {

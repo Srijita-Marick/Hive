@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { CachedPage } from "@/components/providers/cached-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import SubletCard from "./sublet-card";
+import SubletCard from "@/components/sublet/sublet-card";
 
 export default async function SubletPage({ searchParams }) {
   const supabase = await createSupabaseServer();
