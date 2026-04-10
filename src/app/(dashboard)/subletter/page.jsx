@@ -125,20 +125,16 @@ export default async function SubletterPage({ searchParams }) {
             fallbackLetter="S"
           />
 
-          <Card className="inline-block rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <CardContent className="p-5">
-              <Link href="/subletter/checklist">
-                <Button className="rounded-full bg-hive-honey px-6 text-white hover:bg-hive-amber">
-                  <ClipboardList className="mr-2 h-4 w-4" />
-                  View Move-Out Checklist
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
-      </PageWrapper>
-    );
-  }
+          <Link href="/subletter/checklist">
+          <Button className="rounded-full bg-hive-honey px-6 text-white hover:bg-hive-amber">
+            <ClipboardList className="mr-2 h-4 w-4" />
+            Assigned Checklist
+          </Button>
+        </Link>
+      </div>
+    </PageWrapper>
+  );
+}
 
   return (
     <PageWrapper>
