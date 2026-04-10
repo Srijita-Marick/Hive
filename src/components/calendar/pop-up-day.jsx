@@ -37,16 +37,16 @@ export function DayPopup({
         <DialogTitle className="sr-only">Day Events</DialogTitle>
       </DialogHeader>
 
-      <DialogContent className="max-w-2xl h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl h-[80vh] overflow-y-auto flex flex-col">
 
         {/* HEADER */}
         <div className="w-[83%] mx-auto">
-            <h2 className="text-2xl font-serif font-bold mb-4">
+            <h2 className="text-2xl font-serif font-bold m-0">
                 {monthLabel} {day}, {year}
             </h2>
         </div>
         {/* EVENT FORM */}
-        <div className="flex justify-end mb-4 w-[83%] mx-auto">
+        <div className="flex justify-end m w-[83%] mx-auto mb-[8%]">
           {!newEvent && (
             <EventForm
               tags={tags}
@@ -59,15 +59,12 @@ export function DayPopup({
         </div>
 
         {/* EVENTS */}
-        <div className="w-[83%] mx-auto">
-            
-        </div>
-        <Card className=" mx-auto w-[83%]  flex items-center ">
+        <Card className=" mx-auto w-[83%]">
           <CardContent className="flex flex-col gap-3 ">
             <div className="text-hive-amber text-2xl font-semibold text-center font-serif">
                 Events
             </div>
-            <div className="max-h-[240px] overflow-y-auto px-3">
+            <div className=" px-3">
                 {popupEvents.length > 0 ? (
                     popupEvents.map((e) => {
                         const tag = tags.find((t) => t.id === e.tag_id);
@@ -75,7 +72,7 @@ export function DayPopup({
                         return (
                         <Card
                             key={e.id}
-                            className="mb-4 px-4 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer"
+                            className="mb-4 px-4 py-1 rounded-2xl text-white truncate text-center relative cursor-pointer mt-1"
                             style={{ backgroundColor: tag?.colour || "gray" }}
                             onClick={() => setSelectedEvent(e)}
                         >
@@ -145,56 +142,9 @@ export function DayPopup({
                 onClose={() => setSelectedEvent(null)}
               />
             )}
-
+            
           </CardContent>
         </Card>
-
-        {/* TAGS */}
-        <div className="flex justify-center mt-4">
-          <Card className="w-[83%]  ">
-            <CardContent>
-
-              <div className="p-0 text-hive-amber text-2xl font-semibold text-center font-serif">
-                Tags
-              </div>
-
-              <div className="flex flex-col items-center w-full max-h-[60] md:max-h-[95px] overflow-y-auto">
-                {tags.length === 0 ? (
-                  <div className="w-full text-center text-xs mt-2 px-6 py-0.5 bg-hive-danger text-white rounded-4xl">
-                    No tags yet
-                  </div>
-                ) : (
-                  tags.map((tag) => (
-                    <Badge
-                      key={tag.id}
-                      className=" text-sm md:text-md mt-3 md:mt-4 px-6 py-0.2 md:px-6 md:py-0.5 text-white rounded-4xl w-[95%] flex justify-between items-center"
-                      style={{ backgroundColor: tag.colour }}
-                    >
-                      {tag.name}
-
-                      {userId === tag.created_by && (
-                        <Button
-                          className="ml-4 bg-transparent hover:text-hive-danger hover:bg-hive-wax"
-                          onClick={async (e) => {
-                            e.stopPropagation();
-                            await onDeleteTag(tag);
-                            }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </Badge>
-                  ))
-                )}
-              </div>
-                <div className="mt-4 w-full flex justify-center">
-                    <TagForm onTagAdded={onTagAdded} />
-                </div>
-                                
-            </CardContent>
-          </Card>
-        </div>
-
       </DialogContent>
     </Dialog>
   );

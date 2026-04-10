@@ -86,17 +86,7 @@ export default function CalendarPage() {
     setPopupDay(null); // close popup
   };
   const [newEvent, setNewEvent] = useState(false);
-  useEffect(() => {
-    if (popupDay) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-}, [popupDay]);
+  
   if (hasGroup === null) {
     return(
       < >
