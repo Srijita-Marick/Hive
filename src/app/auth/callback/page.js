@@ -5,15 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
 function getInviteCode(searchParams) {
-  // 1. URL param (if Supabase preserved it)
   const fromUrl = searchParams.get("invite");
   if (fromUrl) return fromUrl;
 
-  // 2. Cookie (most reliable across page navigations)
   const match = document.cookie.match(/(?:^|;\s*)hive_invite=([^;]+)/);
   if (match) return match[1];
 
-  // 3. localStorage fallback
   return localStorage.getItem("hive_invite_code");
 }
 
@@ -27,42 +24,63 @@ function CallbackHandler() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const code = searchParams.get("code");
-    const error = searchParams.get("error");
+    async function handleAuthCallback() {
+      const error = searchParams.get("error");
+      const inviteCode = getInviteCode(searchParams);
 
-    // Read invite code BEFORE any async work
-    const inviteCode = getInviteCode(searchParams);
-
-    if (error) {
-      router.replace(`/login?error=${encodeURIComponent(error)}`);
-      return;
-    }
-
-    if (!code) {
-      router.replace("/login?error=missing_code");
-      return;
-    }
-
-    supabase.auth.exchangeCodeForSession(code).then(async ({ error }) => {
       if (error) {
-        router.replace("/login?error=auth_failed");
+        router.replace(`/login?error=${encodeURIComponent(error)}`);
+        return;
+      }
+
+      // Try to get the current session first
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        // If session is not already available, try exchanging code if present
+        const code = searchParams.get("code");
+
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+
+          if (exchangeError) {
+            router.replace("/login?error=auth_failed");
+            return;
+          }
+        }
+      }
+
+      // Re-check session after possible exchange
+      const {
+        data: { session: finalSession },
+      } = await supabase.auth.getSession();
+
+      if (!finalSession) {
+        router.replace("/login?error=missing_session");
         return;
       }
 
       if (inviteCode) {
         clearInviteCode();
-        const { error: joinError } = await supabase.rpc(
-          "join_group_by_invite",
-          { invite: inviteCode }
-        );
+
+        const { error: joinError } = await supabase.rpc("join_group_by_invite", {
+          invite: inviteCode,
+        });
+
         if (joinError) {
-          console.warn("Failed to join group");
+          console.warn("Failed to join group", joinError);
         }
+
         router.replace("/group");
-      } else {
-        router.replace("/home");
+        return;
       }
-    });
+
+      router.replace("/home");
+    }
+
+    handleAuthCallback();
   }, [searchParams, router]);
 
   return <p className="text-sm text-hive-slate">Signing in...</p>;
