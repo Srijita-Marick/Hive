@@ -194,11 +194,14 @@ async function handleLeave() {
           {activeTab === "settings" && (
             <SettingsTab
               isAdmin={isAdmin}
+              groupName={group.name}
               isEditing={isEditing}
               editName={editName}
               renameError={renameError}
               isRenaming={isRenaming}
               isDeleting={isDeleting}
+              youOwe={youOwe}
+              youAreOwed={youAreOwed}
               onStartEdit={() => setIsEditing(true)}
               onCancelEdit={() => { setIsEditing(false); setEditName(group.name); setRenameError(""); }}
               onEditNameChange={setEditName}
@@ -215,6 +218,7 @@ async function handleLeave() {
 
 function SettingsTab({
   isAdmin,
+  groupName,
   isEditing,
   editName,
   renameError,
@@ -230,85 +234,97 @@ function SettingsTab({
   onDelete,
 }) {
   return (
-    <div className="space-y-4">
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-hive-navy">Group settings</h3>
-
-        {isAdmin ? (
-          isEditing ? (
-            <form onSubmit={onRename} className="flex items-center gap-2">
-              <Input
-                value={editName}
-                onChange={(e) => onEditNameChange(e.target.value)}
-                className="h-10"
-                autoFocus
-              />
-              <Button
-                type="submit"
-                disabled={isRenaming}
-                size="sm"
-                className="bg-hive-honey text-white hover:bg-hive-amber"
-              >
-                {isRenaming ? "Saving..." : "Save"}
-              </Button>
-              <Button type="button" variant="ghost" size="icon" onClick={onCancelEdit}>
-                <X className="h-4 w-4" />
-              </Button>
-            </form>
-          ) : (
-            <Button variant="outline" onClick={onStartEdit}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Rename group
-            </Button>
-          )
+    <div className="divide-y divide-gray-100">
+      {/* Group name — inline editable */}
+      <div className="flex items-center justify-between gap-3 py-3 first:pt-0">
+        <span className="text-sm text-hive-slate">Group name</span>
+        {isEditing ? (
+          <form
+            onSubmit={onRename}
+            className="flex items-center gap-1.5"
+          >
+            <Input
+              value={editName}
+              onChange={(e) => onEditNameChange(e.target.value)}
+              className="h-8 w-40 text-sm"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Escape") onCancelEdit();
+              }}
+            />
+            <button
+              type="submit"
+              disabled={isRenaming}
+              className="p-1 text-green-500 hover:text-green-600 disabled:opacity-50"
+              aria-label="Save"
+            >
+              <Check className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onCancelEdit}
+              className="p-1 text-hive-slate hover:text-hive-navy"
+              aria-label="Cancel"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </form>
         ) : (
-          <p className="text-sm text-hive-slate">
-            Only admins can rename the group.
-          </p>
-        )}
-
-        {renameError && (
-          <p className="text-sm text-hive-danger">{renameError}</p>
-        )}
-      </section>
-
-      {(youOwe > 0 || youAreOwed > 0) && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-          <p className="text-sm font-semibold text-amber-800">
-            Unsettled balances
-          </p>
-          <div className="mt-2 space-y-1 text-sm text-amber-900">
-            <p>You owe: ${Number(youOwe).toFixed(2)}</p>
-            <p>You are owed: ${Number(youAreOwed).toFixed(2)}</p>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-hive-navy">{groupName}</span>
+            {isAdmin && (
+              <button
+                onClick={onStartEdit}
+                className="p-1 text-hive-slate hover:text-hive-honey transition-colors"
+                aria-label="Edit group name"
+                title="Edit group name"
+              >
+                <Pencil className="h-3 w-3" />
+              </button>
+            )}
           </div>
-          <p className="mt-2 text-xs text-amber-700">
-            It is recommended to clear all dues before leaving the group.
-          </p>
+        )}
+      </div>
+      {renameError && (
+        <p className="py-2 text-xs text-hive-danger" role="alert">{renameError}</p>
+      )}
+
+      {/* Balances — single-line rows */}
+      {youOwe > 0 && (
+        <div className="flex items-center justify-between py-3">
+          <span className="text-sm text-hive-slate">You owe</span>
+          <span className="text-sm font-semibold text-hive-danger">${Number(youOwe).toFixed(2)}</span>
+        </div>
+      )}
+      {youAreOwed > 0 && (
+        <div className="flex items-center justify-between py-3">
+          <span className="text-sm text-hive-slate">You are owed</span>
+          <span className="text-sm font-semibold text-hive-success">${Number(youAreOwed).toFixed(2)}</span>
         </div>
       )}
 
-      <section className="pt-2 space-y-3">
-        <Button
-          variant="outline"
-          onClick={onLeave}
-          className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
-        >
-          <LogOut className="mr-2 h-4 w-4" />
-          Leave group
-        </Button>
+      {/* Leave group — single action row */}
+      <button
+        onClick={onLeave}
+        className="flex w-full items-center justify-between py-3 text-left hover:text-hive-danger transition-colors group"
+      >
+        <span className="text-sm font-medium text-hive-navy group-hover:text-hive-danger">Leave group</span>
+        <LogOut className="h-4 w-4 text-hive-slate group-hover:text-hive-danger" />
+      </button>
 
-        {isAdmin && (
-          <Button
-            variant="outline"
-            onClick={onDelete}
-            disabled={isDeleting}
-            className="w-full h-12 border-hive-danger text-hive-danger hover:bg-hive-danger hover:text-white"
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
+      {/* Delete group — admin only */}
+      {isAdmin && (
+        <button
+          onClick={onDelete}
+          disabled={isDeleting}
+          className="flex w-full items-center justify-between py-3 text-left transition-colors group disabled:opacity-50"
+        >
+          <span className="text-sm font-medium text-hive-danger">
             {isDeleting ? "Deleting..." : "Delete group"}
-          </Button>
-        )}
-      </section>
+          </span>
+          <Trash2 className="h-4 w-4 text-hive-danger" />
+        </button>
+      )}
     </div>
   );
 }
