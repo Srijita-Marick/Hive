@@ -89,6 +89,7 @@ export default async function HomePage() {
   .in("id", sharedIds)
   .order("created_at", { ascending: true })
   .limit(3);
+
   const { data: events } = await supabase
   .from("calendar_events")
   .select("*")
@@ -96,6 +97,8 @@ export default async function HomePage() {
 
 const occurrences = [];
 const currentDate = new Date();
+currentDate.setHours(0, 0, 0, 0);
+const todayStr = new Date().toLocaleDateString("en-CA"); 
 events.forEach(event => {
   occurrences.push(...eventOccurrences(event, currentDate.getMonth(), currentDate.getFullYear()));
 });
@@ -109,10 +112,10 @@ const upcomingEvents = Object.entries(eventsByDay)
   .flatMap(([date, dayEvents]) =>
     dayEvents.map(e => ({
       ...e,
-      occurrenceDate: date, 
+      occurrenceDate: date,
     }))
   )
-  .filter(e => new Date(e.occurrenceDate) >= currentDate)
+  .filter(e => e.occurrenceDate >= todayStr)
   .sort((a, b) => new Date(a.occurrenceDate) - new Date(b.occurrenceDate))
   .slice(0, 3);
   return (
