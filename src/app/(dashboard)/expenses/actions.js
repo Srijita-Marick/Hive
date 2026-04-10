@@ -7,10 +7,10 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 
 
 export async function createExpense(formData) {
-  const auth = await requireGroupMember();
+  const auth = await requireGroupMember("group_id, full_name, email");
   if (auth.error) return auth;
   const currentUserName =
-    auth.profile.full_name || auth.user.email || "Unknown";
+    auth.profile.full_name || auth.profile.email || auth.user.email || "Unknown";
 
   const result = createExpenseSchema.safeParse({
     description: formData.get("description"),
@@ -40,16 +40,28 @@ export async function createExpense(formData) {
   if (result.data.splitType === "equal") {
     const { data: members } = await auth.supabase
       .from("group_members")
-      .select("user_id, profiles(full_name, email)")
+      .select("user_id")
       .eq("group_id", auth.profile.group_id);
 
     if (members?.length) {
+      const memberIds = members.map((member) => member.user_id);
+      const { data: memberProfiles } = await auth.supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .in("id", memberIds);
+
+      const memberNameMap = new Map(
+        (memberProfiles ?? []).map((member) => [
+          member.id,
+          member.full_name || member.email || "Unknown",
+        ])
+      );
+
       const splitAmount = +(result.data.amount / members.length).toFixed(2);
       const splits = members.map((m) => ({
         expense_id: expense.id,
         user_id: m.user_id,
-        user_name:
-          m.profiles?.full_name || m.profiles?.email || "Unknown",
+        user_name: memberNameMap.get(m.user_id) || "Unknown",
         amount: splitAmount,
         is_settled: m.user_id === auth.user.id,
       }));
