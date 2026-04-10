@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createExpenseSchema } from "@/lib/validators";
 import { getAuthenticatedUser, requireGroupMember } from "@/lib/auth";
+import { roundCurrency } from "@/lib/currency";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 
@@ -115,7 +116,7 @@ export async function settleAmountWithUser(otherUserId, settleAmount) {
 
   if (!user) return { error: "Not authenticated" };
 
-  const amountToSettle = Number(settleAmount);
+  const amountToSettle = roundCurrency(settleAmount);
   if (!amountToSettle || amountToSettle <= 0) {
     return { error: "Enter a valid amount" };
   }
@@ -154,27 +155,27 @@ export async function settleAmountWithUser(otherUserId, settleAmount) {
   for (const split of splits) {
     if (remainingToApply <= 0) break;
 
-    const total = Number(split.amount || 0);
-    const alreadySettled = Number(split.settled_amount || 0);
-    const remaining = total - alreadySettled;
+    const total = roundCurrency(split.amount);
+    const alreadySettled = roundCurrency(split.settled_amount);
+    const remaining = roundCurrency(total - alreadySettled);
 
     if (remaining <= 0) continue;
 
-    const payment = Math.min(remaining, remainingToApply);
-    const newSettledAmount = alreadySettled + payment;
+    const payment = roundCurrency(Math.min(remaining, remainingToApply));
+    const newSettledAmount = roundCurrency(alreadySettled + payment);
     const fullySettled = newSettledAmount >= total;
 
     const { error: updateError } = await supabase
       .from("expense_splits")
       .update({
-        settled_amount: newSettledAmount,
+        settled_amount: fullySettled ? total : newSettledAmount,
         is_settled: fullySettled,
       })
       .eq("id", split.id);
 
     if (updateError) return { error: updateError.message };
 
-    remainingToApply -= payment;
+    remainingToApply = roundCurrency(remainingToApply - payment);
   }
 
   const appliedAmount = amountToSettle - remainingToApply;

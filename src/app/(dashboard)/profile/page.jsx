@@ -2,6 +2,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CachedPage } from "@/components/providers/cached-page";
+import { getRemainingSplitAmount, sumCurrency } from "@/lib/currency";
 
 function prefLabel(value, labels = ["No", "Occasionally", "Regularly"]) {
   return labels[value ?? 0] ?? labels[0];
@@ -87,26 +88,27 @@ export default async function ProfilePage() {
 
     const { data: myUnsettled } = await supabase
       .from("expense_splits")
-      .select("amount, expenses!inner(paid_by, group_id)")
+      .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
       .eq("user_id", user.id)
       .eq("is_settled", false)
       .eq("expenses.group_id", profile.group_id);
 
-    const youOwe = (myUnsettled || [])
-      .filter((s) => s.expenses.paid_by !== user.id)
-      .reduce((sum, s) => sum + Number(s.amount || 0), 0);
+    const youOwe = sumCurrency(
+      (myUnsettled || [])
+        .filter((s) => s.expenses.paid_by !== user.id)
+        .map((s) => getRemainingSplitAmount(s))
+    );
 
     const { data: othersUnsettled } = await supabase
       .from("expense_splits")
-      .select("amount, expenses!inner(paid_by, group_id)")
+      .select("amount, settled_amount, expenses!inner(paid_by, group_id)")
       .eq("expenses.paid_by", user.id)
       .eq("is_settled", false)
       .eq("expenses.group_id", profile.group_id)
       .neq("user_id", user.id);
 
-    const youAreOwed = (othersUnsettled || []).reduce(
-      (sum, s) => sum + Number(s.amount || 0),
-      0
+    const youAreOwed = sumCurrency(
+      (othersUnsettled || []).map((s) => getRemainingSplitAmount(s))
     );
 
     stats = {
