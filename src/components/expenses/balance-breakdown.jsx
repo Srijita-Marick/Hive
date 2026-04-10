@@ -41,8 +41,8 @@ return (
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="grid gap-6 md:grid-cols-2">
-        <div>
+      <CardContent className="grid items-start gap-8 md:grid-cols-2">
+        <div className="space-y-3">
           <p className="mb-3 text-sm font-semibold text-hive-danger">You owe</p>
 
           {youOwePeople.length ? (
@@ -89,7 +89,7 @@ return (
           )}
         </div>
 
-        <div>
+        <div className="space-y-3">
           <p className="mb-3 text-sm font-semibold text-hive-success">You are owed</p>
 
           {oweYouPeople.length ? (
