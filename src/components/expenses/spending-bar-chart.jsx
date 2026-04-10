@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -15,11 +16,18 @@ export default function SpendingBarChart({
   title = "Spending by category",
   color = "#f59e0b",
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <div className="w-full rounded-xl border bg-white p-4">
       <div className="mb-3 text-sm font-semibold text-hive-navy">{title}</div>
 
       <div className="h-48">
+        {!mounted ? null : (
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
           data={data}
@@ -46,6 +54,7 @@ export default function SpendingBarChart({
         />
           </BarChart>
         </ResponsiveContainer>
+        )}
       </div>
     </div>
   );
