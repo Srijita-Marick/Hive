@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building, UserPlus, ListTodo } from "lucide-react";
+import { Menu, X, Home, DollarSign, CheckSquare, Calendar, Settings, Users, User, LogOut, MessageSquare, Building, UserPlus, ListTodo, Handshake } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useGlobalPresence } from "@/components/providers/presence-provider";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ const GROUP_LINKS = [
 const ACCOUNT_LINKS = [
   { href: ROUTES.PROFILE, label: "Profile", icon: User },
   { href: ROUTES.SETTINGS, label: "Settings", icon: Settings },
+  { href: ROUTES.AGREEMENT, label: "Agreement", icon: Handshake },
 ];
 
 export function MobileHeader() {
